@@ -1,5 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
+-----------------------------------------------------------------
 local easing = require("easing")
 
 env.AddStategraphPostInit("eyeofterror", function(inst)
