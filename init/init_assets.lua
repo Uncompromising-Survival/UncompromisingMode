@@ -954,6 +954,7 @@ Assets = {
     Asset("ANIM", "anim/deerclops_barrier.zip"),
     Asset("ANIM", "anim/laserclops_anims.zip"),
     Asset("ANIM", "anim/deerclops_build_old.zip"), --Until I fix the anims, this'll be the solution (AXE), do not delete otherwise
+    Asset("ANIM", "anim/um_deerclops_swipefx.zip"),
 
     Asset("ANIM", "anim/um_slurtle_spit.zip"),
 

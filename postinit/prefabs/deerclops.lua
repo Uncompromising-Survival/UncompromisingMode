@@ -73,6 +73,7 @@ end
 local function MakeIcey(inst)
     DisableYule(inst)
     inst.upgrade = "ice_mutation"
+    inst.AnimState:AddOverrideBuild("um_deerclops_swipefx")
     if inst.components.freezable then
         inst:RemoveComponent("freezable")
     end
