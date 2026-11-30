@@ -44,7 +44,6 @@ env.AddStategraphPostInit("bearger", function(inst)
             onenter = function(inst, target)
                 inst.sg.statemem.target = target ~= nil and target:IsValid() and target or inst.components.combat.target
                 inst.Physics:Stop()
-                --inst.AnimState:SetBuild("bearger_build_old")
                 inst.AnimState:PlayAnimation("taunt")
             end,
 
@@ -65,10 +64,6 @@ env.AddStategraphPostInit("bearger", function(inst)
             {
                 EventHandler("animover", function(inst) inst:ClearBufferedAction() inst.sg:GoToState("shoot", inst.sg.statemem.target) end),
             },
-
-            --[[onexit = function(inst)
-                inst.AnimState:SetBuild("bearger_build")
-            end,]]
         },
         State{
             name = "shoot",
@@ -76,9 +71,8 @@ env.AddStategraphPostInit("bearger", function(inst)
 
             onenter = function(inst, target)
                 inst.sg.statemem.target = target ~= nil and target:IsValid() and target or inst.components.combat.target
-                inst.AnimState:SetBuild("bearger_build_old")
                 inst.Physics:Stop()
-                inst.AnimState:PlayAnimation("t")
+                inst.AnimState:PlayAnimation("um_throwrock")
             end,
 
             onupdate = function(inst)
@@ -109,10 +103,6 @@ env.AddStategraphPostInit("bearger", function(inst)
             {
                 EventHandler("animover", function(inst) inst.sg:GoToState("idle") end),
             },
-
-            onexit = function(inst)
-                inst.AnimState:SetBuild("bearger_build")
-            end,
         },
     }
 

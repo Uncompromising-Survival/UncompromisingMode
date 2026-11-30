@@ -1260,8 +1260,7 @@ Assets = {
     Asset("ANIM", "anim/deerclops_yule_blue.zip"),
     --Asset("ANIM", "anim/yuleclops_actions_UM.zip"),
     Asset("ANIM", "anim/deerclops_laser_hit_sparks_fx_blue.zip"),
-    Asset("ANIM", "anim/bearger_rockthrow.zip"),
-    Asset("ANIM", "anim/bearger_build_old.zip"), -- AXE Do not delete this until we have rebuilt Bearger's rock toss animations using his new bank/build
+    Asset("ANIM", "anim/um_bearger_rockthrow.zip"),
 
     Asset("ANIM", "anim/sea_shadow.zip"),
 
