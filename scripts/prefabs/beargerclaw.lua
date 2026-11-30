@@ -64,7 +64,7 @@ local function LaunchSpit(caster, pos)
             for i = 1, 4 do 
                 local targetpos = Vector3(pos.x, pos.y, pos.z)
 
-                local projectile = SpawnPrefab("beargerclaw_boulder")
+                local projectile = SpawnPrefab("um_beargerclaw_boulder")
                 projectile.coolingtime = 8
                 projectile.Transform:SetPosition(x, y, z)
                 projectile.clawer = caster
@@ -94,9 +94,9 @@ local function LaunchSpit(caster, pos)
                 end
             end
         else
-            local beager_sinkhole = SpawnPrefab("beargerclaw_sinkhole")
-            beager_sinkhole.Transform:SetPosition(x, 0, z)
-            --SpawnFx(beager_sinkhole, 3, .8)
+            local bearger_sinkhole = SpawnPrefab("um_beargerclaw_sinkhole")
+            bearger_sinkhole.Transform:SetPosition(x, 0, z)
+            --SpawnFx(bearger_sinkhole, 3, .8)
         end
     end
     

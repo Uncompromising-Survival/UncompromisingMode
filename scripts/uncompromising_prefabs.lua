@@ -197,7 +197,7 @@ local prefabs = {
     "roship",
     "deerclops_laser_blue",
     "gingerdeadpig_rne",
-    "bearger_boulder",
+    "um_bearger_boulder",
     --"nymph",
     "deerclops_barrier",
     "roship_projectile",

@@ -1428,8 +1428,6 @@ Assets = {
 
     Asset("ANIM", "anim/gems_crabclaw.zip"),
 
-    Asset("ANIM", "anim/bearger_boulder.zip"),
-
     Asset("ATLAS", "images/the_men.xml"),
     Asset("IMAGE", "images/the_men.tex"),
 
