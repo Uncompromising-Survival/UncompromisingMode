@@ -931,12 +931,10 @@ Assets = {
     Asset("ATLAS", "images/claustrophobia.xml"),
     Asset("IMAGE", "images/claustrophobia.tex"),
 
-
-
     Asset("ANIM", "anim/um_minotaur_actions.zip"),
 
     Asset("ANIM", "anim/wackycocoons.zip"),
-    Asset("ANIM", "anim/wackycocoonsmall.zip"), --Had to seperate into second build, too big for a single build, -- Still broken though, this needs to be recompiled.
+    Asset("ANIM", "anim/wackycocoonsmall.zip"), --Had to seperate into second build, too big for a single build. -- Still broken though, this needs to be recompiled.
 
     Asset("ANIM", "anim/woodpecker_build.zip"),
 
@@ -950,164 +948,12 @@ Assets = {
     Asset("ANIM", "anim/moonmaw_dragonfly.zip"),
     Asset("ANIM", "anim/moonmaw_lavae.zip"),
 
-    Asset("ANIM", "anim/deerclops_mutation_anims.zip"),
+    Asset("ANIM", "anim/um_deerclops_mutation_anims.zip"),
     Asset("ANIM", "anim/deerclops_barrier.zip"),
     Asset("ANIM", "anim/laserclops_anims.zip"),
-    Asset("ANIM", "anim/deerclops_build_old.zip"), --Until I fix the anims, this'll be the solution (AXE), do not delete otherwise
-    Asset("ANIM", "anim/um_deerclops_swipefx.zip"),
+    Asset("ANIM", "anim/um_deerclops_fx.zip"),
 
     Asset("ANIM", "anim/um_slurtle_spit.zip"),
-
-
-    Asset("ANIM", "anim/nymph.zip"),
-
-    Asset("ANIM", "anim/wilton.zip"),
-
-
-    Asset("IMAGE", "bigportraits/wathom.tex"),
-    Asset("ATLAS", "bigportraits/wathom.xml"),
-    Asset("IMAGE", "bigportraits/wathom_none.tex"),
-    Asset("ATLAS", "bigportraits/wathom_none.xml"),
-
-    Asset("IMAGE", "images/avatars/avatar_wathom.tex"),
-    Asset("ATLAS", "images/avatars/avatar_wathom.xml"),
-
-    Asset("IMAGE", "images/avatars/avatar_ghost_wathom.tex"),
-    Asset("ATLAS", "images/avatars/avatar_ghost_wathom.xml"),
-
-    Asset("IMAGE", "images/avatars/self_inspect_wathom.tex"),
-    Asset("ATLAS", "images/avatars/self_inspect_wathom.xml"),
-
-    Asset("IMAGE", "images/names_wathom.tex"),
-    Asset("ATLAS", "images/names_wathom.xml"),
-
-    Asset("IMAGE", "images/names_gold_wathom.tex"),
-    Asset("ATLAS", "images/names_gold_wathom.xml"),
-
-    Asset("ANIM", "anim/wathom_triumphant.zip"),
-    Asset("ANIM", "anim/wathom_shadow_triumphant.zip"),
-
-    Asset("IMAGE", "bigportraits/wathom_triumphant.tex"),
-    Asset("ATLAS", "bigportraits/wathom_triumphant.xml"),
-
-    -- ITS WIXIE!!! (Also walter...)
-
-    Asset("ANIM", "anim/wixie.zip"),
-    Asset("ANIM", "anim/ghost_wixie_build.zip"),
-    Asset("ANIM", "anim/wixie_idle.zip"),
-    Asset("ANIM", "anim/player_pistol.zip"),
-
-    Asset("ANIM", "anim/swap_jessie_1.zip"),
-    Asset("ANIM", "anim/swap_jessie_2.zip"),
-    Asset("ANIM", "anim/swap_jessie_3.zip"),
-
-    Asset("ANIM", "anim/wixie_shadowclone.zip"),
-
-    Asset("ANIM", "anim/wixieammo.zip"),
-    Asset("ANIM", "anim/wixieammo_IA.zip"),
-    Asset("ANIM", "anim/shadowvortex.zip"),
-    Asset("ANIM", "anim/goldshattered.zip"),
-    Asset("ANIM", "anim/curse_muncher.zip"),
-    Asset("ANIM", "anim/bowlingping.zip"),
-    Asset("ANIM", "anim/walterwhistle.zip"),
-    Asset("ANIM", "anim/walter_heal_fx.zip"),
-    Asset("ANIM", "anim/marblebag.zip"),
-    Asset("ANIM", "anim/swap_marblebag.zip"),
-    Asset("ANIM", "anim/baggedmarbles.zip"),
-
-    Asset("ANIM", "anim/wixie_reticuleline.zip"),
-
-    Asset("ANIM", "anim/swap_wixiegun.zip"),
-
-    Asset("ANIM", "anim/wixie_slimeball.zip"),
-
-    Asset("ANIM", "anim/slingshot_matilda.zip"),
-    Asset("ANIM", "anim/swap_slingshot_matilda.zip"),
-    Asset("ANIM", "anim/slingshot_gnasher.zip"),
-    Asset("ANIM", "anim/swap_slingshot_gnasher.zip"),
-
-
-    Asset("ANIM", "anim/meatrack_hat_swap.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_batnose.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_batwing.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_default.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_drumstick.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_eel.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_fish.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_fishmeat.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_fishmeat_small.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_froglegs.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_humanmeat.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_kelp.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_meat.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_monstermeat.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_plantmeat.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_smallmeat.zip"),
-
-    --Uncompromising Mode
-    Asset("ANIM", "anim/meatrack_hat_swap_monstersmallmeat.zip"),
-
-    --Shipwrecked and Hamlet Jerky Hats
-
-    Asset("ANIM", "anim/meatrack_hat_swap_solofish_dead.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_swordfish_dead.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_jellyfish_dead.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_rainbowjellyfish_dead.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_fish_tropical.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_seaweed.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_venus_stalk.zip"),
-    Asset("ANIM", "anim/meatrack_hat_swap_froglegs_poison.zip"),
-
-    Asset("ANIM", "anim/status_meter_woby_small.zip"),
-    Asset("ANIM", "anim/woby_big_command.zip"),
-    Asset("ANIM", "anim/woby_does_a_flip.zip"),
-
-    Asset("IMAGE", "bigportraits/wixie.tex"),
-    Asset("ATLAS", "bigportraits/wixie.xml"),
-    Asset("IMAGE", "bigportraits/wixie_none.tex"),
-    Asset("ATLAS", "bigportraits/wixie_none.xml"),
-
-    Asset("IMAGE", "images/names_gold_wixie.tex"),
-    Asset("ATLAS", "images/names_gold_wixie.xml"),
-
-    Asset("IMAGE", "images/avatars/avatar_wixie.tex"),
-    Asset("ATLAS", "images/avatars/avatar_wixie.xml"),
-
-    Asset("IMAGE", "images/avatars/avatar_ghost_wixie.tex"),
-    Asset("ATLAS", "images/avatars/avatar_ghost_wixie.xml"),
-
-    Asset("IMAGE", "images/avatars/self_inspect_wixie.tex"),
-    Asset("ATLAS", "images/avatars/self_inspect_wixie.xml"),
-
-    Asset("SOUNDPACKAGE", "sound/wixie.fev"),
-    Asset("SOUND", "sound/wixie.fsb"),
-
-    Asset("ATLAS", "images/claustrophobia.xml"),
-    Asset("IMAGE", "images/claustrophobia.tex"),
-
-
-
-    Asset("ANIM", "anim/um_minotaur_actions.zip"),
-
-    Asset("ANIM", "anim/wackycocoons.zip"),
-    Asset("ANIM", "anim/wackycocoonsmall.zip"), --Had to seperate into second build, too big for a single build
-
-    Asset("ANIM", "anim/woodpecker_build.zip"),
-
-    Asset("ANIM", "anim/um_bq_actions.zip"),
-    Asset("ANIM", "anim/um_beeguard.zip"),
-    Asset("ANIM", "anim/bee_mine_explode_reset.zip"),
-
-    Asset("ANIM", "anim/uncompromising_dragonflyactions.zip"),
-    Asset("ANIM", "anim/uncompromising_goosemooseactions.zip"),
-
-    Asset("ANIM", "anim/moonmaw_dragonfly.zip"),
-    Asset("ANIM", "anim/moonmaw_lavae.zip"),
-
-    Asset("ANIM", "anim/deerclops_mutation_anims.zip"),
-    Asset("ANIM", "anim/deerclops_barrier.zip"),
-    Asset("ANIM", "anim/laserclops_anims.zip"),
-    Asset("ANIM", "anim/deerclops_build_old.zip"), --Until I fix the anims, this'll be the solution (AXE), considering just redoing the entire UM deerclops.
 
     Asset("ANIM", "anim/nymph.zip"),
 
@@ -1120,7 +966,6 @@ Assets = {
     Asset("ANIM", "anim/knook.zip"),
     Asset("ANIM", "anim/roship.zip"),
     Asset("ANIM", "anim/roship_attack.zip"),
-
 
     Asset("ANIM", "anim/rnegrabby.zip"),
     Asset("ANIM", "anim/rne_grabbylarge.zip"),

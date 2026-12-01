@@ -689,9 +689,8 @@ env.AddStategraphPostInit("deerclops", function(inst)
 
             onenter = function(inst)
                 --inst.components.sleeper:SetResistance(400)
-                inst.AnimState:SetBuild("deerclops_build_old")
                 inst.Physics:Stop()
-                inst.AnimState:PlayAnimation("fortresscast_pre")
+                inst.AnimState:PlayAnimation("um_fortresscast_pre")
                 SpawnBlocks(inst, inst:GetPosition(), 19)
                 FreezeEverything(inst)
                 if not inst.aurafreezetimertask then
@@ -713,29 +712,20 @@ env.AddStategraphPostInit("deerclops", function(inst)
                     inst.sg:GoToState("aurafreeze")
                 end),
             },
-
-            onexit = function(inst)
-                inst.AnimState:SetBuild("deerclops_build")
-            end,
         },
         State{
             name = "aurafreeze",
             tags = {"nosleep", "noshove", "aurafreeze"},
 
             onenter = function(inst)
-                inst.AnimState:SetBuild("deerclops_build_old")
                 inst.Physics:Stop()
-                inst.AnimState:PushAnimation("fortresscast_loop", true)
+                inst.AnimState:PushAnimation("um_fortresscast_loop", true)
             end,
 
             events =
             {
                 EventHandler("animover", function(inst) if not inst.aurafreezetimertask then inst.sg:GoToState("aurafreeze_pst") end end),
             },
-
-            onexit = function(inst)
-                inst.AnimState:SetBuild("deerclops_build")
-            end,
 
             onupdate = function(inst)
                 if not inst.aurafreezetimertask then
@@ -748,9 +738,8 @@ env.AddStategraphPostInit("deerclops", function(inst)
             tags = {"busy", "nosleep", "noshove"},
 
             onenter = function(inst)
-                inst.AnimState:SetBuild("deerclops_build_old")
                 inst.Physics:Stop()
-                inst.AnimState:PlayAnimation("fortresscast_pst")
+                inst.AnimState:PlayAnimation("um_fortresscast_pst")
                 UMCommonFns.RestartTimer(inst, {name = "auratime", time = 24 + math.random(1, 11)})
             end,
 
@@ -768,40 +757,30 @@ env.AddStategraphPostInit("deerclops", function(inst)
                     end
                 end),
             },
-
-            onexit = function(inst)
-                inst.AnimState:SetBuild("deerclops_build")
-            end,
         },
         State{
             name = "aurafreeze_hit",
             tags = {"hit", "busy", "aurafreeze"},
 
             onenter = function(inst)
-                inst.AnimState:SetBuild("deerclops_build_old")
                 inst.Physics:Stop()
                 inst.SoundEmitter:PlaySound("dontstarve/creatures/deerclops/taunt_grrr")
-                inst.AnimState:PlayAnimation("fortresscast_hit")
-                inst.AnimState:PushAnimation("fortresscast_loop",true)
+                inst.AnimState:PlayAnimation("um_fortresscast_hit")
+                inst.AnimState:PushAnimation("um_fortresscast_loop", true)
             end,
 
             events =
             {
                 EventHandler("animover", function(inst) inst.sg:GoToState(not inst.aurafreezetimertask and "aurafreeze_pst" or "aurafreeze") end),
             },
-
-            onexit = function(inst)
-                inst.AnimState:SetBuild("deerclops_build")
-            end,
         },
         State{
             name = "uppercut",
             tags = {"attack", "busy", "heavyhit"},
 
             onenter = function(inst)
-                inst.AnimState:SetBuild("deerclops_build_old")
                 inst.Physics:Stop()
-                inst.AnimState:PlayAnimation("uppercut")
+                inst.AnimState:PlayAnimation("um_uppercut")
                 inst.components.combat:StartAttack()
                 UMCommonFns.RestartTimer(inst, {name = "uppercuttime", time = TUNING.DEERCLOPS_ATTACK_PERIOD * math.random(1, 3)})
                 inst.components.combat:SetDefaultDamage(1.5 * TUNING.DEERCLOPS_DAMAGE)
@@ -865,7 +844,6 @@ env.AddStategraphPostInit("deerclops", function(inst)
 
             onexit = function(inst)
                 inst.components.combat:SetDefaultDamage(TUNING.DEERCLOPS_DAMAGE)
-                inst.AnimState:SetBuild("deerclops_build")
             end,
         },
         State{
@@ -873,9 +851,8 @@ env.AddStategraphPostInit("deerclops", function(inst)
             tags = {"attack", "busy", "heavyhit", "noice"},
 
             onenter = function(inst)
-                inst.AnimState:SetBuild("deerclops_build_old")
                 inst.Physics:Stop()
-                inst.AnimState:PlayAnimation("uppercutcombo")
+                inst.AnimState:PlayAnimation("um_uppercutcombo")
                 inst.components.combat:StartAttack()
                 UMCommonFns.RestartTimer(inst, {name = "uppercuttime", time = TUNING.DEERCLOPS_ATTACK_PERIOD * math.random(2, 5)})
                 inst.components.combat:SetDefaultDamage(1.5 * TUNING.DEERCLOPS_DAMAGE)
@@ -958,7 +935,6 @@ env.AddStategraphPostInit("deerclops", function(inst)
 
             onexit = function(inst)
                 inst.components.locomotor.walkspeed = 3
-                inst.AnimState:SetBuild("deerclops_build")
                 inst.components.combat:SetDefaultDamage(TUNING.DEERCLOPS_DAMAGE)
             end,
 
