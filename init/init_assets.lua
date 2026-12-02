@@ -1225,7 +1225,7 @@ Assets = {
 
     Asset("ANIM", "anim/lava_vomit.zip"),
 
-    Asset("ANIM", "anim/leif_root.zip"),
+    Asset("ANIM", "anim/um_leif_root.zip"),
     Asset("ANIM", "anim/root_spike.zip"),
     Asset("ANIM", "anim/chop_root_spike.zip"),
 
