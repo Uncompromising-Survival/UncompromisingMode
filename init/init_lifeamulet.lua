@@ -1,8 +1,6 @@
-STRINGS = GLOBAL.STRINGS
-
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 --Classic DS Red Amulet revive (only when worn upon death), and health tick changes
 
 local function CLIENT_PlayFuelSound(inst)
@@ -28,98 +26,90 @@ local function SERVER_PlayFuelSound(inst)
     end
 end
 
-local function AmuletPostInit(inst)
-    local function healowner(inst, owner)
-        local owner = inst.components.inventoryitem and inst.components.inventoryitem.owner
+local function healowner(inst, owner)
+    if inst.components.fueled and inst.components.fueled:IsEmpty() then
+        if inst.task then
+            inst.task:Cancel()
+            inst.task = nil
+        end
+        return
+    end
 
-        local amusement
-        if owner.prefab == "um_backpack_amuletuse" then -- AXE Need to redirect!
-            amusement = true
-            owner = owner.components.inventoryitem and owner.components.inventoryitem.owner or owner
-        end 
+    if owner.components.health and owner.components.health:IsHurt() and not owner.components.oldager
+        and owner.components.hunger and owner.components.hunger.current > 5 and not owner:HasTag("deathamp") then
+        owner.components.health:DoDelta(TUNING.REDAMULET_CONVERSION, false, "redamulet")
+        owner.components.hunger:DoDelta(-TUNING.REDAMULET_CONVERSION)
+        inst.components.fueled:DoDelta(-18)
 
-        if inst.components.fueled and inst.components.fueled:IsEmpty() then
-            if inst.task then
-                inst.task:Cancel()
-                inst.task = nil
-            end
-            return
+        local healtime = 10
+
+        if owner.components.health and owner.components.health:GetPercent() <= .5 then
+            healtime = .33 + (8 * owner.components.health:GetPercent())
         end
 
-        if (owner.components.health and owner.components.health:IsHurt())
-            and (owner.components.hunger and owner.components.hunger.current > 5) and not owner:HasTag("deathamp") and not owner.components.oldager then
-            owner.components.health:DoDelta((amusement and 1.5 or 1) * TUNING.REDAMULET_CONVERSION, false, "redamulet")
-            owner.components.hunger:DoDelta(-TUNING.REDAMULET_CONVERSION)
-            inst.components.fueled:DoDelta(-18)
+        inst.task = inst:DoTaskInTime(healtime, healowner, owner)
+    end
+end
 
+local function onequip_red(inst, owner)
+    local skin_build = inst:GetSkinBuild()
+    if skin_build then
+        owner:PushEvent("equipskinneditem", inst:GetSkinName())
+        owner.AnimState:OverrideItemSkinSymbol("swap_body", skin_build, "swap_body", inst.GUID, "torso_amulets")
+    else
+        owner.AnimState:OverrideSymbol("swap_body", "torso_amulets", "redamulet")
+    end
+
+    local healtime = 10
+
+    if owner.components.health and owner.components.health:GetPercent() <= .5 then
+        healtime = 1 + (8 * owner.components.health:GetPercent())
+    end
+    inst.task = inst:DoTaskInTime(healtime, healowner, owner)
+    --inst.task = inst:DoPeriodicTask(10, healowner, nil, owner)
+end
+
+local function onunequip_red(inst, owner)
+    if not owner.sg or owner.sg.currentstate.name ~= "amulet_rebirth" then
+        owner.AnimState:ClearOverrideSymbol("swap_body")
+    end
+
+    local skin_build = inst:GetSkinBuild()
+    if skin_build then
+        owner:PushEvent("unequipskinneditem", inst:GetSkinName())
+    end
+
+    if inst.task then
+        inst.task:Cancel()
+        inst.task = nil
+    end
+end
+
+local function nofuel_red(inst)
+    if inst.task ~= nil then
+        inst.task:Cancel()
+        inst.task = nil
+    end
+end
+
+local function ontakefuel_red(inst)
+    SERVER_PlayFuelSound(inst)
+    if inst.components.equippable and inst.components.equippable:IsEquipped() then
+        local owner = inst.components.inventoryitem and inst.components.inventoryitem:GetGrandOwner()
+
+        if not inst.task and owner and not owner.components.oldager and not owner:HasTag("deathamp") then --don't bother healing a dead man walking or the person who cannot heal.
             local healtime = 10
 
-            if owner.components.health and owner.components.health:GetPercent() <= 0.5 then
-                healtime = 0.33 + (8 * owner.components.health:GetPercent())
+            if owner.components.health and owner.components.health:GetPercent() <= .5 then
+                healtime = 1 + (8 * owner.components.health:GetPercent())
             end
 
             inst.task = inst:DoTaskInTime(healtime, healowner, owner)
         end
     end
+end
 
-    local function onequip_red(inst, owner)
-        local skin_build = inst:GetSkinBuild()
-        if skin_build then
-            owner:PushEvent("equipskinneditem", inst:GetSkinName())
-            owner.AnimState:OverrideItemSkinSymbol("swap_body", skin_build, "swap_body", inst.GUID, "torso_amulets")
-        else
-            owner.AnimState:OverrideSymbol("swap_body", "torso_amulets", "redamulet")
-        end
-
-        local healtime = 10
-
-        if owner.components.health and owner.components.health:GetPercent() <= 0.5 then
-            healtime = 1 + (8 * owner.components.health:GetPercent())
-        end
-        inst.task = inst:DoTaskInTime(healtime, healowner, nil, owner)
-        --inst.task = inst:DoPeriodicTask(10, healowner, nil, owner)
-    end
-
-    local function onunequip_red(inst, owner)
-        if not owner.sg or owner.sg.currentstate.name ~= "amulet_rebirth" then
-            owner.AnimState:ClearOverrideSymbol("swap_body")
-        end
-
-        local skin_build = inst:GetSkinBuild()
-        if skin_build then
-            owner:PushEvent("unequipskinneditem", inst:GetSkinName())
-        end
-
-        if inst.task then
-            inst.task:Cancel()
-            inst.task = nil
-        end
-    end
-
-    local function nofuel_red(inst)
-        if inst.task ~= nil then
-            inst.task:Cancel()
-            inst.task = nil
-        end
-    end
-
-    local function ontakefuel_red(inst)
-        SERVER_PlayFuelSound(inst)
-        if inst.components.equippable and inst.components.equippable:IsEquipped() then
-            local owner = inst.components.inventoryitem and inst.components.inventoryitem.owner
-
-            if not inst.task and owner and not owner:HasTag("deathamp") and not owner.components.oldager then --don't bother healing a dead man walking or the person who cannot heal.
-                local healtime = 10
-
-                if owner.components.health and owner.components.health:GetPercent() <= 0.5 then
-                    healtime = 1 + (8 * owner.components.health:GetPercent())
-                end
-
-                inst.task = inst:DoTaskInTime(healtime, healowner, owner)
-            end
-        end
-    end
-
+local function AmuletPostInit(inst)
     inst:RemoveComponent("finiteuses")
 
     local fueled = inst:AddComponent("fueled")

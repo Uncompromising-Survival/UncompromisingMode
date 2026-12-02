@@ -27,11 +27,11 @@ local assets = {
     Asset("ANIM", "anim/swap_um_backpack_amuletuse_ice_blue.zip"),]]
 }
 
-local function onequip(inst, owner)
+local function onequip(inst, owner, from_ground)
     inst.owner = owner
     local amuseitem = inst.amuseitem and inst.amuseitem:IsValid() and inst.amuseitem
     if inst.AmusementEquipFn and amuseitem then
-        inst.AmusementEquipFn(amuseitem, inst.owner)
+        inst.AmusementEquipFn(amuseitem, inst.owner, from_ground)
         if inst.AmusementEquipFn2 then -- AXE Modded amulets can also define these if they so choose.
             inst:AmusementEquipFn2(inst.owner, amuseitem) -- Triggered for things relevent to the amusement pack
         end
@@ -102,7 +102,6 @@ local function SetupAmusement(inst, item)
         ClearAmusementIfAny(inst)
     end
     inst.amuseitem = item
-    -- AXE make the dapperness more efficient if implemented through the amusement pack
     inst.components.equippable.dapperness = item.components.equippable.dapperness
 
     inst.AmusementEquipFn = item.components.equippable.onequipfn
