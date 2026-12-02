@@ -5,7 +5,7 @@ local assets =
     Asset("IMAGE", "images/inventoryimages/widowshead.tex"),
 }
 
-local function SpawnBeeVsOther(inst,data)
+local function SpawnBeeVsOther(inst, data)
     local bee = SpawnPrefab("um_bee_moon")
     bee.Transform:SetPosition(inst.Transform:GetWorldPosition())
     bee.components.combat:SetRetargetFunction(3, nil)
@@ -21,14 +21,14 @@ local function SpawnBeeVsOther(inst,data)
     bee:AddTag("soulless")
 end
 
-local function AttackOther(inst,data)
+local function AttackOther(inst, data)
     if inst.components.leader then
         local bees = inst.components.leader:GetFollowersByTag("bee")
         if #bees < 3 then
-            inst.um_hat_bee_moon_count = inst.um_hat_bee_moon_count + 1
+            inst.um_hat_bee_moon_count = (inst.um_hat_bee_moon_count or 0) + 1
             if inst.um_hat_bee_moon_count > 3 and data.target and data.target.components.health and data.target.components.health:GetMaxWithPenalty() > 50 then
-                inst.um_hat_bee_moon_count = 0
-                SpawnBeeVsOther(inst,data)
+                inst.um_hat_bee_moon_count = nil
+                SpawnBeeVsOther(inst, data)
             end
         end
     end
@@ -51,7 +51,6 @@ local function onequip(inst, owner)
 
     local inventory_replica = owner.replica.inventory
     if inventory_replica and inventory_replica.um_insect_eater then inventory_replica.um_insect_eater:set(true) end
-    owner.um_hat_bee_moon_count = 0
     owner:ListenForEvent("onattackother", AttackOther)
 end
 
@@ -71,6 +70,7 @@ local function onunequip(inst, owner)
 
     local inventory_replica = owner.replica.inventory
     if inventory_replica and inventory_replica.um_insect_eater then inventory_replica.um_insect_eater:set(false) end
+    owner.um_hat_bee_moon_count = nil
     owner:RemoveEventCallback("onattackother", AttackOther)
 end
 
