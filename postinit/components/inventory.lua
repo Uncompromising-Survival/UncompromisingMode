@@ -28,6 +28,8 @@ env.AddComponentPostInit("inventory", function(self)
 end)
 
 env.AddClassPostConstruct("components/inventory_replica", function(self)
+    self.um_insect_eater = net_bool(self.inst.GUID, "inventory.um_insect_eater")
+
     local _EquipHasTag = self.EquipHasTag
     function self:EquipHasTag(tag, ...)
         local skilltreeupdater = self.inst.components.skilltreeupdater

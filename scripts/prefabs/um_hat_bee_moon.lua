@@ -6,31 +6,32 @@ local assets =
 }
 
 local function SpawnBeeVsOther(inst,data)
-	local bee = SpawnPrefab("um_bee_moon")
-	bee.Transform:SetPosition(inst.Transform:GetWorldPosition())
-	bee.components.combat:SetRetargetFunction(3, nil)
-	bee.components.combat:SetKeepTargetFunction(function(bee) return true end)
-	bee:AddComponent("follower")
-	inst.components.leader:AddFollower(bee)
-	bee.components.combat:SuggestTarget(data.target)
-	bee:RemoveComponent("lootdropper")
-	bee:AddComponent("lootdropper") -- wipe the lootdropper component
-	bee.persists = false -- temp minion, no save/load
-	bee:RemoveComponent("workable")
-	bee:AddTag("soulless")
+    local bee = SpawnPrefab("um_bee_moon")
+    bee.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    bee.components.combat:SetRetargetFunction(3, nil)
+    bee.components.combat:SetKeepTargetFunction(function(bee) return true end)
+    bee:AddComponent("follower")
+    inst.components.leader:AddFollower(bee)
+    bee.components.combat:SuggestTarget(data.target)
+    bee:RemoveComponent("lootdropper")
+    bee:AddComponent("lootdropper") -- wipe the lootdropper component
+    bee:RemoveComponent("workable")
+    bee.components.inventoryitem.grabbableoverridetag = nil
+    bee.persists = false -- temp minion, no save/load
+    bee:AddTag("soulless")
 end
 
 local function AttackOther(inst,data)
-	if inst.components.leader then
-		local bees = inst.components.leader:GetFollowersByTag("bee")
-		if #bees < 3 then
-			inst.um_hat_bee_moon_count = inst.um_hat_bee_moon_count + 1
-			if inst.um_hat_bee_moon_count > 3 and data.target and data.target.components.health and data.target.components.health:GetMaxWithPenalty() > 50 then
-				inst.um_hat_bee_moon_count = 0
-				SpawnBeeVsOther(inst,data)
-			end
-		end
-	end
+    if inst.components.leader then
+        local bees = inst.components.leader:GetFollowersByTag("bee")
+        if #bees < 3 then
+            inst.um_hat_bee_moon_count = inst.um_hat_bee_moon_count + 1
+            if inst.um_hat_bee_moon_count > 3 and data.target and data.target.components.health and data.target.components.health:GetMaxWithPenalty() > 50 then
+                inst.um_hat_bee_moon_count = 0
+                SpawnBeeVsOther(inst,data)
+            end
+        end
+    end
 end
 
 local function onequip(inst, owner)
@@ -47,8 +48,11 @@ local function onequip(inst, owner)
         owner.AnimState:Show("HEAD_HAT_NOHELM")
         owner.AnimState:Hide("HEAD_HAT_HELM")
     end
-	owner.um_hat_bee_moon_count = 0
-	owner:ListenForEvent("onattackother", AttackOther)
+
+    local inventory_replica = owner.replica.inventory
+    if inventory_replica and inventory_replica.um_insect_eater then inventory_replica.um_insect_eater:set(true) end
+    owner.um_hat_bee_moon_count = 0
+    owner:ListenForEvent("onattackother", AttackOther)
 end
 
 local function onunequip(inst, owner)
@@ -64,7 +68,10 @@ local function onunequip(inst, owner)
         owner.AnimState:Hide("HEAD_HAT_NOHELM")
         owner.AnimState:Hide("HEAD_HAT_HELM")
     end
-	owner:RemoveEventCallback("onattackother", AttackOther)
+
+    local inventory_replica = owner.replica.inventory
+    if inventory_replica and inventory_replica.um_insect_eater then inventory_replica.um_insect_eater:set(false) end
+    owner:RemoveEventCallback("onattackother", AttackOther)
 end
 
 local function fn()
@@ -83,8 +90,7 @@ local function fn()
     inst:AddTag("donotautopick")
     inst:AddTag("show_spoilage")
     inst:AddTag("icebox_valid")
-    inst:AddTag("um_insect_eater")
-	
+
     MakeInventoryFloatable(inst, "small", 0.2, 0.80)
 
     inst.entity:SetPristine()
@@ -101,12 +107,11 @@ local function fn()
     inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
-	inst.components.equippable.dapperness = TUNING.CRAZINESS_SMALL
-	
+    inst.components.equippable.dapperness = TUNING.CRAZINESS_SMALL
 
-	inst:AddComponent("insulator")
-	inst.components.insulator:SetInsulation(TUNING.INSULATION_SMALL)
-	
+    inst:AddComponent("insulator")
+    inst.components.insulator:SetInsulation(TUNING.INSULATION_SMALL)
+
     inst:AddComponent("perishable")
     inst.components.perishable:SetPerishTime((3 * TUNING.PERISH_TWO_DAY))
     inst.components.perishable:StartPerishing()
@@ -114,7 +119,7 @@ local function fn()
 
     inst:AddComponent("fuel")
     inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL
-	
+
     MakeHauntableLaunch(inst)
     --------------------------------------------------------------
 

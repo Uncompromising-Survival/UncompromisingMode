@@ -3,8 +3,8 @@ GLOBAL.setfenv(1, GLOBAL)
 -----------------------------------------------------------------
 local BigPopupDialogScreen = require("screens/popupdialog")
 local UMUpvalueHacker = require("tools/um_upvaluehacker")
-local ex_fns = require("prefabs/player_common_extensions")
-local OnRespawnFromGhost = ex_fns.OnRespawnFromGhost
+local PlayerCommonExtensions = require("prefabs/player_common_extensions")
+local OnRespawnFromGhost = PlayerCommonExtensions.OnRespawnFromGhost
 
 local _DoActualRez = UMUpvalueHacker.TryGetUpvalue(OnRespawnFromGhost, "DoActualRez")
 if _DoActualRez then
@@ -21,7 +21,7 @@ if _DoActualRez then
     UMUpvalueHacker.SetUpvalue(OnRespawnFromGhost, DoActualRez, "DoActualRez")
 end
 
-ex_fns.OnRespawnFromGhost = function(inst, data, ...)
+PlayerCommonExtensions.OnRespawnFromGhost = function(inst, data, ...)
     if not inst:HasTag("playerghost") then return OnRespawnFromGhost(inst, data, ...) end
     local prefab
     if data and data.source and data.source.prefab == "ancient_amulet_red" then

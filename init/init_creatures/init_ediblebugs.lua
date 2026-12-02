@@ -14,7 +14,8 @@ local EDIBLES =
 
 local function IsEdibleToTarget(inst, target)
     return target and target:HasAnyTag("OMNI_eater", "INSECT_eater", "compostingbin_accepts_items")
-        and (not target:HasTag("player") or target.prefab == "waxwell" or target.replica.inventory and target.replica.inventory:EquipHasTag("um_insect_eater"))
+        and (not target:HasAnyTag("player", "possessedbody") or target.prefab == "waxwell" or target.replica.inventory
+        and target.replica.inventory.um_insect_eater and target.replica.inventory.um_insect_eater:value())
 end
 
 for _, prefab in pairs(EDIBLES) do
@@ -37,7 +38,7 @@ AddComponentPostInit("eater", function(self)
     end
 end)
 
-local function IsAnActiveItemAndMounted(inst, doer)
+local function IsAnActiveItemAndMounted(inst, doer, right)
     local rider = doer.replica.rider
     local mount = rider and rider:GetMount() or nil
     local isactiveitem = doer.replica.inventory and doer.replica.inventory:GetActiveItem() == inst
@@ -62,7 +63,7 @@ AddSimPostInit(function()
             local _INVENTORY_edible_fn = INVENTORY["edible"]
             if _INVENTORY_edible_fn then
                 INVENTORY["edible"] = function(inst, doer, actions, right, ...)
-                    if inst.UMIsEdibleToTarget and not (inst:UMIsEdibleToTarget(IsAnActiveItemAndMounted(inst, doer)) or inst:UMIsEdibleToTarget(doer)) then return end
+                    if inst.UMIsEdibleToTarget and not (inst:UMIsEdibleToTarget(IsAnActiveItemAndMounted(inst, doer, right)) or inst:UMIsEdibleToTarget(doer)) then return end
                     return _INVENTORY_edible_fn(inst, doer, actions, right, ...)
                 end
             end
