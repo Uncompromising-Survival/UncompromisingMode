@@ -58,10 +58,10 @@ local function Freeze(v)
 end
 
 local function TellToBuzzOff(v) -- Tell hounds and deerclops they should probably be bothering something else, biting thorns hurts.
-    if v.components.combat and v:HasAnyTag("hound", "epic") then
+    if v:IsValid() and v.components.combat and not (v.components.health and v.components.health:IsDead()) and v:HasAnyTag("hound", "epic") then
         local player = FindEntity(v, 36, nil, {"player"}, {"playerghost"})
         if player then
-            v.components.combat:SuggestTarget(player)
+            v.components.combat:SetTarget(player)
         end
     end
 end
