@@ -497,18 +497,3 @@ if UM_CONFIG.BEEBOX_NERF then
         end)
     end
 end
------------------------------------------------------------------
--- Haunting pig torches only creates the pig with 10% chance
------------------------------------------------------------------
-local function CustomTorchHaunt(inst)
-    if math.random() <= TUNING.HAUNT_CHANCE_RARE then
-        inst.components.fueled:TakeFuelItem(GLOBAL.SpawnPrefab("pigtorch_fuel"))
-        inst.components.spawner:ReleaseChild()
-    end
-end
-
-AddPrefabPostInit("pigtorch", function(inst)
-    if inst ~= nil and inst.components.hauntable ~= nil then
-        inst.components.hauntable:SetOnHauntFn(CustomTorchHaunt)
-    end
-end)
