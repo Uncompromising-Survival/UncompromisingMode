@@ -90,10 +90,10 @@ end
 env.modimport("init/init_character_changes/skilltree_walter") -- Import New Walter Tree
 
 local function WalterFunctions(inst)
-    if inst._update_tree_sanity_task then
+    --[[if inst._update_tree_sanity_task then
         inst._update_tree_sanity_task:Cancel()
         inst._update_tree_sanity_task = nil
-    end
+    end]]
 
     inst.starting_inventory = {"walterhat", "meatrack_hat", "meat", "monstermeat"}
 
