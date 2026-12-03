@@ -97,7 +97,8 @@ local function WalterFunctions(inst)
 
     inst.starting_inventory = {"walterhat", "meatrack_hat", "meat", "monstermeat"}
 
-    if inst.components.foodaffinity then
+    local foodaffinity = inst.components.foodaffinity
+    if foodaffinity then
         local foodaffinities = {
             ["meat_dried"] = TUNING.AFFINITY_15_CALORIES_MED,
             ["jellyjerky"] = TUNING.AFFINITY_15_CALORIES_MED,
@@ -106,7 +107,7 @@ local function WalterFunctions(inst)
             ["kelp_dried"] = TUNING.AFFINITY_15_CALORIES_TINY
         }
         for name, gain in pairs(foodaffinities) do
-            inst.components.foodaffinity:AddPrefabAffinity(name, gain)
+            foodaffinity:AddPrefabAffinity(name, gain)
         end
     end
 
@@ -117,16 +118,13 @@ local function WalterFunctions(inst)
         end
     end]]
 
-    if inst.components.sanity.custom_rate_fn then
-        local _OldRate = inst.components.sanity.custom_rate_fn
-        local function NewCustom(inst, dt)
-            local wobystarving = inst.woby and inst.woby.wobystarving and -0.1 or 0
-            
-            local rate = _OldRate(inst, dt)
-
-            return rate + wobystarving
+    local sanity = inst.components.sanity
+    if sanity then
+        local _CustomSanityFn = sanity.custom_rate_fn
+        sanity.custom_rate_fn = function(_inst, dt, ...)
+            local wobystarving = _inst.woby and _inst.woby.wobystarving and -.1 or 0
+            return (_CustomSanityFn and _CustomSanityFn(_inst, dt, ...) or 0) + wobystarving
         end
-        inst.components.sanity.custom_rate_fn = NewCustom
     end
 
     --inst:ListenForEvent("killed", OnKilledOther)
