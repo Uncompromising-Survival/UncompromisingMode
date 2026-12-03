@@ -103,12 +103,6 @@ end
 
 local function StartDusk(inst) end
 
-local function OnAttacked(inst, data) 
-    if not inst.components.health:IsDead() then
-        inst.components.explosive:OnBurnt()
-    end
-end
-
 local function DisplayName(inst)
     if inst.sg:HasStateTag("invisible") then
         return -- STRINGS.NAMES.CRAB_HIDDEN
@@ -177,13 +171,6 @@ local function SpawnSpikes(inst)
     if #spikes > 0 then for i, v in ipairs(spikes) do inst:DoTaskInTime((v.t / 1.5), DoSpawnSpikes, v.pts, v.level) end end
 end
 
-local function OnExplodeFn(inst)
-    inst.SoundEmitter:KillSound("pawn_hiss")
-    local explosive = SpawnPrefab("explode_small")
-    explosive.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    explosive.Transform:SetScale(3, 3, 3)
-end
-
 local function SpawnAmalgams(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local knook = SpawnPrefab("knook")
@@ -246,21 +233,13 @@ local function onfar(inst)
     end
 end
 
-local function FindTarget(inst, radius)
-    return FindEntity(inst, radius, function(guy)
-        return (not guy.sg or not guy.sg:HasStateTag("hiding")) and inst.components.combat:CanTarget(guy) and not (inst.components.freezable and inst.components.freezable:IsFrozen())
-    end, {"_combat"}, {"playerghost"}, {"player"})
-end
-
-local function NormalRetarget(inst) return FindTarget(inst, 8) end
-
 local function ExplodePing(inst)
     --if inst.components.combat.target ~= nil then
         if inst.task ~= nil then
             inst.task:Cancel()
             inst.task = nil
         end
-        
+
         if inst.explode_timer_count < 0.1 then
             if not inst.components.health:IsDead() then
                 inst.components.explosive:OnBurnt()
@@ -268,9 +247,9 @@ local function ExplodePing(inst)
         else
             inst.explode_timer_count = inst.explode_timer_count - .1
             inst:DoTaskInTime(inst.explode_timer_count / 1.2, ExplodePing)
-            
+
             local fxname = "dr_warm_loop_1"
-            
+
             if inst.explode_timer_count < 0.8 and inst.explode_timer_count >= 0.6 then
                 fxname = "dr_warm_loop_2"
             elseif inst.explode_timer_count < 0.6 and inst.explode_timer_count >= 0.3 then
@@ -278,7 +257,7 @@ local function ExplodePing(inst)
             elseif inst.explode_timer_count < 0.3 then
                 fxname = "dr_hot_loop"
             end
-            
+
             inst.fx = SpawnPrefab(fxname)
             inst.fx.entity:AddFollower()
             inst.fx.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
@@ -286,7 +265,7 @@ local function ExplodePing(inst)
             inst.fxlight = SpawnPrefab(fxname .. "_light" .. inst.pawntype)
             inst.fxlight.entity:AddFollower()
             inst.fxlight.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
-            
+
             inst.sparks = SpawnPrefab("sparks")
             inst.sparks.entity:AddFollower()
             inst.sparks.Follower:FollowSymbol(inst.GUID, "body", 0 + math.random(-0.2, .2), -40, 0 + math.random(-0.2, .2))
@@ -295,30 +274,55 @@ local function ExplodePing(inst)
         --if inst.task == nil then
             --inst.task = inst:DoTaskInTime(PAWN_DIVINING_DEFAULTPING, CheckTargetPiece)
         --end
-        
+
         --inst.explode_timer_count = 1
     --end
 end
 
+local function OnExplodeFn(inst)
+    inst.SoundEmitter:KillSound("pawn_hiss")
+    local explosive = SpawnPrefab("explode_small")
+    explosive.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    explosive.Transform:SetScale(3, 3, 3)
+end
+
+local function OnIgnite(inst)
+    inst:DoTaskInTime(0, function(_inst) _inst.components.explosive:OnBurnt() end)
+end
+
+local function OnAttacked(inst, data)
+    if not inst.components.health:IsDead() then
+        inst.components.explosive:OnBurnt()
+    end
+end
+
 local function OnNewTarget(inst)
-    if inst.components.combat.target ~= nil and inst.force_explode == nil then
-        if inst.task ~= nil then
+    if not inst.force_explode then
+        if inst.task then
             inst.task:Cancel()
             inst.task = nil
         end
 
         inst.force_explode = true
-            
+
         inst.sparks = SpawnPrefab("sparks")
         inst.sparks.entity:AddFollower()
         inst.sparks.Follower:FollowSymbol(inst.GUID, "body", 0 + math.random(-0.2, .2), -40, 0 + math.random(-0.2, .2))
-        
+
         inst:ListenForEvent("attacked", OnAttacked)
-        
+
         inst.explode_timer_count = 1
         inst:DoTaskInTime(0, ExplodePing)
     end
 end
+
+local function FindTarget(inst, radius)
+    return FindEntity(inst, radius, function(guy)
+        return (not guy.sg or not guy.sg:HasStateTag("hiding")) and inst.components.combat:CanTarget(guy) and not (inst.components.freezable and inst.components.freezable:IsFrozen())
+    end, {"_combat"}, {"playerghost"}, {"player"})
+end
+
+local function NormalRetarget(inst) return FindTarget(inst, 8) end
 
 local function ShouldAggro(inst, target)
     return false
@@ -375,6 +379,8 @@ local function pawn_common(pawntype)
 
     inst:SetStateGraph("SGuncompromising_pawn")
 
+    local burnable = MakeSmallBurnableCharacter(inst, "neck")
+
     if inst.pawntype == "_nightmare" then
         locomotor.runspeed = 6.5
 
@@ -384,8 +390,7 @@ local function pawn_common(pawntype)
         explosive.buildingdamage = 0
         explosive.explosivedamage = TUNING.GUNPOWDER_DAMAGE
 
-        local burnable = inst:AddComponent("burnable")
-        burnable:SetOnIgniteFn(function(_inst) _inst.components.explosive:OnBurnt() end)
+        burnable:SetOnIgniteFn(OnIgnite)
 
         inst.explode_timer_count = 1
 
@@ -395,8 +400,6 @@ local function pawn_common(pawntype)
         combat:SetRetargetFunction(1, NormalRetarget)
     else
         combat:SetShouldAggroFn(ShouldAggro)
-
-        MakeSmallBurnableCharacter(inst, "neck")
     end
 
     MakeTinyFreezableCharacter(inst, "neck")
@@ -417,7 +420,7 @@ local function pawn_common(pawntype)
 
     inst:AddTag("soulless")
     inst.sg:GoToState("hide_post")
-    inst:DoTaskInTime(0, function(inst) if UM_CONFIG.PAWNS == false then inst:Remove() end end)
+    inst:DoTaskInTime(0, function(_inst) if not UM_CONFIG.PAWNS then _inst:Remove() end end)
 
     return inst
 end
