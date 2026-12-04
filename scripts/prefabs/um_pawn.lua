@@ -6,10 +6,10 @@ local assets = {
 local prefabs = {}
 
 local EFFECTS = {
-    hot = "um_pawn_hot_loop",
-    warmer = "um_pawn_warmer_loop",
-    warm = "um_pawn_warm_loop_2",
-    cold = "um_pawn_warm_loop_1"
+    hot = "hot_loop",
+    warmer = "warmer_loop",
+    warm = "warm_loop_2",
+    cold = "warm_loop_1"
 }
 
 SetSharedLootTable('um_pawn', {
@@ -86,11 +86,11 @@ local function CheckTargetPiece(inst)
         end
 
         if fxname ~= nil and not inst.components.freezable:IsFrozen() then
-            inst.fx = SpawnPrefab(fxname)
+            inst.fx = SpawnPrefab("dr_"..fxname)
             inst.fx.entity:AddFollower()
             inst.fx.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
-            inst.fxlight = SpawnPrefab(fxname.."_light"..inst.pawntype)
+            inst.fxlight = SpawnPrefab("um_pawn_"..fxname.."_light"..inst.pawntype)
             inst.fxlight.entity:AddFollower()
             inst.fxlight.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
@@ -241,16 +241,16 @@ local function ExplodePing(inst)
             inst.explode_timer_count = inst.explode_timer_count - .1
             inst:DoTaskInTime(inst.explode_timer_count / 1.2, ExplodePing)
 
-            local fxname = inst.explode_timer_count < .8 and inst.explode_timer_count >= .6 and "um_pawn_warm_loop_2"
-                or inst.explode_timer_count < .6 and inst.explode_timer_count >= .3 and "um_pawn_warmer_loop"
-                or inst.explode_timer_count < .3 and "um_pawn_hot_loop"
-                or "um_pawn_warm_loop_1"
+            local fxname = inst.explode_timer_count < .8 and inst.explode_timer_count >= .6 and "warm_loop_2"
+                or inst.explode_timer_count < .6 and inst.explode_timer_count >= .3 and "warmer_loop"
+                or inst.explode_timer_count < .3 and "hot_loop"
+                or "warm_loop_1"
 
-            inst.fx = SpawnPrefab(fxname)
+            inst.fx = SpawnPrefab("dr_"..fxname)
             inst.fx.entity:AddFollower()
             inst.fx.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
-            inst.fxlight = SpawnPrefab(fxname.."_light"..inst.pawntype)
+            inst.fxlight = SpawnPrefab("dr_"..fxname.."_light"..inst.pawntype)
             inst.fxlight.entity:AddFollower()
             inst.fxlight.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
