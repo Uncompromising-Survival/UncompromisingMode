@@ -1,7 +1,7 @@
-local UMUpvalueHacker = GLOBAL.require("tools/um_upvaluehacker")
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
 -----------------------------------------------------------------
+local UMUpvalueHacker = require("tools/um_upvaluehacker")
 
 local function AuraFreezeEnemies(inst)
     if inst.components.combat.target and not (inst.components.health and inst.components.health:IsDead()) then
@@ -88,7 +88,6 @@ local function MakeIcey(inst)
     inst:ListenForEvent("timerdone", IceyCheck)
 end
 
-
 local function ChooseUpgrades(inst)
     if not inst.upgrade then
         local chance = math.random()
@@ -114,20 +113,6 @@ local function ChooseUpgrades(inst)
     end
 end
 
-local function oncollapse(inst, other)
-    if other:IsValid() and other.components.workable and other.components.workable:CanBeWorked() then
-        SpawnPrefab("collapse_small").Transform:SetPosition(other.Transform:GetWorldPosition())
-        other.components.workable:Destroy(inst)
-    end
-end
-
-local function oncollide(inst, other)
-    if other and other:HasAnyTag("tree", "boulder") and not other:HasTag("giant_tree") and --HasTag implies IsValid
-        Vector3(inst.Physics:GetVelocity()):LengthSq() >= 1 then
-        inst:DoTaskInTime(2 * FRAMES, oncollapse, other)
-    end
-end
-
 local function DeerclopsClientFunctions(inst)
     if not IsSpecialEventActive(SPECIAL_EVENTS.WINTERS_FEAST) then
         inst.entity:AddLight()
@@ -140,32 +125,17 @@ local function DeerclopsClientFunctions(inst)
 end
 
 local function DeerclopsFunctions(inst)
-    local _OnHitOther = UMUpvalueHacker.GetUpvalue(Prefabs.deerclops.fn, "OnHitOther")
-    local function OnHitOther(inst, data)
-        if inst.sg:HasStateTag("heavyhit") then
-            local other = data.target
-            if other then
-                if not (other.components.health and other.components.health:IsDead()) then
-                    if other and other.components.inventory and not other:HasTag("fat_gang") and not other:HasTag("foodknockbackimmune") and not (other.components.rider and other.components.rider:IsRiding()) and
-                    --Don't knockback if you wear marble
-                    (not other.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY) or not other.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY):HasTag("marble") and not other.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY):HasTag("knockback_protection")) then
-                        other:PushEvent("knockback", {knocker = inst, radius = 150, strengthmult = 1.2})
-                    end
-                end
-            end
-        else
+    local _OnHitOther = UMUpvalueHacker.GetUpvalue(Prefabs.deerclops.fn, "commonfn", "OnHitOther")
+    if _OnHitOther then
+        local function OnHitOther(inst, data, ...)
             if not inst.sg:HasStateTag("noice") then
-                _OnHitOther(inst, data)
+                _OnHitOther(inst, data, ...)
             end
         end
-    end
 
-    if _OnHitOther then
         inst:RemoveEventCallback("onhitother", _OnHitOther)
         inst:ListenForEvent("onhitother", OnHitOther)
     end
-
-    inst.Physics:SetCollisionCallback(oncollide)
 
     local _OnSave = inst.OnSave
     local _OnLoad = inst.OnLoad

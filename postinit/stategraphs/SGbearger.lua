@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 env.AddStategraphPostInit("bearger", function(inst)
     local function ShakeIfClose_Footstep(inst)
         ShakeAllCameras(CAMERASHAKE.FULL, .35, .02, 1, inst, 40)
@@ -62,7 +62,12 @@ env.AddStategraphPostInit("bearger", function(inst)
 
             events =
             {
-                EventHandler("animover", function(inst) inst:ClearBufferedAction() inst.sg:GoToState("shoot", inst.sg.statemem.target) end),
+                EventHandler("animover", function(inst)
+                    if inst.AnimState:AnimDone() then
+                        inst:ClearBufferedAction()
+                        inst.sg:GoToState("shoot", inst.sg.statemem.target)
+                    end
+                end),
             },
         },
         State{
@@ -101,7 +106,11 @@ env.AddStategraphPostInit("bearger", function(inst)
 
             events =
             {
-                EventHandler("animover", function(inst) inst.sg:GoToState("idle") end),
+                EventHandler("animover", function(inst)
+                    if inst.AnimState:AnimDone() then
+                        inst.sg:GoToState("idle")
+                    end
+                end),
             },
         },
     }

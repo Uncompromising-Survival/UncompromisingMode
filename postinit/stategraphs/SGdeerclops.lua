@@ -5,8 +5,9 @@ local UMUpvalueHacker = require("tools/um_upvaluehacker")
 
 local SHAKE_DIST = 40
 
-local AREAATTACK_MUST_TAGS = { "_combat" }
-local AREA_EXCLUDE_TAGS = { "INLIMBO", "notarget", "noattack", "flight", "invisible", "playerghost" }
+local AOE_RANGE_PADDING = 3
+local AREAATTACK_MUST_TAGS = {"_combat"}
+local AREA_EXCLUDE_TAGS = {"INLIMBO", "flight", "invisible", "notarget", "noattack", "deerclops"}
 
 local function SetLightValue(inst, val)
     if inst.Light ~= nil and inst.upgrade == "enrage_mutation" then
@@ -53,6 +54,51 @@ local function SpawnIceFx(inst, target)
         inst:DoTaskInTime(math.random() * .25, DoSpawnIceSpike, x + dx * offset + GetRandomWithVariance(0, 3),
             z + dz * offset + GetRandomWithVariance(0, 3))
     end
+end
+
+local function DeerclopsUppercut(inst, rangemod, shouldknockback)
+    inst.components.combat.ignorehitrange = true
+    local targets = {}
+    local radius = inst.components.combat:GetHitRange() * (rangemod or 1)
+    local circleradius = radius / (radius / 3)
+    local x, y, z = inst.Transform:GetWorldPosition()
+    local ents = TheSim:FindEntities(x, y, z, radius + AOE_RANGE_PADDING, AREAATTACK_MUST_TAGS, AREA_EXCLUDE_TAGS)
+    for i, ent in ipairs(ents) do
+        local ent_radius = not targets[ent] and ent ~= inst and ent:IsValid() and not (ent.components.health and ent.components.health:IsDead()) and inst.components.combat:CanTarget(ent) and ent:GetPhysicsRadius(0) or nil
+        local range = ent_radius and radius + ent_radius
+        if range and inst:IsNear(ent, range) and inst:IsEntityInFrontConeSlice(ent, 70, range, circleradius + ent_radius) then
+            if shouldknockback and ent.components.rider and ent.components.rider.mount then
+                targets[ent.components.rider.mount] = true
+            end
+            inst.components.combat:DoAttack(ent)
+            if shouldknockback then
+                ent:PushEvent("knockback", {knocker = inst, radius = radius})
+            end
+            targets[ent] = true
+        end
+    end
+    inst.components.combat.ignorehitrange = false
+
+    if not next(targets) then
+        inst:PushEvent("onmissother", {target = inst.sg.statemem.original_target}) -- for ChaseAndAttack
+    end
+end
+
+local function DeerclopsSwipeAction(inst)
+    inst.SoundEmitter:PlaySound(inst.sounds.swipe)
+
+    if inst.bufferedaction ~= nil and inst.bufferedaction.action == ACTIONS.HAMMER then
+        local target = inst.bufferedaction.target
+        inst:ClearBufferedAction()
+        if target ~= nil and
+            target:IsValid() and
+            target.components.workable ~= nil and
+            target.components.workable:CanBeWorked() and
+            target.components.workable:GetWorkAction() == ACTIONS.HAMMER then
+            target.components.workable:Destroy(inst)
+        end
+    end
+    ShakeAllCameras(CAMERASHAKE.FULL, .5, .025, 1.25, inst, SHAKE_DIST)
 end
 
 local function SpawnAttackAuras(inst)
@@ -526,8 +572,10 @@ env.AddStategraphPostInit("deerclops", function(inst)
             events =
             {
                 EventHandler("animover", function(inst)
-                    inst.sg.statemem.keepfacing = true
-                    inst.sg:GoToState("idle")
+                    if inst.AnimState:AnimDone() then
+                        inst.sg.statemem.keepfacing = true
+                        inst.sg:GoToState("idle")
+                    end
                 end),
             },
 
@@ -580,7 +628,9 @@ env.AddStategraphPostInit("deerclops", function(inst)
             events =
             {
                 EventHandler("animover", function(inst)
-                    inst.sg:GoToState("spinbeam")
+                    if inst.AnimState:AnimDone() then
+                        inst.sg:GoToState("spinbeam")
+                    end
                 end),
             },
         },
@@ -709,7 +759,9 @@ env.AddStategraphPostInit("deerclops", function(inst)
             events =
             {
                 EventHandler("animover", function(inst)
-                    inst.sg:GoToState("aurafreeze")
+                    if inst.AnimState:AnimDone() then
+                        inst.sg:GoToState("aurafreeze")
+                    end
                 end),
             },
         },
@@ -724,7 +776,13 @@ env.AddStategraphPostInit("deerclops", function(inst)
 
             events =
             {
-                EventHandler("animover", function(inst) if not inst.aurafreezetimertask then inst.sg:GoToState("aurafreeze_pst") end end),
+                EventHandler("animover", function(inst)
+                    if inst.AnimState:AnimDone() then
+                        if not inst.aurafreezetimertask then
+                            inst.sg:GoToState("aurafreeze_pst")
+                        end
+                    end
+                end),
             },
 
             onupdate = function(inst)
@@ -771,177 +829,139 @@ env.AddStategraphPostInit("deerclops", function(inst)
 
             events =
             {
-                EventHandler("animover", function(inst) inst.sg:GoToState(not inst.aurafreezetimertask and "aurafreeze_pst" or "aurafreeze") end),
+                EventHandler("animover", function(inst)
+                    if inst.AnimState:AnimDone() then
+                        inst.sg:GoToState(not inst.aurafreezetimertask and "aurafreeze_pst" or "aurafreeze")
+                    end
+                end),
             },
         },
         State{
             name = "uppercut",
-            tags = {"attack", "busy", "heavyhit"},
+            tags = {"attack", "busy", "noice"},
 
-            onenter = function(inst)
-                inst.Physics:Stop()
+            onenter = function(inst, target)
+                inst.components.locomotor:StopMoving()
                 inst.AnimState:PlayAnimation("um_uppercut")
+                inst.SoundEmitter:PlaySound(inst.sounds.attack)
                 inst.components.combat:StartAttack()
-                UMCommonFns.RestartTimer(inst, {name = "uppercuttime", time = TUNING.DEERCLOPS_ATTACK_PERIOD * math.random(1, 3)})
-                inst.components.combat:SetDefaultDamage(1.5 * TUNING.DEERCLOPS_DAMAGE)
-            end,
-
-            timeline =
-            {
-                TimeEvent(0 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/deerclops/attack") end),
-                --TimeEvent(29 * FRAMES, function(inst) SpawnIceFx(inst, inst.components.combat.target) end),
-                TimeEvent(35 * FRAMES, function(inst)
-                    if inst.components.combat.target ~= nil then
-                        local target = inst.components.combat.target
-                        inst:ForceFacePoint(target.Transform:GetWorldPosition())
-
-                        local x, y, z = inst.Transform:GetWorldPosition()
-                        local ents = TheSim:FindEntities(x, 0, z, 8, AREAATTACK_MUST_TAGS, AREA_EXCLUDE_TAGS)
-
-                        if #ents > 0 then
-                            for i, ent in ipairs(ents) do
-                                if ent ~= inst then
-                                    if inst.components.combat:CanTarget(ent) then
-                                        local x1, y1, z1 = ent.Transform:GetWorldPosition()
-                                        local angle = inst:GetAngleToPoint(x1, y1, z1)
-                                        local diff = math.abs(inst.Transform:GetRotation() - angle)
-
-                                        if diff > 180 then
-                                            diff = 360 - diff
-                                        end
-
-                                        if diff <= 45 then
-                                            inst.components.combat:DoAttack(ent)
-                                        end
-                                    end
-                                end
-                            end
-                        end
-                    end
-
-                    inst.SoundEmitter:PlaySound("dontstarve/creatures/deerclops/swipe")
-
-                    if inst.bufferedaction ~= nil and inst.bufferedaction.action == ACTIONS.HAMMER then
-                        local target = inst.bufferedaction.target
-                        inst:ClearBufferedAction()
-                        if target ~= nil and
-                            target:IsValid() and
-                            target.components.workable ~= nil and
-                            target.components.workable:CanBeWorked() and
-                            target.components.workable:GetWorkAction() == ACTIONS.HAMMER then
-                            target.components.workable:Destroy(inst)
-                        end
-                    end
-                    ShakeAllCameras(CAMERASHAKE.FULL, .5, .025, 1.25, inst, SHAKE_DIST)
-                end),
-                TimeEvent(36 * FRAMES, function(inst) inst.sg:RemoveStateTag("attack") end),
-            },
-
-            events =
-            {
-                EventHandler("animover", function(inst) inst.sg:GoToState("idle") end),
-            },
-
-            onexit = function(inst)
-                inst.components.combat:SetDefaultDamage(TUNING.DEERCLOPS_DAMAGE)
-            end,
-        },
-        State{
-            name = "uppercutcombo",
-            tags = {"attack", "busy", "heavyhit", "noice"},
-
-            onenter = function(inst)
-                inst.Physics:Stop()
-                inst.AnimState:PlayAnimation("um_uppercutcombo")
-                inst.components.combat:StartAttack()
-                UMCommonFns.RestartTimer(inst, {name = "uppercuttime", time = TUNING.DEERCLOPS_ATTACK_PERIOD * math.random(2, 5)})
-                inst.components.combat:SetDefaultDamage(1.5 * TUNING.DEERCLOPS_DAMAGE)
-                if inst.components.combat.target ~= nil then
-                    local target = inst.components.combat.target
+                if target and target:IsValid() then
                     inst:ForceFacePoint(target.Transform:GetWorldPosition())
+                    inst.sg.statemem.target = target
+                end
+                inst.sg.statemem.original_target = target
+                UMCommonFns.RestartTimer(inst, {name = "uppercuttime", time = TUNING.DEERCLOPS_ATTACK_PERIOD * math.random(1, 3)})
+            end,
+
+            onupdate = function(inst)
+                if inst.sg.statemem.target then
+                    if inst.sg.statemem.target:IsValid() then
+                        local rot = inst.Transform:GetRotation()
+                        local rot1 = inst:GetAngleToPoint(inst.sg.statemem.target.Transform:GetWorldPosition())
+                        if DiffAngle(rot, rot1) < 45 then
+                            inst.Transform:SetRotation(rot1)
+                            return
+                        end
+                    end
+                    inst.sg.statemem.target = nil
                 end
             end,
 
             timeline =
             {
-                TimeEvent(0 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/deerclops/attack") end),
                 --TimeEvent(29 * FRAMES, function(inst) SpawnIceFx(inst, inst.components.combat.target) end),
-                TimeEvent(35 * FRAMES, function(inst)
-                    if inst.components.combat.target ~= nil then
-                        local target = inst.components.combat.target
-                        inst:ForceFacePoint(target.Transform:GetWorldPosition())
+                TimeEvent(16 * FRAMES, function(inst)
+                    inst.sg.statemem.target = nil
+                end),
+                TimeEvent(34 * FRAMES, function(inst)
+                    DeerclopsUppercut(inst, nil, true)
+                    DeerclopsSwipeAction(inst)
+                end),
+                TimeEvent(35 * FRAMES, function(inst) inst.sg:RemoveStateTag("attack") end),
+                TimeEvent(56 * FRAMES, function(inst) inst.sg:RemoveStateTag("busy") end),
+            },
 
-                        local x, y, z = inst.Transform:GetWorldPosition()
-                        local ents = TheSim:FindEntities(x, 0, z, 8, AREAATTACK_MUST_TAGS, AREA_EXCLUDE_TAGS)
+            events =
+            {
+                EventHandler("animover", function(inst)
+                    if inst.AnimState:AnimDone() then
+                        inst.sg:GoToState("idle")
+                    end
+                end),
+            },
+        },
+        State{
+            name = "uppercutcombo",
+            tags = {"attack", "busy", "noice"},
 
-                        if #ents > 0 then
-                            for i, ent in ipairs(ents) do
-                                if ent ~= inst then
-                                    if inst.components.combat:CanTarget(ent) then
-                                        local x1, y1, z1 = ent.Transform:GetWorldPosition()
-                                        local angle = inst:GetAngleToPoint(x1, y1, z1)
-                                        local diff = math.abs(inst.Transform:GetRotation() - angle)
+            onenter = function(inst, target)
+                inst.components.locomotor:StopMoving()
+                inst.AnimState:PlayAnimation("um_uppercutcombo")
+                inst.SoundEmitter:PlaySound(inst.sounds.attack)
+                inst.components.combat:StartAttack()
+                if target and target:IsValid() then
+                    inst:ForceFacePoint(target.Transform:GetWorldPosition())
+                    inst.sg.statemem.target = target
+                end
+                inst.sg.statemem.original_target = target
+                UMCommonFns.RestartTimer(inst, {name = "uppercuttime", time = TUNING.DEERCLOPS_ATTACK_PERIOD * math.random(2, 5)})
+            end,
 
-                                        if diff > 180 then
-                                            diff = 360 - diff
-                                        end
-
-                                        if diff <= 45 then
-                                            inst.components.combat:DoAttack(ent)
-                                        end
-                                    end
-                                end
-                            end
+            onupdate = function(inst)
+                if inst.sg.statemem.target then
+                    if inst.sg.statemem.target:IsValid() then
+                        local rot = inst.Transform:GetRotation()
+                        local rot1 = inst:GetAngleToPoint(inst.sg.statemem.target.Transform:GetWorldPosition())
+                        if DiffAngle(rot, rot1) < 45 then
+                            inst.Transform:SetRotation(rot1)
+                            return
                         end
                     end
+                    inst.sg.statemem.target = nil
+                end
+            end,
 
-                    inst.SoundEmitter:PlaySound("dontstarve/creatures/deerclops/swipe")
-
-                    if inst.bufferedaction ~= nil and inst.bufferedaction.action == ACTIONS.HAMMER then
-                        local target = inst.bufferedaction.target
-                        inst:ClearBufferedAction()
-                        if target ~= nil and
-                            target:IsValid() and
-                            target.components.workable ~= nil and
-                            target.components.workable:CanBeWorked() and
-                            target.components.workable:GetWorkAction() == ACTIONS.HAMMER then
-                            target.components.workable:Destroy(inst)
-                        end
-                    end
-                    ShakeAllCameras(CAMERASHAKE.FULL, .5, .025, 1.25, inst, SHAKE_DIST)
+            timeline =
+            {
+                --TimeEvent(29 * FRAMES, function(inst) SpawnIceFx(inst, inst.components.combat.target) end),
+                TimeEvent(16 * FRAMES, function(inst)
+                    inst.sg.statemem.target = nil
+                end),
+                TimeEvent(34 * FRAMES, function(inst)
+                    DeerclopsUppercut(inst, nil, true)
+                    DeerclopsSwipeAction(inst)
                 end),
                 TimeEvent(36 * FRAMES, function(inst)
-                    inst.sg:RemoveStateTag("heavyhit")
-                    inst.SoundEmitter:PlaySound("dontstarve/creatures/deerclops/attack")
+                    inst.SoundEmitter:PlaySound(inst.sounds.attack)
+                end),
+                TimeEvent(42 * FRAMES, function(inst)
+                    if inst.sg.statemem.original_target and inst.sg.statemem.original_target:IsValid() then
+                        inst:ForceFacePoint(inst.sg.statemem.original_target.Transform:GetWorldPosition())
+                    end
                 end),
                 TimeEvent(60 * FRAMES, function(inst)
-                    inst.SoundEmitter:PlaySound("dontstarve/creatures/deerclops/swipe")
-                    if inst.components.combat.target ~= nil then
-                        local target = inst.components.combat.target
-                        inst:ForceFacePoint(target.Transform:GetWorldPosition())
-                    end
-
+                    inst.SoundEmitter:PlaySound(inst.sounds.swipe)
                     inst.components.locomotor.walkspeed = 20
                     inst.components.locomotor:WalkForward()
                 end),
                 TimeEvent(70 * FRAMES, function(inst)
-                    inst.components.combat:DoAreaAttack(inst, 6, nil, nil, nil,
-                        { "INLIMBO", "notarget", "invisible", "noattack", "flight", "playerghost", "shadow",
-                            "shadowchesspiece", "shadowcreature" })
-                    inst.Physics:Stop()
+                    DeerclopsUppercut(inst, .75)
+                    inst.components.locomotor:StopMoving()
                 end),
-
+                TimeEvent(35 * FRAMES, function(inst) inst.sg:RemoveStateTag("attack") end),
+                TimeEvent(56 * FRAMES, function(inst) inst.sg:RemoveStateTag("busy") end),
             },
 
             onexit = function(inst)
                 inst.components.locomotor.walkspeed = 3
-                inst.components.combat:SetDefaultDamage(TUNING.DEERCLOPS_DAMAGE)
             end,
 
             events =
             {
                 EventHandler("animover", function(inst)
-                    inst.sg:GoToState("idle")
+                    if inst.AnimState:AnimDone() then
+                        inst.sg:GoToState("idle")
+                    end
                 end),
             },
         }
@@ -1006,7 +1026,9 @@ env.AddStategraphState("deerclops",
         events =
         {
             EventHandler("animover", function(inst)
-                inst.sg:GoToState("idle")
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
             end),
         },
     }

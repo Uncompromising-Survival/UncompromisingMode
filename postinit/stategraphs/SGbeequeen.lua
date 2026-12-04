@@ -7,7 +7,7 @@ local STOMP_CANT_TAGS = {"INLIMBO", "flight", "invisible", "notarget", "noattack
 local function DoStomp(inst)
     inst.components.combat.ignorehitrange = true
     inst.components.combat.externaldamagemultipliers:SetModifier(inst, TUNING.DSTU.BEEQUEEN_STOMP_DAMAGE_MULT, "um_beequeen_stomp")
-    local radius = TUNING.BEEQUEEN_HIT_RANGE
+    local radius = inst.components.combat:GetHitRange()
     local x, y, z = inst.Transform:GetWorldPosition()
     for i, ent in ipairs(TheSim:FindEntities(x, y, z, radius + 3, STOMP_MUST_TAGS, STOMP_CANT_TAGS)) do
         if ent ~= inst and ent:IsValid() and not (ent.components.health and ent.components.health:IsDead())
