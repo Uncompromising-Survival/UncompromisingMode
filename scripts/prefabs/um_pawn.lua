@@ -94,7 +94,7 @@ local function CheckTargetPiece(inst)
             inst.fxlight.entity:AddFollower()
             inst.fxlight.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
-            local px, py, pz = inst.fx.Transform:GetWorldPosition()
+            --local px, py, pz = inst.fx.Transform:GetWorldPosition()
         end
 
         if inst.task ~= nil then
