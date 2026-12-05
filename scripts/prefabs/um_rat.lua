@@ -244,8 +244,8 @@ local function DoRipple(inst, map)
     end
 end
 
---[[local function Trapped(inst)
-    local x, y, z = inst.Transform:GetWorldPosition()
+local function OnTrapped(inst)
+    --[[local x, y, z = inst.Transform:GetWorldPosition()
 
     local ents = TheSim:FindEntities(x, y, z, 2, { "trap" })
 
@@ -253,8 +253,9 @@ end
         v:DoTaskInTime(5, function(v)
             v:PushEvent("harvesttrap") -- .components.trap:Disarm()
         end)
-    end
-end]]
+    end]]
+    inst.components.inventory:DropEverything()
+end
 
 local RETARGET_CANT_TAGS = { "wall", "raidrat", "ratfriend" }
 local function rattargetfn(inst)
@@ -591,7 +592,7 @@ local function CreateRat(data)
 
     inst:ListenForEvent("onhitother", OnHitOther)
     inst:ListenForEvent("attacked", OnAttacked)
-    --inst:ListenForEvent("trapped", Trapped)
+    inst:ListenForEvent("trapped", OnTrapped)
 
     MakeHauntablePanic(inst)
 
