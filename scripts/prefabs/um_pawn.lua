@@ -365,7 +365,6 @@ local function pawn_common(pawntype)
 
     local locomotor = inst:AddComponent("locomotor")
     locomotor:SetTriggersCreep(false)
-    locomotor.runspeed = 5.5
     locomotor.walkspeed = 2.5
 
     inst:SetStateGraph("SGuncompromising_pawn")
@@ -387,6 +386,8 @@ local function pawn_common(pawntype)
 
         combat:SetRetargetFunction(1, NormalRetarget)
     else
+        locomotor.runspeed = 5.5
+
         combat:SetShouldAggroFn(ShouldAggro)
     end
 
