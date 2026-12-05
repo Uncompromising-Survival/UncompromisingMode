@@ -252,7 +252,7 @@ local function ExplodePing(inst)
             inst.fx.entity:AddFollower()
             inst.fx.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
-            inst.fxlight = SpawnPrefab("dr_"..fxname.."_light"..inst.pawntype)
+            inst.fxlight = SpawnPrefab("um_pawn_"..fxname.."_light"..inst.pawntype)
             inst.fxlight.entity:AddFollower()
             inst.fxlight.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
