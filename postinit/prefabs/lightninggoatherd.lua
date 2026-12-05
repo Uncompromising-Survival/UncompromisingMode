@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local ALPHA_LIGHTNINGGOAT_SPAWN_DELAY = 240 + math.random(240)
 local PERIODICSPAWNER_CANTTAGS = {"INLIMBO"}
 local function TrySpawnAlpha(inst, data)

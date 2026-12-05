@@ -1,61 +1,8 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-local UMUpvalueHacker = require("tools/um_upvaluehacker")
 -----------------------------------------------------------------
-
-env.AddPrefabPostInit("icestaff", function(inst)
-    if not TheWorld.ismastersim then return end
-    local _onattack = inst.components.weapon.onattack
-
-    local function OnAttack(inst, attacker, target, skipsanity)
-        if attacker:HasTag("wathom") then
-            local ret = _onattack(inst, attacker, target, skipsanity)
-            local x, y, z = target.Transform:GetWorldPosition()
-
-            local ents = TheSim:FindEntities(x, y, z, 4, nil, { "player", "playerghost", "notarget", "companion", "abigail", "INLIMBO" })
-
-            if target.components.freezable ~= nil then target.components.freezable:AddColdness(1) end
-            for k, v in ipairs(ents) do
-                if v ~= target then
-                    if v.components.freezable ~= nil then
-                        v.components.freezable:AddColdness(2)
-                        v.components.freezable:SpawnShatterFX()
-                    end
-                end
-            end
-            if target.components.health ~= nil then target.components.health:DoDelta(-34) end
-            return ret
-        else
-            return _onattack(inst, attacker, target, skipsanity)
-        end
-    end
-
-    inst.components.weapon:SetOnAttack(OnAttack)
-end)
-
-env.AddPrefabPostInit("firestaff", function(inst)
-    if not TheWorld.ismastersim then return end
-    local _onattack = inst.components.weapon.onattack
-
-    local function OnAttack(inst, attacker, target, skipsanity)
-        if attacker:HasTag("wathom") then
-            local ret = _onattack(inst, attacker, target, skipsanity)
-            local x, y, z = target.Transform:GetWorldPosition()
-
-            local ents = TheSim:FindEntities(x, y, z, 4, { "_health" }, { "player", "playerghost", "notarget", "companion", "abigail", "INLIMBO" })
-
-            for k, v in ipairs(ents) do
-                if v ~= target then if v.components.burnable ~= nil then v.components.burnable:Ignite(true, attacker, attacker) end end
-                if v.components.health ~= nil and not v.components.health:IsDead() and v.components.combat ~= nil then v.components.combat:GetAttacked(attacker, 34, nil) end
-            end
-            return ret
-        else
-            return _onattack(inst, attacker, target, skipsanity)
-        end
-    end
-
-    inst.components.weapon:SetOnAttack(OnAttack)
-end)
+local UMUpvalueHacker = require("tools/um_upvaluehacker")
+local staffcommon = require("prefabs/staff_common")
 
 if UM_CONFIG.COOLDOWN_ORANGESTAFF then
     local function onblink(staff, pos, caster)
@@ -402,19 +349,25 @@ if env.GetModConfigData("telestaff_rework") then
 
     local function UpdateSpells(inst) inst.components.spellbook.items = GetAllValidSpells(inst) end
 
-    local staffcommon = require("prefabs/staff_common")
     local _purple = staffcommon.fns.purple
     staffcommon.fns.purple = function(inst, notinit, ...)
         _purple(inst, notinit, ...)
 
+        local _OnEquip = inst.components.equippable.onequipfn
+        inst._purple_old_equip = _OnEquip
+        inst.components.equippable:SetOnEquip(function(_inst, owner, ...)
+            if _inst.components.spellbook ~= nil then _inst.components.spellbook.items = GetAllValidSpells(_inst) end
+            owner:AddTag("telestaff_spellbook_user")
+            _OnEquip(_inst, owner, ...)
+        end)
+
         local _OnUnequip = inst.components.equippable.onunequipfn
         inst._purple_old_unequip = _OnUnequip
-
-        inst.components.equippable.onunequipfn = function(inst, owner)
-            if inst.components.spellbook ~= nil then inst.components.spellbook.items = GetAllValidSpells(inst) end
+        inst.components.equippable:SetOnUnequip(function(_inst, owner, ...)
+            if _inst.components.spellbook ~= nil then _inst.components.spellbook.items = GetAllValidSpells(_inst) end
             owner:RemoveTag("telestaff_spellbook_user")
-            _OnUnequip(inst, owner)
-        end
+            _OnUnequip(_inst, owner, ...)
+        end)
 
         inst.components.spellcaster:SetSpellFn(teleport_func)
         inst.components.spellcaster.canonlyuseonlocomotorspvp = nil
@@ -422,20 +375,11 @@ if env.GetModConfigData("telestaff_rework") then
             if (target:HasAnyTag("heavy", "_inventoryitem") or target.components.locomotor) and target.Physics then return true end
             return nil
         end
-        local _OnEquip = inst.components.equippable.onequipfn
-
-        inst._purple_old_equip = _OnEquip
-
-        inst.components.equippable.onequipfn = function(inst, owner)
-            if inst.components.spellbook ~= nil then inst.components.spellbook.items = GetAllValidSpells(inst) end
-            owner:AddTag("telestaff_spellbook_user")
-            _OnEquip(inst, owner)
-        end
     end
 
     local _cleargemstaff = staffcommon.cleargemstaff
-    staffcommon.cleargemstaff = function(inst)
-        _cleargemstaff(inst)
+    staffcommon.cleargemstaff = function(inst, ...)
+        _cleargemstaff(inst, ...)
         if inst._purple_old_unequip then
             inst.components.equippable.onunequipfn = inst._purple_old_unequip
             inst.components.equippable.onequipfn = inst._purple_old_equip
@@ -666,9 +610,66 @@ if env.GetModConfigData("telestaff_rework") then
         end
     end)
 
-    env.AddPrefabPostInit("gemsocket", function(inst)
+    --[[env.AddPrefabPostInit("gemsocket", function(inst)
         if not TheWorld.ismastersim then return end
-    end)
+    end)]]
+end
+
+local STAFF_MUST_ONEOF_TAGS = {"_combat"}
+local STAFF_CANT_TAGS = {"INLIMBO", "flight", "invisible", "notarget", "noattack"}
+
+local _red = staffcommon.fns.red
+staffcommon.fns.red = function(inst, notinit, ...)
+    local ret = _red(inst, notinit, ...)
+    local weapon = inst.components.weapon
+    if weapon then
+        local _OnAttack = weapon.onattack
+        weapon:SetOnAttack(function(_inst, attacker, target, skipsanity, ...)
+            local ret = _OnAttack(_inst, attacker, target, skipsanity, ...)
+            if attacker:HasTag("wathom") and target:IsValid() then
+                local x, y, z = target.Transform:GetWorldPosition()
+                for k, v in ipairs(TheSim:FindEntities(x, y, z, 4, STAFF_MUST_ONEOF_TAGS, STAFF_CANT_TAGS)) do
+                    if v ~= target and v.components.burnable and not v.components.burnable:IsBurning() and v.components.burnable.canlight then
+                        v.components.burnable:Ignite(true, attacker)
+                    end
+                    if not (v.components.health and v.components.health:IsDead()) and attacker.components.combat:CanTarget(v) and not (v ~= target or attacker.components.combat:IsAlly(v)) then
+                        v.components.combat:GetAttacked(attacker, 34)
+                    end
+                end
+            end
+            return ret
+        end)
+    end
+    return ret
+end
+
+local _blue = staffcommon.fns.blue
+staffcommon.fns.blue = function(inst, notinit, ...)
+    local ret = _blue(inst, notinit, ...)
+    local weapon = inst.components.weapon
+    if weapon then
+        local _OnAttack = weapon.onattack
+        weapon:SetOnAttack(function(_inst, attacker, target, skipsanity, ...)
+            local ret = _OnAttack(_inst, attacker, target, skipsanity, ...)
+            if attacker:HasTag("wathom") and target:IsValid() then
+                local x, y, z = target.Transform:GetWorldPosition()
+                for k, v in ipairs(TheSim:FindEntities(x, y, z, 4, STAFF_MUST_ONEOF_TAGS, STAFF_CANT_TAGS)) do
+                    if v ~= target and not (v.components.health and v.components.health:IsDead())
+                        and attacker.components.combat:CanTarget(v) and not attacker.components.combat:IsAlly(v) then
+                        if v.components.freezable then
+                            v.components.freezable:AddColdness(2)
+                            v.components.freezable:SpawnShatterFX()
+                        end
+                        v.components.health:DoDelta(-34)
+                    end
+                end
+                if target.components.freezable then target.components.freezable:AddColdness(1) end
+                if target.components.health then target.components.health:DoDelta(-34) end
+            end
+            return ret
+        end)
+    end
+    return ret
 end
 
 local function SpikeWaves(inst, target, attacker, angle)
@@ -691,7 +692,7 @@ local function SpikeWaves(inst, target, attacker, angle)
                 fx2.Transform:SetScale(.5, .5, .5)
             end
             inst:DoTaskInTime(.6, function()
-                for k, v in ipairs(TheSim:FindEntities(dx, dy, dz, 1.5, {"_health", "_combat"}, {"FX", "NOCLICK", "INLIMBO", "notarget", "player", "playerghost", "companion"})) do
+                for k, v in ipairs(TheSim:FindEntities(dx, dy, dz, 1.5, STAFF_MUST_ONEOF_TAGS, STAFF_CANT_TAGS)) do
                     if v ~= inst and attacker:IsValid() and attacker.components.combat and attacker.components.combat:CanTarget(v) and not attacker.components.combat:IsAlly(v) then
                         v.components.combat:GetAttacked(attacker, 0, nil, nil, {planar = 8.75})
                     end
