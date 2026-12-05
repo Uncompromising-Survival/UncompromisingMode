@@ -10,7 +10,7 @@ local easing = require("easing")
         weapon:AddComponent("weapon")
         weapon.components.weapon:SetDamage(inst.components.combat.defaultdamage)
         weapon.components.weapon:SetRange(inst.components.combat.attackrange, inst.components.combat.attackrange+4)
-        weapon.components.weapon:SetProjectile("bearger_boulder")
+        weapon.components.weapon:SetProjectile("um_bearger_boulder")
         weapon:AddComponent("inventoryitem")
         weapon.persists = false
         weapon.components.inventoryitem:SetOnDroppedFn(inst.Remove)
@@ -58,7 +58,7 @@ end
     inst.rockthrow = false
     local theta = inst.Transform:GetRotation()
     local a, b, c = targetpos
-    local projectile = SpawnPrefab("bearger_boulder")
+    local projectile = SpawnPrefab("um_bearger_boulder")
     projectile.Transform:SetPosition(x, y, z)
     theta = theta*DEGREES
     targetpos.x = targetpos.x + 15*math.cos(theta)
@@ -87,7 +87,7 @@ local function LaunchProjectile(inst, target)
             local maxrange = 15
             local bigNum = 10
             local speed = easing.linear(rangesq, bigNum, 3, maxrange * maxrange)
-            local projectile = SpawnPrefab("bearger_boulder")
+            local projectile = SpawnPrefab("um_bearger_boulder")
             projectile.Transform:SetPosition(x, y, z)
             projectile.components.complexprojectile:SetHorizontalSpeed(speed + math.random(4, 6))
             projectile.components.complexprojectile:Launch(targetpos, inst, inst)

@@ -5,24 +5,40 @@ local assets = {
 
 local prefabs = {}
 
-local EFFECTS = {hot = "dr_hot_loop", warmer = "dr_warmer_loop", warm = "dr_warm_loop_2", cold = "dr_warm_loop_1"}
+local brain = require("brains/uncompromising_pawnbrain")
 
-SetSharedLootTable('um_pawn', {{'nightmarefuel', 0.2}, {'thulecite_pieces', 0.1}, {'trinket_6', 0.4}})
+SetSharedLootTable('um_pawn', {
+    {'nightmarefuel', .2},
+    {'thulecite_pieces', .1},
+    {'trinket_6', .4}
+})
 
-local PAWN_DIVINING_DISTANCES = {{maxdist = 12, describe = "hot", pingtime = 1}, {maxdist = 24, describe = "warmer", pingtime = 2}, {maxdist = 48, describe = "warm", pingtime = 3}, {maxdist = 98, describe = "cold", pingtime = 6}}
-
-local PAWN_DIVINING_MAXDIST = 72
 local PAWN_DIVINING_DEFAULTPING = 1.8
+local PAWN_DIVINING_MAXDIST = 72
+local PAWN_DIVINING_DISTANCES = {
+    {maxdist = 12, describe = "hot", pingtime = 1},
+    {maxdist = 24, describe = "warmer", pingtime = 2},
+    {maxdist = 48, describe = "warm", pingtime = 3},
+    {maxdist = 98, describe = "cold", pingtime = 6}
+}
+
+local EFFECTS = {
+    hot = "hot_loop",
+    warmer = "warmer_loop",
+    warm = "warm_loop_2",
+    cold = "warm_loop_1"
+}
+
 local function FindClosestPart(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
 
     local ents = TheSim:FindEntities(x, y, z, 80, {"player"}, {"playerghost"})
     inst.tracking_parts = nil
     if ents ~= nil then
-        -- if inst.tracking_parts == nil then
+        --if inst.tracking_parts == nil then
         inst.tracking_parts = {}
         for k, v in pairs(ents) do if v:HasTag("player") then table.insert(inst.tracking_parts, v) end end
-        -- end
+        --end
     end
 
     if inst.tracking_parts then
@@ -72,15 +88,15 @@ local function CheckTargetPiece(inst)
         end
 
         if fxname ~= nil and not inst.components.freezable:IsFrozen() then
-            inst.fx = SpawnPrefab(fxname)
+            inst.fx = SpawnPrefab("dr_"..fxname)
             inst.fx.entity:AddFollower()
             inst.fx.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
-            inst.fxlight = SpawnPrefab(fxname .. "_light" .. inst.pawntype)
+            inst.fxlight = SpawnPrefab("um_pawn_"..fxname.."_light"..inst.pawntype)
             inst.fxlight.entity:AddFollower()
             inst.fxlight.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
-            local px, py, pz = inst.fx.Transform:GetWorldPosition()
+            --local px, py, pz = inst.fx.Transform:GetWorldPosition()
         end
 
         if inst.task ~= nil then
@@ -92,31 +108,18 @@ local function CheckTargetPiece(inst)
     end
 end
 
-local function OnWake(inst) if inst.task == nil then inst.task = inst:DoTaskInTime(1, CheckTargetPiece) end end
+local function OnWake(inst)
+    if not inst.task then
+        inst.task = inst:DoTaskInTime(1, CheckTargetPiece)
+    end
+end
 
 local function OnSleep(inst)
-    if inst.task ~= nil then
+    if inst.task then
         inst.task:Cancel()
         inst.task = nil
     end
 end
-
-local function StartDusk(inst) end
-
-local function OnAttacked(inst, data) 
-    if not inst.components.health:IsDead() then
-        inst.components.explosive:OnBurnt()
-    end
-end
-
-local function DisplayName(inst)
-    if inst.sg:HasStateTag("invisible") then
-        return -- STRINGS.NAMES.CRAB_HIDDEN
-    end
-    return -- STRINGS.NAMES.CRAB
-end
-
-local function getstatus(inst) if inst.sg:HasStateTag("invisible") then return "HIDDEN" end end
 
 local function GenerateSpiralSpikes(inst)
     local spawnpoints = {}
@@ -177,47 +180,26 @@ local function SpawnSpikes(inst)
     if #spikes > 0 then for i, v in ipairs(spikes) do inst:DoTaskInTime((v.t / 1.5), DoSpawnSpikes, v.pts, v.level) end end
 end
 
-local function OnExplodeFn(inst)
-    inst.SoundEmitter:KillSound("pawn_hiss")
-    local explosive = SpawnPrefab("explode_small")
-    explosive.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    explosive.Transform:SetScale(3, 3, 3)
-end
-
 local function SpawnAmalgams(inst)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local knook = SpawnPrefab("knook")
-    local roship = SpawnPrefab("roship")
-    local bight = SpawnPrefab("bight")
-
-    local amalgams
-
-    if math.random() > 0.5 then
-        amalgams = {knook, roship}
-        bight:Remove()
-    else
-        amalgams = {roship, bight}
-        knook:Remove()
-    end
-
-    for q, v in pairs(amalgams) do
-        for k = 1, 4 do
-            local x, y, z = inst.Transform:GetWorldPosition()
-            local offset = 10
-
+    local x, _, z = inst.Transform:GetWorldPosition()
+    local amalgams = {"roship", math.random() > .5 and "knook" or "bight"}
+    for _, prefab in ipairs(amalgams) do
+        local amalgam = SpawnPrefab(prefab)
+        for i = 1, 4 do
+            --local offset = 10
             local x2 = x + math.random(-8, 8)
             local z2 = z + math.random(-8, 8)
 
             if TheWorld.Map:IsPassableAtPoint(x2, 0, z2) then
-                v.Transform:SetPosition(x2, 0, z2)
-                v.sg:GoToState("zombie")
-                v.components.lootdropper:SetChanceLootTable('um_pawn')
+                amalgam.Transform:SetPosition(x2, 0, z2)
+                amalgam.sg:GoToState("zombie")
+                amalgam.components.lootdropper:SetChanceLootTable("um_pawn")
                 break
             end
 
-            v.Transform:SetPosition(x, 0, z)
-            v.sg:GoToState("zombie")
-            v.components.lootdropper:SetChanceLootTable('um_pawn')
+            amalgam.Transform:SetPosition(x, 0, z)
+            amalgam.sg:GoToState("zombie")
+            amalgam.components.lootdropper:SetChanceLootTable("um_pawn")
         end
     end
 end
@@ -246,78 +228,92 @@ local function onfar(inst)
     end
 end
 
-local function FindTarget(inst, radius)
-    return FindEntity(inst, radius, function(guy)
-        return (not guy.sg or not guy.sg:HasStateTag("hiding")) and inst.components.combat:CanTarget(guy) and not (inst.components.freezable and inst.components.freezable:IsFrozen())
-    end, {"_combat"}, {"playerghost"}, {"player"})
-end
-
-local function NormalRetarget(inst) return FindTarget(inst, 8) end
-
 local function ExplodePing(inst)
     --if inst.components.combat.target ~= nil then
         if inst.task ~= nil then
             inst.task:Cancel()
             inst.task = nil
         end
-        
-        if inst.explode_timer_count < 0.1 then
+
+        if inst.explode_timer_count < .1 then
             if not inst.components.health:IsDead() then
                 inst.components.explosive:OnBurnt()
             end
         else
             inst.explode_timer_count = inst.explode_timer_count - .1
             inst:DoTaskInTime(inst.explode_timer_count / 1.2, ExplodePing)
-            
-            local fxname = "dr_warm_loop_1"
-            
-            if inst.explode_timer_count < 0.8 and inst.explode_timer_count >= 0.6 then
-                fxname = "dr_warm_loop_2"
-            elseif inst.explode_timer_count < 0.6 and inst.explode_timer_count >= 0.3 then
-                fxname = "dr_warmer_loop"
-            elseif inst.explode_timer_count < 0.3 then
-                fxname = "dr_hot_loop"
-            end
-            
-            inst.fx = SpawnPrefab(fxname)
+
+            local fxname = inst.explode_timer_count < .8 and inst.explode_timer_count >= .6 and "warm_loop_2"
+                or inst.explode_timer_count < .6 and inst.explode_timer_count >= .3 and "warmer_loop"
+                or inst.explode_timer_count < .3 and "hot_loop"
+                or "warm_loop_1"
+
+            inst.fx = SpawnPrefab("dr_"..fxname)
             inst.fx.entity:AddFollower()
             inst.fx.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
 
-            inst.fxlight = SpawnPrefab(fxname .. "_light" .. inst.pawntype)
+            inst.fxlight = SpawnPrefab("um_pawn_"..fxname.."_light"..inst.pawntype)
             inst.fxlight.entity:AddFollower()
             inst.fxlight.Follower:FollowSymbol(inst.GUID, "body", 0, -40, 0)
-            
+
             inst.sparks = SpawnPrefab("sparks")
             inst.sparks.entity:AddFollower()
-            inst.sparks.Follower:FollowSymbol(inst.GUID, "body", 0 + math.random(-0.2, .2), -40, 0 + math.random(-0.2, .2))
+            inst.sparks.Follower:FollowSymbol(inst.GUID, "body", 0 + math.random(-.2, .2), -40, 0 + math.random(-.2, .2))
         end
     --else
         --if inst.task == nil then
             --inst.task = inst:DoTaskInTime(PAWN_DIVINING_DEFAULTPING, CheckTargetPiece)
         --end
-        
+
         --inst.explode_timer_count = 1
     --end
 end
 
+local function OnExplodeFn(inst)
+    inst.SoundEmitter:KillSound("pawn_hiss")
+    local explosive = SpawnPrefab("explode_small")
+    explosive.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    explosive.Transform:SetScale(3, 3, 3)
+end
+
+local function OnIgnite(inst)
+    inst:DoTaskInTime(0, function(_inst) _inst.components.explosive:OnBurnt() end)
+end
+
+local function OnAttacked(inst, data)
+    if not inst.components.health:IsDead() then
+        inst.components.explosive:OnBurnt()
+    end
+end
+
 local function OnNewTarget(inst)
-    if inst.components.combat.target ~= nil and inst.force_explode == nil then
-        if inst.task ~= nil then
+    if not inst.force_explode then
+        if inst.task then
             inst.task:Cancel()
             inst.task = nil
         end
 
         inst.force_explode = true
-            
+
         inst.sparks = SpawnPrefab("sparks")
         inst.sparks.entity:AddFollower()
-        inst.sparks.Follower:FollowSymbol(inst.GUID, "body", 0 + math.random(-0.2, .2), -40, 0 + math.random(-0.2, .2))
-        
+        inst.sparks.Follower:FollowSymbol(inst.GUID, "body", 0 + math.random(-.2, .2), -40, 0 + math.random(-.2, .2))
+
         inst:ListenForEvent("attacked", OnAttacked)
-        
+
         inst.explode_timer_count = 1
         inst:DoTaskInTime(0, ExplodePing)
     end
+end
+
+local function FindTarget(inst, radius)
+    return FindEntity(inst, radius, function(guy)
+        return (not guy.sg or not guy.sg:HasStateTag("hiding")) and inst.components.combat:CanTarget(guy) and not (inst.components.freezable and inst.components.freezable:IsFrozen())
+    end, {"_combat"}, {"playerghost"}, {"player"})
+end
+
+local function NormalRetarget(inst)
+    return FindTarget(inst, 8)
 end
 
 local function ShouldAggro(inst, target)
@@ -354,8 +350,7 @@ local function pawn_common(pawntype)
 
     inst.pawntype = pawntype
 
-    local inspectable = inst:AddComponent("inspectable")
-    inspectable.getstatus = getstatus
+    inst:AddComponent("inspectable")
 
     inst:AddComponent("knownlocations")
 
@@ -370,10 +365,11 @@ local function pawn_common(pawntype)
 
     local locomotor = inst:AddComponent("locomotor")
     locomotor:SetTriggersCreep(false)
-    locomotor.runspeed = 5.5
     locomotor.walkspeed = 2.5
 
     inst:SetStateGraph("SGuncompromising_pawn")
+
+    local burnable = MakeSmallBurnableCharacter(inst, "neck")
 
     if inst.pawntype == "_nightmare" then
         locomotor.runspeed = 6.5
@@ -384,19 +380,15 @@ local function pawn_common(pawntype)
         explosive.buildingdamage = 0
         explosive.explosivedamage = TUNING.GUNPOWDER_DAMAGE
 
-        local burnable = inst:AddComponent("burnable")
-        burnable:SetOnIgniteFn(function(_inst) _inst.components.explosive:OnBurnt() end)
-
-        inst.explode_timer_count = 1
+        burnable:SetOnIgniteFn(OnIgnite)
 
         inst:ListenForEvent("newcombattarget", OnNewTarget)
 
-        inst:AddTag("uncompromising_nightmarepawn")
         combat:SetRetargetFunction(1, NormalRetarget)
     else
-        combat:SetShouldAggroFn(ShouldAggro)
+        locomotor.runspeed = 5.5
 
-        MakeSmallBurnableCharacter(inst, "neck")
+        combat:SetShouldAggroFn(ShouldAggro)
     end
 
     MakeTinyFreezableCharacter(inst, "neck")
@@ -404,9 +396,6 @@ local function pawn_common(pawntype)
     inst.OnEntityWake = OnWake
     inst.OnEntitySleep = OnSleep
 
-    -- inst.displaynamefn = DisplayName
-
-    local brain = require "brains/uncompromising_pawnbrain"
     inst:SetBrain(brain)
 
     -- inst:ListenForEvent("attacked", OnAttacked)
@@ -417,14 +406,13 @@ local function pawn_common(pawntype)
 
     inst:AddTag("soulless")
     inst.sg:GoToState("hide_post")
-    inst:DoTaskInTime(0, function(inst) if UM_CONFIG.PAWNS == false then inst:Remove() end end)
+    inst:DoTaskInTime(0, function(_inst) if not UM_CONFIG.PAWNS then _inst:Remove() end end)
 
     return inst
 end
 
 local function pawn()
     local inst = pawn_common("")
-
 
     if not TheWorld.ismastersim then return inst end
 
@@ -440,6 +428,7 @@ end
 local function pawn_nightmare()
     local inst = pawn_common("_nightmare")
 
+    inst:AddTag("uncompromising_nightmarepawn")
     inst:AddTag("landmine")
     inst:AddTag("shadow_aligned")
 
@@ -471,7 +460,7 @@ local function create_common(r, g, b)
 
     inst.persists = false
     inst:DoPeriodicTask(0.1, function(inst)
-        inst.radius = inst.radius - 0.1
+        inst.radius = inst.radius - .1
         inst.Light:SetRadius(inst.radius)
     end)
 
@@ -562,9 +551,11 @@ end
 
 return Prefab("um_pawn", pawn, assets, prefabs),
     Prefab("um_pawn_nightmare", pawn_nightmare, assets, prefabs),
-    Prefab("dr_hot_loop_light", redlight), Prefab("dr_warmer_loop_light", orangelight),
-    Prefab("dr_warm_loop_2_light", yellowlight), Prefab("dr_warm_loop_1_light", bluelight),
-    Prefab("dr_hot_loop_light_nightmare", redlight_nightmare),
-    Prefab("dr_warmer_loop_light_nightmare", orangelight_nightmare),
-    Prefab("dr_warm_loop_2_light_nightmare", yellowlight_nightmare),
-    Prefab("dr_warm_loop_1_light_nightmare", bluelight_nightmare)
+    Prefab("um_pawn_hot_loop_light", redlight),
+    Prefab("um_pawn_warmer_loop_light", orangelight),
+    Prefab("um_pawn_warm_loop_2_light", yellowlight),
+    Prefab("um_pawn_warm_loop_1_light", bluelight),
+    Prefab("um_pawn_hot_loop_light_nightmare", redlight_nightmare),
+    Prefab("um_pawn_warmer_loop_light_nightmare", orangelight_nightmare),
+    Prefab("um_pawn_warm_loop_2_light_nightmare", yellowlight_nightmare),
+    Prefab("um_pawn_warm_loop_1_light_nightmare", bluelight_nightmare)

@@ -1,5 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
+-----------------------------------------------------------------
 local UMUpvalueHacker = require("tools/um_upvaluehacker")
 
 local function GestaltHungrySleep(target)
@@ -14,7 +15,7 @@ local function GestaltHungrySleep(target)
     end
 end
 
-local function HasSkill(inst,name)
+local function HasSkill(inst, name)
     return inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated(name)
 end
 
@@ -26,7 +27,7 @@ env.AddStategraphPostInit("gestalt", function(inst)
             if target.components.hunger then -- additional hunger lost per hit
                 target.components.hunger:DoDelta(-12.5)
             end
-            if HasSkill(target,"wathom_allegiance_shadow") and target.components.health then
+            if HasSkill(target, "wathom_allegiance_shadow") and target.components.health then
                 target.components.health:DeltaPenalty(1/6)
             end
             local ret = _DoSpecialAttack(inst, target, ...)

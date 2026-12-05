@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local function GetTargetForState(target, inst)
     return target and target:IsValid() and target or inst.components.combat and inst.components.combat.target
 end

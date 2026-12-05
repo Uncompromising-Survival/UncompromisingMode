@@ -347,6 +347,19 @@ do
     env.AddPrefabPostInit("pigtorch", function(inst)
         if not TheWorld.ismastersim then return end
 
+        local hauntable = inst.components.hauntable
+        if hauntable then
+            -----------------------------------------------------------------
+            -- Haunting pig torches only creates the pig with 10% chance
+            -----------------------------------------------------------------
+            local _OnHaunt = hauntable.onhaunt
+            hauntable:SetOnHauntFn(function(_inst, doer, ...)
+                if math.random() <= TUNING.HAUNT_CHANCE_RARE then
+                    return _OnHaunt(_inst, doer, ...)
+                end
+            end)
+        end
+
         inst.UMSetPKTorch = SetPKTorch
 
         if not _OnSave then

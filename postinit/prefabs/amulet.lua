@@ -1,7 +1,7 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-local UMUpvalueHacker = require("tools/um_upvaluehacker")
 -----------------------------------------------------------------
+--local UMUpvalueHacker = require("tools/um_upvaluehacker")
 
 -----------------------------------------------------------------
 -- Magiluminesence doesn't break at 0%
@@ -17,26 +17,14 @@ local function YellowAmuletPostInit(inst)
     end
 
     local function turnon(inst, owner)
-        if not inst.components.fueled:IsEmpty() then
-            if inst.components.fueled then
-                inst.components.fueled:StartConsuming()
-            end
+        if inst.components.fueled and not inst.components.fueled:IsEmpty() then
+            inst.components.fueled:StartConsuming()
             inst.components.equippable.walkspeedmult = 1.2
             inst.components.equippable.dapperness = TUNING.DAPPERNESS_SMALL
-
-            local owner = inst.components.inventoryitem.owner
-            local amusement
-            if owner.prefab == "um_backpack_amuletuse" then -- AXE Need to redirect!
-                amusement = true
-                owner = owner.components.inventoryitem and owner.components.inventoryitem.owner or owner
-            end 
 
             if not inst._light or not inst._light:IsValid() then
                 inst._light = SpawnPrefab("yellowamuletlight")
                 inst._light._yellowamulet = inst
-                if amusement then
-                    inst._light.Light:SetRadius(2*1.5)
-                end
                 inst:ListenForEvent("onremove", onremovelight, inst._light)
             end
             inst._light.entity:SetParent((owner or inst).entity)

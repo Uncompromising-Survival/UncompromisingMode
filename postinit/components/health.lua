@@ -37,6 +37,10 @@ local function FindSleepable(inst)
     end
 end
 
+local function IsReviveEquippable(inst)
+    return inst and (inst.prefab == "amulet" or inst:HasTag("resurrector"))
+end
+
 local function TriggerPocketResurrection(self, item)
     if self.inst.components.timer and self.inst:HasTag("wathom") then
         if self.inst.components.timer:TimerExists("shadowwathomcooldown") then
@@ -45,7 +49,7 @@ local function TriggerPocketResurrection(self, item)
         self.inst.components.timer:StartTimer("shadowwathomcooldown", TUNING.TOTAL_DAY_TIME)
     end
 
-    if item.prefab == "amulet" or item:HasTag("resurrector") then
+    if IsReviveEquippable(item) then
         FindSleepable(self.inst)
         if self.inst.components.grogginess then
             self.inst.components.grogginess:ResetGrogginess()
@@ -112,7 +116,7 @@ local function TriggerPocketResurrection(self, item)
     self:SetInvincible(true)
     self.inst:DoTaskInTime(.2, function(inst) 
         if inst.components.health then 
-            inst.components.health:SetInvincible(false) 
+            inst.components.health:SetInvincible(false)
         end
     end)
     item:DoTaskInTime(0, function(item) item:Remove() end)
@@ -122,21 +126,16 @@ local function HasPocketResurrection(self)
     local inventory = self.inst.components.inventory
     if inventory then
         local item = inventory:GetEquippedItem(EQUIPSLOTS.NECK)
-        if not item or not (item.prefab == "amulet" or item:HasTag("resurrector")) then
+        if not IsReviveEquippable(item) then
             local bodyslot = inventory:GetEquippedItem(EQUIPSLOTS.BODY)
-            item = bodyslot ~= nil and (bodyslot.prefab == "amulet" or bodyslot:HasTag("resurrector")) and bodyslot
-                or inventory:FindItem(function(item) return item.prefab == "wortox_reviver" end)
-            
-            item = bodyslot ~= nil and (bodyslot.prefab == "um_backpack_amuletuse" and bodyslot.components.container and 
-                bodyslot.components.container:GetItemInSlot(9) and bodyslot.components.container:GetItemInSlot(9).prefab == "amulet"
-                and bodyslot.components.container:GetItemInSlot(9)) or item 
-                -- AXE If wearing the amusement pack, see if the amulet is in there... if it is... then swap the item of 
-                -- interest.
+            local container = bodyslot and bodyslot.prefab == "um_backpack_amuletuse" and bodyslot.components.container
+            local container_item = container and container:GetItemInSlot(9)
+            item = IsReviveEquippable(bodyslot) and bodyslot
+                or IsReviveEquippable(container_item) and container_item -- AXE If wearing the amusement pack, see if the amulet is in there... if it is... then swap the item of interest.
+                or inventory:FindItem(function(_item) return _item.prefab == "wortox_reviver" end)
         end
         if self.inst.components.timer and not self.inst.components.timer:TimerExists("shadowwathomcooldown") then
-            if item then
-                return item
-            end
+            return item or nil
         end
     end
 end

@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local function play_shadow_animation(inst, anim, loop)
     --addshadow(inst)
     inst.AnimState:PlayAnimation(anim,loop)

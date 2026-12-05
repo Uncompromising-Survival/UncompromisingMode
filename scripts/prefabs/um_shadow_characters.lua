@@ -370,7 +370,7 @@ end
 
 local function oncollide(inst, other)
 	local x, y, z = inst.Transform:GetWorldPosition()
-	if other ~= nil and other:IsValid() and other:HasTag("_combat") and not other:HasTag("bearger_boulder") or y <= inst:GetPhysicsRadius() + 0.001 then
+	if other ~= nil and other:IsValid() and other:HasTag("_combat") and not other:HasTag("um_bearger_boulder") or y <= inst:GetPhysicsRadius() + 0.001 then
 		OnHitDumbell(inst, other)
 	end
 end

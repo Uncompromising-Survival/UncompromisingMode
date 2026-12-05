@@ -306,18 +306,16 @@ local function onothercollide(inst, other, owner)
     ShakeAllCameras(CAMERASHAKE.SIDE, .5, .05, .1, inst, 40)
     inst.AnimState:PlayAnimation("close")
     inst:DoTaskInTime(.3, inst.Remove)
-
-    if inst.owner then
-        inst.owner:PushEvent("gore_horn_collision")
-    end
+    owner:PushEvent("gore_horn_collision")
 end
 
+local MUSTTAGS = {"_combat"}
 local NOTAGS = {"fx", "INLIMBO", "player", "bird", "butterfly", "boat", "wall", "companion", "shadowminion", "abigail"}
 local function oncollide(inst)
     local owner = inst.owner and inst.owner:IsValid() and inst.owner
     if owner then
         local x, y, z = owner.Transform:GetWorldPosition()
-        for i, v in ipairs(TheSim:FindEntities(x, y, z, 3, nil, NOTAGS)) do
+        for i, v in ipairs(TheSim:FindEntities(x, y, z, 3, MUSTTAGS, NOTAGS)) do
             if v ~= owner and v:IsValid() and not (v.components.health and v.components.health:IsDead())
                 and owner.components.combat and owner.components.combat:CanTarget(v) and not owner.components.combat:IsAlly(v) and not inst.recentlycharged[v] then
                 onothercollide(inst, v, owner)

@@ -304,5 +304,6 @@ local function clawfn()
 
     return inst
 end
+
 return Prefab("um_bearger_sinkhole", fn, assets, prefabs),
-		Prefab("beargerclaw_sinkhole", clawfn, assets, prefabs)
+	Prefab("um_beargerclaw_sinkhole", clawfn, assets, prefabs)
