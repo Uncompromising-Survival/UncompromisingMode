@@ -128,15 +128,18 @@ do
             TheWorld.totalcatcoondens = 1
         end
 
-        inst.components.childspawner:SetRegenPeriod(2.5 * TUNING.CATCOONDEN_REGEN_TIME) -- Catcoons are now reasonably common, they don't need a super fast regen time
-        if not _OnSpawned then
-            _OnSpawned = inst.components.childspawner.onspawned
+        local childspawner = inst.components.childspawner
+        if childspawner then
+            childspawner:SetRegenPeriod(2.5 * TUNING.CATCOONDEN_REGEN_TIME) -- Catcoons are now reasonably common, they don't need a super fast regen time
+            if not _OnSpawned then
+                _OnSpawned = childspawner.onspawned
+            end
+            childspawner:SetSpawnedFn(OnSpawned)
+            if not _OnChildKilled then
+                _OnChildKilled = childspawner.onchildkilledfn
+            end
+            childspawner:SetOnChildKilledFn(OnChildKilled)
         end
-        inst.components.childspawner:SetSpawnedFn(OnSpawned)
-        if not _OnChildKilled then
-            _OnChildKilled = inst.components.childspawner.onchildkilledfn
-        end
-        inst.components.childspawner:SetOnChildKilledFn(OnChildKilled)
 
         if not _OnSave then
             _OnSave = inst.OnSave

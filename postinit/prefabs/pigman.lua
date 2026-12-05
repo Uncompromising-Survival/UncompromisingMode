@@ -180,9 +180,9 @@ do
 
     local function SetPKGuard(inst, threats)
         inst.um_pkguard = true
+        inst.um_remembered_threats = threats or {}
         if PK_GUARDS then
             inst:AddTag("um_pkguard")
-            inst.um_remembered_threats = threats or {}
 
             inst.UMOnPKGuardNormal = OnPKGuardNormal
 
