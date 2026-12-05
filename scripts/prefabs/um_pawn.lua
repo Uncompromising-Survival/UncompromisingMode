@@ -5,12 +5,7 @@ local assets = {
 
 local prefabs = {}
 
-local EFFECTS = {
-    hot = "hot_loop",
-    warmer = "warmer_loop",
-    warm = "warm_loop_2",
-    cold = "warm_loop_1"
-}
+local brain = require("brains/uncompromising_pawnbrain")
 
 SetSharedLootTable('um_pawn', {
     {'nightmarefuel', .2},
@@ -18,6 +13,8 @@ SetSharedLootTable('um_pawn', {
     {'trinket_6', .4}
 })
 
+local PAWN_DIVINING_DEFAULTPING = 1.8
+local PAWN_DIVINING_MAXDIST = 72
 local PAWN_DIVINING_DISTANCES = {
     {maxdist = 12, describe = "hot", pingtime = 1},
     {maxdist = 24, describe = "warmer", pingtime = 2},
@@ -25,8 +22,13 @@ local PAWN_DIVINING_DISTANCES = {
     {maxdist = 98, describe = "cold", pingtime = 6}
 }
 
-local PAWN_DIVINING_MAXDIST = 72
-local PAWN_DIVINING_DEFAULTPING = 1.8
+local EFFECTS = {
+    hot = "hot_loop",
+    warmer = "warmer_loop",
+    warm = "warm_loop_2",
+    cold = "warm_loop_1"
+}
+
 local function FindClosestPart(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
 
@@ -393,9 +395,6 @@ local function pawn_common(pawntype)
     inst.OnEntityWake = OnWake
     inst.OnEntitySleep = OnSleep
 
-    -- inst.displaynamefn = DisplayName
-
-    local brain = require "brains/uncompromising_pawnbrain"
     inst:SetBrain(brain)
 
     -- inst:ListenForEvent("attacked", OnAttacked)
