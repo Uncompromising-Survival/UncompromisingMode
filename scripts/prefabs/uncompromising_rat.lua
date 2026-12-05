@@ -130,8 +130,8 @@ end
 
 local function DoRipple(inst) if inst.components.drownable ~= nil and inst.components.drownable:IsOverWater() then SpawnPrefab("weregoose_ripple" .. tostring(math.random(2))).entity:SetParent(inst.entity) end end
 
-local function Trapped(inst)
-    local x, y, z = inst.Transform:GetWorldPosition()
+local function OnTrapped(inst)
+    --[[local x, y, z = inst.Transform:GetWorldPosition()
 
     local ents = TheSim:FindEntities(x, y, z, 2, { "trap" })
 
@@ -139,7 +139,8 @@ local function Trapped(inst)
         v:DoTaskInTime(5, function(v)
             v:PushEvent("harvesttrap") -- .components.trap:Disarm()
         end)
-    end
+    end]]
+    inst.components.inventory:DropEverything()
 end
 
 local RETARGET_CANT_TAGS = { "wall", "raidrat", "ratfriend" }
@@ -462,7 +463,7 @@ local function fn()
     inst:ListenForEvent("attacked", OnAttacked)
     inst:ListenForEvent("death", OnDeath)
     inst:ListenForEvent("onpickupitem", OnPickup)
-    -- inst:ListenForEvent("trapped", Trapped)
+    inst:ListenForEvent("trapped", OnTrapped)
 
     MakeHauntablePanic(inst)
 
@@ -834,7 +835,7 @@ local function packfn()
     inst:ListenForEvent("onhitother", OnHitOther)
     inst:ListenForEvent("attacked", OnAttacked)
     inst:ListenForEvent("death", OnDeath)
-    -- inst:ListenForEvent("trapped", Trapped)
+    inst:ListenForEvent("trapped", OnTrapped)
 
     MakeHauntablePanic(inst)
 
