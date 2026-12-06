@@ -1301,15 +1301,8 @@ end
 
 AddPlayerPostInit(function(inst)
     if inst:HasTag("wathom") then
-        inst.counter_max = GLOBAL.net_shortint(inst.GUID, "counter_max", "counter_maxdirty")
-        inst.counter_current = GLOBAL.net_shortint(inst.GUID, "counter_current", "counter_currentdirty")
-
-
-        if _G.TheWorld.ismastersim then
-            inst.HoundTask = HoundTask
-            inst:AddComponent("adrenaline")
-        end
-        inst:ListenForEvent("onattackother", AttackOther) --???????
+        if not _G.TheWorld.ismastersim then return end
+        inst.HoundTask = HoundTask
     end
 end)
 

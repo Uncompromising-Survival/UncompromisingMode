@@ -183,21 +183,14 @@ local function StopDeathStuffHere(self, amount, cause, afflicter, ...)
             self.inst.components.rider:ActualDismount()
             self.inst.sg:GoToState("blackpuddle_death")
             return true
-        elseif maykill and res_item and (not self.inst:HasTag("deathamp") or self.inst:HasTag("deathamp") and cause == "deathamp" and self.inst.components.timer and not self.inst.components.timer:TimerExists("shadowwathomcooldown")) then
+        elseif maykill and res_item and (not self.inst:HasTag("deathamp") or cause == "deathamp" and self.inst.components.timer and not self.inst.components.timer:TimerExists("shadowwathomcooldown")) then
             if self.inst:HasTag("deathamp") and not self.inst:HasTag("playerghost") and self.inst.ToggleUndeathState then
                 self.inst:ToggleUndeathState(self.inst, false)
             end
-
             TriggerPocketResurrection(self, res_item) -- Don't trigger the LLA here, let it happen in our own component, so this doesn't break whenever canis moves it to his own mod.
             return true
-        elseif maykill and self.inst:HasAllTags("wathom", "amped") and not self.inst:HasTag("deathamp") and cause ~= "deathamp" and HasSkill(self.inst,"shadow_wathom_1") then -- Suggest that we add a trigger here to show that wathom is still being hit, despite his lack of flinching or anything.
-            self.inst:AddTag("deathamp")
-            self.inst:ToggleUndeathState(self.inst, true)
-            self:DoDelta(-self.currenthealth + 1, false, cause, true) -- Needed to do this for ignore_invincible...
-            return true
-        elseif self.inst:HasTag("deathamp") and cause ~= "deathamp" and amount < 0 then
-            self.inst.components.adrenaline:DoDelta(amount * 1)
-            return true
+        elseif maykill and self.inst:HasAllTags("wathom", "amped") and not self.inst:HasTag("deathamp") and cause ~= "deathamp" and HasSkill(self.inst, "shadow_wathom_1") then -- Suggest that we add a trigger here to show that wathom is still being hit, despite his lack of flinching or anything.
+            return self.inst.ToggleUndeathState and self.inst:ToggleUndeathState(self.inst, true, true)
         end
     elseif maykill then
         if res_item then

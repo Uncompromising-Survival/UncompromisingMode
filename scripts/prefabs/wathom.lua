@@ -54,9 +54,9 @@ local function TurnOffShadowForm(inst)
     inst:RemoveEventCallback("animqueueover", TurnOffShadowForm)
 end
 
-local function ToggleUndeathState(inst, toggle,fake)
+local function ToggleUndeathState(inst, toggle, stats)
     if inst.components.timer and inst.components.timer:TimerExists("shadowwathomcooldown") then
-        return
+        return false
     end
 
     if toggle then
@@ -84,6 +84,11 @@ local function ToggleUndeathState(inst, toggle,fake)
                 SpawnPrefab("cane_ancient_fx").Transform:SetPosition(x + xoffset, y, z + zoffset)
             end
         end)
+        if stats then
+            inst.components.health:SetCurrentHealth(1)
+            inst.components.health:ForceUpdateHUD()
+            inst:AddTag("deathamp")
+        end
     else
         if inst.helpimleaking ~= nil then
             inst.helpimleaking:Cancel()
@@ -94,6 +99,7 @@ local function ToggleUndeathState(inst, toggle,fake)
         inst:ListenForEvent("animqueueover", TurnOffShadowForm)
         --end
     end
+    return true
 end
 
 local function UnAmp(inst)
@@ -119,8 +125,9 @@ local function UnAmp(inst)
         end
 
         if not (inst.components.health and inst.components.health:IsDead()) then
-            if HasSkill(inst,"ancient_terror_3") then
-                inst.components.health.currenthealth = 10
+            if HasSkill(inst, "ancient_terror_3") then
+                inst.components.health:SetCurrentHealth(10)
+                inst.components.health:ForceUpdateHUD()
             else
                 inst.components.health:DoDelta(-225, nil, "deathamp")
             end
@@ -188,14 +195,14 @@ local function onbecamehuman(inst)
     inst.components.locomotor:SetExternalSpeedMultiplier(inst, "wathom_speed_mod", 1)
     UnAmp(inst)
     --inst.AnimState:SetBuild("wathom")
-    inst.components.adrenaline:SetPercent(0.25)
+    inst.components.adrenaline:SetPercent(.25)
 end
 
 local function onbecameghost(inst)
     -- Remove speed modifier when becoming a ghost
     inst.components.locomotor:RemoveExternalSpeedMultiplier(inst, "wathom_speed_mod")
     UnAmp(inst)
-    inst.components.adrenaline:SetPercent(0.25)
+    inst.components.adrenaline:SetPercent(.25)
 end
 
 -------------------------------------------
@@ -624,6 +631,9 @@ local function common_postinit(inst)
     inst:AddTag("playermonster")
     inst:AddTag("nightvision")
 
+    inst.counter_max = net_shortint(inst.GUID, "counter_max", "counter_maxdirty")
+    inst.counter_current = net_shortint(inst.GUID, "counter_current", "counter_currentdirty")
+
     inst.components.talker.mod_str_fn = Exclamationfy
 
     inst.OnLoad = onload
@@ -695,6 +705,10 @@ local function WathomWarnsEarly(inst, threattype)
     inst.owner.components.talker:Say("Others can't hear, "..threattype.." is coming.")
 end
 
+local function redirect_to_adrenaline(inst, amount, overtime, cause, ignore_invincible, afflicter, ignore_absorb)
+    return inst.components.adrenaline and inst.components.adrenaline:OnTakeDamage(amount, overtime, cause, ignore_invincible, afflicter, ignore_absorb)
+end
+
 local function CanSleepInBagFn(wathom, bed)
     if not wathom:HasAnyTag("amped", "deathamp") then
         return true
@@ -714,8 +728,6 @@ local function master_postinit(inst)
     --        inst:RemoveTag("gestalt_possessable")
     --end
 
-    inst.adrenalinecheck = 0 -- I have no idea what this does. It's left over from SCP-049.
-
     -- Set starting inventory
     inst.starting_inventory = start_inv[TheNet:GetServerGameMode()] or start_inv.default
 
@@ -730,26 +742,23 @@ local function master_postinit(inst)
         inst.components.eater:SetDiet({FOODGROUP.OMNI}, {FOODTYPE.MEAT, FOODTYPE.GOODIES})
         inst.components.eater:SetCanEatRawMeat(true) -- Comment out when we want to invert insanity.
     end
-    if UM_CONFIG.BONESTEW_NERF == "bone_appetit" then
-        inst.components.foodaffinity:AddPrefabAffinity("um_kebab", 20)
-    else
-        inst.components.foodaffinity:AddPrefabAffinity("bonestew", 20)
-    end
+
+    inst.components.foodaffinity:AddPrefabAffinity(UM_CONFIG.BONESTEW_NERF == "bone_appetit" and "um_kebab" or "bonestew", 20)
     -- Stats
     inst.components.health:SetMaxHealth(TUNING.WATHOM_HEALTH)
+    inst.components.health.redirect = redirect_to_adrenaline
     inst.components.hunger:SetMax(TUNING.WATHOM_HUNGER)
     inst.components.sanity:SetMax(TUNING.WATHOM_SANITY)
 
     inst.components.sleepingbaguser:SetCanSleepFn(CanSleepInBagFn)
 
-    --    inst.components.sanity.neg_aura_absorb = TUNING.ARMOR_HIVEHAT_SANITY_ABSORPTION -- Reverses insanity auras and reduces by 50%
+    --inst.components.sanity.neg_aura_absorb = TUNING.ARMOR_HIVEHAT_SANITY_ABSORPTION -- Reverses insanity auras and reduces by 50%
 
     -- Damage multiplier (In reality, Wathom won't deal double damage. The time it takes for him to attack is about twice as long as other characters.
     --inst.components.combat.damagemultiplier = 2
     inst.components.combat.customdamagemultfn = CustomCombatDamage
 
-    -- Hunger rate (optional)
-    inst.components.hunger.hungerrate = 1 * TUNING.WILSON_HUNGER_RATE
+    inst:AddComponent("adrenaline")
 
     -- Idle animation
     inst.customidleanim = "spooked"
