@@ -1131,7 +1131,6 @@ local wathombark = AddAction(
             SpreadGoo(doer, 1)
         end
         if doer and doer.components.adrenaline then -- previously act.target
-            doer.AnimState:AddOverrideBuild("emote_angry")
             doer.components.adrenaline:DoDelta(doer:HasTag("amped") and 8 or -25, 2)
             --        doer.SoundEmitter:PlaySound("wathomcustomvoice/wathomvoiceevent/bark") Commented out for now since it already plays the sound before this code is performed
 
