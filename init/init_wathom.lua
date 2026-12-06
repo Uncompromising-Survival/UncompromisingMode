@@ -712,8 +712,7 @@ AddStategraphPostInit("wilson", function(inst)
                 --inst.AnimState:PlayAnimation("atk_leap_pre", false)
                 inst.AnimState:PlayAnimation("atk_leap", false)
                 inst.Transform:SetEightFaced()
-                inst.AnimState:ClearOverrideBuild("player_lunge")
-                inst.AnimState:ClearOverrideBuild("player_attack_leap")
+                inst.AnimState:HideSymbol("fx_leap_phase")
                 inst.components.locomotor:Stop()
                 inst.components.locomotor:EnableGroundSpeedMultiplier(false)
                 if inst.components.playercontroller ~= nil then
@@ -731,8 +730,7 @@ AddStategraphPostInit("wilson", function(inst)
                 inst.components.locomotor:Stop()
                 inst.Physics:ClearMotorVelOverride()
                 inst.components.locomotor:EnableGroundSpeedMultiplier(true)
-                inst.AnimState:AddOverrideBuild("player_lunge")
-                inst.AnimState:AddOverrideBuild("player_attack_leap")
+                inst.AnimState:ShowSymbol("fx_leap_phase")
             end,
 
             timeline =
