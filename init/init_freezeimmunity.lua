@@ -185,7 +185,6 @@ end
     end)
 end
 
-
 -- List of cool weapons that bypass immunity.
 local CoolStuff = {}
 
