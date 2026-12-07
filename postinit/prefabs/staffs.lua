@@ -665,9 +665,9 @@ staffcommon.fns.blue = function(inst, notinit, ...)
                         if not (v.components.health and v.components.health:IsDead())
                             and attacker.components.combat:CanTarget(v) and (v == target or not attacker.components.combat:IsAlly(v)) then
                             if v ~= target and v.components.freezable then
-                                v.IgnoreImmunity = true
+                                v.um_ignorefreezeimmunity = true
                                 v.components.freezable:AddColdness(_inst.icestaff_coldness or 1)
-                                v.IgnoreImmunity = nil
+                                v.um_ignorefreezeimmunity = nil
                                 v.components.freezable:SpawnShatterFX()
                             end
                             v.components.health:DoDelta(-34)

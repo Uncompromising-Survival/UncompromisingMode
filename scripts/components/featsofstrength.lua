@@ -7,9 +7,9 @@ local function FreezeImmunityBypass(target, coldness)
         return
     end
 
-    target.IgnoreImmunity = true
+    target.um_ignorefreezeimmunity = true
     target.components.freezable:AddColdness(coldness)
-    target.IgnoreImmunity = nil
+    target.um_ignorefreezeimmunity = nil
 end
 
 function FeatsOfStrength:CanAfford(cost)

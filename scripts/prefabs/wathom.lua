@@ -530,23 +530,6 @@ local function ShouldNotRangeAttack(inst, data)
         and weapon and weapon.projectile and table.contains(inst.um_special_staves, item.prefab) and item:HasTag("rangedweapon") and weapon
 end
 
-local function OnAttackOtherShouldNotRangeAttack(inst, data)
-    local weapon = inst:UMShouldNotRangeAttack(data)
-    if weapon and not weapon.um_projectiletorestore then
-        weapon.um_projectiletorestore = weapon.projectile
-        weapon:SetProjectile(nil)
-    end
-end
-
-local function OnAttackerAttackedPost(inst, data)
-    local item = data.weapon
-    local weapon = item and item.components.weapon
-    if weapon and weapon.um_projectiletorestore then
-        if weapon.projectile ~= weapon.um_projectiletorestore then weapon:SetProjectile(weapon.um_projectiletorestore) end
-        weapon.um_projectiletorestore = nil
-    end
-end
-
 local function UpdateAdrenaline(inst, data)
     SendModRPCToClient(GetClientModRPC("UncompromisingSurvival", "WathomMusicToggle"), inst.userid, GetMusicValues(inst))
     local AmpLevel = inst.components.adrenaline:GetPercent()
@@ -877,8 +860,6 @@ local function master_postinit(inst)
     inst.ToggleUndeathState = ToggleUndeathState
 
     inst.UMShouldNotRangeAttack = ShouldNotRangeAttack
-    inst:ListenForEvent("onattackother", OnAttackOtherShouldNotRangeAttack)
-    inst:ListenForEvent("um_attacker_attacked_pst", OnAttackerAttackedPost)
 
     inst:ListenForEvent("equip", CheckForCaneRun)
     inst:ListenForEvent("unequip", CheckForCaneRun)

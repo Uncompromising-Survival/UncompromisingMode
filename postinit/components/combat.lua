@@ -11,9 +11,6 @@ env.AddComponentPostInit("combat", function(self)
 	local _GetAttacked_Internal = self.GetAttacked_Internal
 	function self:GetAttacked_Internal(attacker, damage, weapon, stimuli, spdamage, from_doattack, ...)
         if UM_CONFIG.BUTTERFLY_TWEAKS == "unique" and from_doattack and self.inst.UMSlipAway and self.inst:UMSlipAway({attacker = attacker, weapon = weapon, stimuli = stimuli}) then
-            if attacker and weapon and weapon:IsValid() then
-                attacker:PushEvent("um_attacker_attacked_pst", {weapon = weapon})
-            end
             return true
         end
 
@@ -108,13 +105,7 @@ env.AddComponentPostInit("combat", function(self)
             end
         end
 
-        local ret = {_GetAttacked_Internal(self, attacker, damage, weapon, stimuli, spdamage, from_doattack, ...)}
-
-        if attacker and attacker:IsValid() and weapon and weapon:IsValid() then
-            attacker:PushEvent("um_attacker_attacked_pst", {weapon = weapon})
-        end
-
-        return unpack(ret)
+        return _GetAttacked_Internal(self, attacker, damage, weapon, stimuli, spdamage, from_doattack, ...)
 	end
 
     -- Peerless jade effect, if there is an existing damage multiplier, increase it by some amount more

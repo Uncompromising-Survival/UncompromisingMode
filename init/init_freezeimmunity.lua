@@ -1,3 +1,8 @@
+local env = env
+GLOBAL.setfenv(1, GLOBAL)
+-----------------------------------------------------------------
+local staffcommon = require("prefabs/staff_common")
+
 -- How much time will the mob have immunity.
 local NORMAL_IMMUNITY = 5
 local EPIC_IMMUNITY = 10
@@ -29,31 +34,31 @@ end
 
 -- Checks if immunity should be ignored.
 local function IgnoreFreezeImmunity(inst)
-    return inst.IgnoreImmunity
+    return inst.um_ignorefreezeimmunity
 end
 
 -- Blocks freezing if immunity is active.
 local function DontFreeze(inst)
-    return inst.FreezeImmune and GetTime() < inst.FreezeImmune and not IgnoreFreezeImmunity(inst)
+    return inst.um_freezeimmunity and GetTime() < inst.um_freezeimmunity and not IgnoreFreezeImmunity(inst)
 end
 
 -- Defines the fading of buildup stacks overtime.
 local function FinalFade(inst)
-    if not inst.FreezeStacks or inst.FreezeStacks <= 0 then
-        inst.FreezeStacks = 0
+    if not inst.um_freezestacks or inst.um_freezestacks <= 0 then
+        inst.um_freezestacks = 0
         return
     end
 
-    if not inst.ThawedOut then return end
+    if not inst.um_thawedout then return end
 
-    local accounted = GetTime() - inst.ThawedOut
+    local accounted = GetTime() - inst.um_thawedout
     if accounted < BUILDUP_FADE then return end
 
     local rectified = math.floor(accounted / BUILDUP_FADE)
     if rectified <= 0 then return end
 
-    inst.FreezeStacks = math.max(0, inst.FreezeStacks - rectified)
-    inst.ThawedOut = inst.ThawedOut + (rectified * BUILDUP_FADE)
+    inst.um_freezestacks = math.max(0, inst.um_freezestacks - rectified)
+    inst.um_thawedout = inst.um_thawedout + (rectified * BUILDUP_FADE)
 end
 
 -- Calculates current amount of immunity.
@@ -62,7 +67,7 @@ local function CurrentImmunity(inst)
 
     FinalFade(inst)
 
-    local stacks = inst.FreezeStacks or 0
+    local stacks = inst.um_freezestacks or 0
     return WhichImmunity(inst) + (stacks * Stacks(inst))
 end
 
@@ -71,18 +76,18 @@ local function IncreaseBuildup(inst)
     if AreYouPlayer(inst) then return end
 
     FinalFade(inst)
-    inst.FreezeStacks = (inst.FreezeStacks or 0) + 1
+    inst.um_freezestacks = (inst.um_freezestacks or 0) + 1
 end
 
 -- Applies immunity when unfreezing.
 local function ApplyFreezeImmunity(inst)
     local duration = CurrentImmunity(inst)
-    inst.FreezeImmune = GetTime() + duration
-    inst.ThawedOut = GetTime()
+    inst.um_freezeimmunity = GetTime() + duration
+    inst.um_thawedout = GetTime()
     IncreaseBuildup(inst)
 end
 
-AddComponentPostInit("freezable", function(self)
+env.AddComponentPostInit("freezable", function(self)
     local _AddColdness = self.AddColdness
     function self:AddColdness(...)
         if DontFreeze(self.inst) then return end
@@ -101,18 +106,18 @@ AddComponentPostInit("freezable", function(self)
     function self:OnSave(...)
         local data = _OnSave(self, ...) or {}
 
-        if self.inst.FreezeStacks and self.inst.FreezeStacks > 0 then
-            data.FreezeStacks = self.inst.FreezeStacks
+        if self.inst.um_freezestacks and self.inst.um_freezestacks > 0 then
+            data.um_freezestacks = self.inst.um_freezestacks
         end
 
-        if self.inst.ThawedOut then
-            data.ThawedOut = GetTime() - self.inst.ThawedOut
+        if self.inst.um_thawedout then
+            data.um_thawedout = GetTime() - self.inst.um_thawedout
         end
 
-        if self.inst.FreezeImmune then
-            local remaining = self.inst.FreezeImmune - GetTime()
+        if self.inst.um_freezeimmunity then
+            local remaining = self.inst.um_freezeimmunity - GetTime()
             if remaining > 0 then
-                data.FreezeImmune = remaining
+                data.um_freezeimmunity = remaining
             end
         end
 
@@ -125,18 +130,18 @@ AddComponentPostInit("freezable", function(self)
 
         if not data then return end
 
-        self.inst.FreezeStacks = data.FreezeStacks or 0
+        self.inst.um_freezestacks = data.um_freezestacks or 0
 
-        if data.ThawedOut then
-            self.inst.ThawedOut = GetTime() - data.ThawedOut
+        if data.um_thawedout then
+            self.inst.um_thawedout = GetTime() - data.um_thawedout
         else
-            self.inst.ThawedOut = nil
+            self.inst.um_thawedout = nil
         end
 
-        if data.FreezeImmune and data.FreezeImmune > 0 then
-            self.inst.FreezeImmune = GetTime() + data.FreezeImmune
+        if data.um_freezeimmunity and data.um_freezeimmunity > 0 then
+            self.inst.um_freezeimmunity = GetTime() + data.um_freezeimmunity
         else
-            self.inst.FreezeImmune = nil
+            self.inst.um_freezeimmunity = nil
         end
 
         return ret
@@ -144,42 +149,46 @@ AddComponentPostInit("freezable", function(self)
 end)
 
 -- Makes some cool weapons bypass the new immunity.
-local function FreezeImmunityBypass(prefab)
-    AddPrefabPostInit(prefab, function(inst)
-        inst:DoTaskInTime(0, function()
-            if inst.components.weapon == nil then
-                return
-            end
-
-            local old_onattack = inst.components.weapon.onattack
-
-            inst.components.weapon:SetOnAttack(function(weapon, attacker, target, ...)
-                if target ~= nil then
-                    target.IgnoreImmunity = true
-                end
-
-                local result = nil
-                if old_onattack ~= nil then
-                    result = old_onattack(weapon, attacker, target, ...)
-                end
-
-                if target ~= nil and target:IsValid() then
-                    target.IgnoreImmunity = nil
-                end
-
-                return result
+local _blue = staffcommon.fns.blue
+staffcommon.fns.blue = function(inst, notinit, ...)
+    local ret = _blue(inst, notinit, ...)
+    inst:DoTaskInTime(0, function()
+        local weapon = inst.components.weapon
+        if inst:HasTag("icestaff") and weapon then
+            local _OnAttack = weapon.onattack
+            weapon:SetOnAttack(function(_inst, attacker, target, ...)
+                if target:IsValid() then target.um_ignorefreezeimmunity = true end
+                local _ret = _OnAttack and _OnAttack(_inst, attacker, target, ...)
+                if target:IsValid() then target.um_ignorefreezeimmunity = nil end
+                return _ret
             end)
+        end
+    end)
+    return ret
+end
+
+--[[local function FreezeImmunityBypass(prefab)
+    env.AddPrefabPostInit(prefab, function(inst)
+        if not TheWorld.ismastersim then return end
+        inst:DoTaskInTime(0, function()
+            local weapon = inst.components.weapon
+            if weapon then
+                local _OnAttack = weapon.onattack
+                weapon:SetOnAttack(function(_inst, attacker, target, ...)
+                    if target:IsValid() then target.um_ignorefreezeimmunity = true end
+                    local ret = _OnAttack and _OnAttack(_inst, attacker, target, ...)
+                    if target:IsValid() then target.um_ignorefreezeimmunity = nil end
+                    return ret
+                end)
+            end
         end)
     end)
 end
 
+
 -- List of cool weapons that bypass immunity.
-local CoolStuff = {
-    "icestaff",
-    "icestaff2",
-    "icestaff3",
-}
+local CoolStuff = {}
 
 for _, prefab in ipairs(CoolStuff) do
     FreezeImmunityBypass(prefab)
-end
+end]]
