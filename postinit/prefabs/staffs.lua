@@ -626,13 +626,14 @@ staffcommon.fns.red = function(inst, notinit, ...)
         local _OnAttack = weapon.onattack
         weapon:SetOnAttack(function(_inst, attacker, target, skipsanity, ...)
             local ret = _OnAttack(_inst, attacker, target, skipsanity, ...)
-            if attacker:HasTag("wathom") and target:IsValid() then
+            if not (attacker.components.rider and attacker.components.rider:IsRiding()) and attacker:HasTag("wathom") and target:IsValid() then
                 local x, y, z = target.Transform:GetWorldPosition()
                 for k, v in ipairs(TheSim:FindEntities(x, y, z, 4, STAFF_MUST_ONEOF_TAGS, STAFF_CANT_TAGS)) do
-                    if v ~= target and v.components.burnable and not v.components.burnable:IsBurning() and v.components.burnable.canlight then
-                        v.components.burnable:Ignite(true, attacker)
-                    end
-                    if not (v.components.health and v.components.health:IsDead()) and attacker.components.combat:CanTarget(v) and not (v ~= target or attacker.components.combat:IsAlly(v)) then
+                    if not (v.components.health and v.components.health:IsDead())
+                        and attacker.components.combat:CanTarget(v) and (v == target or not attacker.components.combat:IsAlly(v)) then
+                        if v ~= target and v.components.burnable and not v.components.burnable:IsBurning() then
+                            v.components.burnable:Ignite(true, attacker)
+                        end
                         v.components.combat:GetAttacked(attacker, 34)
                     end
                 end
@@ -650,21 +651,30 @@ staffcommon.fns.blue = function(inst, notinit, ...)
     if weapon then
         local _OnAttack = weapon.onattack
         weapon:SetOnAttack(function(_inst, attacker, target, skipsanity, ...)
+            local coldness
+            local leapattack = not (attacker.components.rider and attacker.components.rider:IsRiding()) and attacker:HasTag("wathom")
+            if leapattack then
+                coldness = _inst.icestaff_coldness
+                _inst.icestaff_coldness = (_inst.icestaff_coldness or 1) + 1
+            end
             local ret = _OnAttack(_inst, attacker, target, skipsanity, ...)
-            if attacker:HasTag("wathom") and target:IsValid() then
-                local x, y, z = target.Transform:GetWorldPosition()
-                for k, v in ipairs(TheSim:FindEntities(x, y, z, 4, STAFF_MUST_ONEOF_TAGS, STAFF_CANT_TAGS)) do
-                    if v ~= target and not (v.components.health and v.components.health:IsDead())
-                        and attacker.components.combat:CanTarget(v) and not attacker.components.combat:IsAlly(v) then
-                        if v.components.freezable then
-                            v.components.freezable:AddColdness(2)
-                            v.components.freezable:SpawnShatterFX()
+            if leapattack then
+                if target:IsValid() then
+                    local x, y, z = target.Transform:GetWorldPosition()
+                    for k, v in ipairs(TheSim:FindEntities(x, y, z, 4, STAFF_MUST_ONEOF_TAGS, STAFF_CANT_TAGS)) do
+                        if not (v.components.health and v.components.health:IsDead())
+                            and attacker.components.combat:CanTarget(v) and (v == target or not attacker.components.combat:IsAlly(v)) then
+                            if v ~= target and v.components.freezable then
+                                v.IgnoreImmunity = true
+                                v.components.freezable:AddColdness(_inst.icestaff_coldness or 1)
+                                v.IgnoreImmunity = nil
+                                v.components.freezable:SpawnShatterFX()
+                            end
+                            v.components.health:DoDelta(-34)
                         end
-                        v.components.health:DoDelta(-34)
                     end
                 end
-                if target.components.freezable then target.components.freezable:AddColdness(1) end
-                if target.components.health then target.components.health:DoDelta(-34) end
+                _inst.icestaff_coldness = coldness
             end
             return ret
         end)
@@ -703,49 +713,6 @@ local function SpikeWaves(inst, target, attacker, angle)
 end
 
 do
-    local function OnMounted(inst, data)
-        local target = data.target
-        if not target then return end
-        local inventory = inst.components.inventory
-        local item = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-        if item and item.UMSetProjectile then item:UMSetProjectile(inst) end
-    end
-
-    local function OnDismounted(inst, data)
-        local target = data.target
-        if not target then return end
-        local inventory = inst.components.inventory
-        local item = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-        if item and item.UMSetProjectile then item:UMSetProjectile(inst) end
-    end
-
-    local function UMSetProjectile(inst, owner)
-        if not owner or not owner:IsValid() then return end
-        local projectile = owner and (not owner:HasTag("wathom") or owner.components.rider and owner.components.rider:IsRiding()) and "brilliance_projectile_fx" or nil
-        if inst.components.weapon and inst.components.weapon.projectile ~= projectile then inst.components.weapon:SetProjectile(projectile) end
-    end
-
-    local _OnEquip
-    local function OnEquip(inst, owner, ...)
-        local ret = _OnEquip and _OnEquip(inst, owner, ...)
-        if inst.UMSetProjectile then inst:UMSetProjectile(owner) end
-        if owner:HasTag("wathom") then
-            inst:ListenForEvent("mounted", OnMounted, owner)
-            inst:ListenForEvent("dismounted", OnDismounted, owner)
-        end
-        return ret
-    end
-
-    local _OnUnequip
-    local function OnUnequip(inst, owner, ...)
-        local ret = _OnUnequip and _OnUnequip(inst, owner, ...)
-        if owner:HasTag("wathom") then
-            inst:RemoveEventCallback("mounted", OnMounted, owner)
-            inst:RemoveEventCallback("dismounted", OnDismounted, owner)
-        end
-        return ret
-    end
-
     local _OnAttack
     local function OnAttack(inst, attacker, target, skipsanity, ...)
         local ret = _OnAttack and _OnAttack(inst, attacker, target, skipsanity, ...)
@@ -762,17 +729,6 @@ do
     end
 
     local function WathomBSStaffStuff(inst)
-        local equippable = inst.components.equippable
-        if equippable then
-            if not _OnEquip then
-                _OnEquip = equippable.onequipfn
-            end
-            equippable:SetOnEquip(OnEquip)
-            if not _OnUnequip then
-                _OnUnequip = equippable.onunequipfn
-            end
-            equippable:SetOnUnequip(OnUnequip)
-        end
         local weapon = inst.components.weapon
         if weapon then
             if not _OnAttack then
@@ -802,7 +758,5 @@ do
             end
             forgerepairable:SetOnRepaired(OnRepaired)
         end
-
-        inst.UMSetProjectile = UMSetProjectile
     end)
 end

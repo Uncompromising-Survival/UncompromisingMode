@@ -267,43 +267,31 @@ end
     end
 end]]
 
+local function ShouldNotRangeAttack(inst, data)
+    local item = data.weapon
+    local target = data.target or inst.components.combat and inst.components.combat.target
+    local weapon = item and item:HasTag("wixie_weapon") and not (item:HasTag("extinguisher")
+        and target and target.components.burnable and (target.components.burnable:IsSmoldering() or target.components.burnable:IsBurning())) and item.components.weapon
+    return weapon and weapon.projectile and weapon
+end
+
 local function OnAttackOther(inst, data)
-    local target, weapon = data.target, data.weapon
-    local isriding = inst.components.rider and inst.components.rider:IsRiding()
-    local shouldshove = target and (not weapon or weapon:HasTag("wixie_weapon"))
-    if inst.sg then
-        local shouldextinguish = weapon and not (weapon:HasTag("extinguisher") and target and target.components.burnable and target.components.burnable:IsBurning())
-        local shovefrozen = not isriding and shouldshove and target and target.components.freezable and target.components.freezable:IsFrozen()
-        if shouldshove and shouldextinguish or inst.sg.mem.um_dontuseweaponinstate then
-            inst.sg.mem.um_dontuseweaponinstate = shouldshove and shouldextinguish or nil
-        end
-        if shovefrozen or inst.sg.mem.um_wixiefrozentargetshove then
-            inst.sg.mem.um_wixiefrozentargetshove = shovefrozen or nil
-        end
+    local target, item = data.target, data.weapon
+    local weapon = inst:UMShouldNotRangeAttack(data)
+    if weapon and not weapon.um_projectiletorestore then
+        weapon.um_projectiletorestore = weapon.projectile
+        weapon:SetProjectile(nil)
     end
-    if not isriding and shouldshove then
+    if not (inst.components.rider and inst.components.rider:IsRiding()) and target and (not item or item:HasTag("wixie_weapon")) then
         WixieShove(inst, target, inst.powerlevel, true, nil, nil, true)
     end
 end
 
-local function ShouldNotRangeAttack(inst, data)
-    local weapon = data.weapon
-    local weaponcomp = weapon and weapon.components.weapon
-    if inst.sg.mem.um_dontuseweaponinstate and weaponcomp and weaponcomp.projectile then
-        if not weapon.um_projectiletorestore then
-            weapon.um_projectiletorestore = weaponcomp.projectile
-            weaponcomp:SetProjectile(nil)
-        end
-        return true
-    end
-    return false
-end
-
 local function OnAttackerAttackedPost(inst, data)
-    local weapon = data.weapon
-    local weaponcomp = weapon and weapon.components.weapon
-    if weapon and weapon.um_projectiletorestore and weaponcomp and not weaponcomp.projectile then
-        weaponcomp:SetProjectile(weapon.um_projectiletorestore)
+    local item = data.weapon
+    local weapon = item and item.components.weapon
+    if weapon and weapon.um_projectiletorestore then
+        if weapon.projectile ~= weapon.um_projectiletorestore then weapon:SetProjectile(weapon.um_projectiletorestore) end
         weapon.um_projectiletorestore = nil
     end
 end
@@ -339,8 +327,8 @@ local function master_postinit(inst)
 
     inst.components.foodaffinity:AddPrefabAffinity("blueberrypancakes", 1.2)
 
-    inst:ListenForEvent("onattackother", OnAttackOther)
     inst.UMShouldNotRangeAttack = ShouldNotRangeAttack
+    inst:ListenForEvent("onattackother", OnAttackOther)
     inst:ListenForEvent("um_attacker_attacked_pst", OnAttackerAttackedPost)
     --inst:ListenForEvent("killed", OnKilledOther)
 

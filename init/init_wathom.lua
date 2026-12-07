@@ -89,19 +89,13 @@ for k1, v1 in pairs(SGWilson.actionhandlers) do
     end
 end
 
-local special_staff = {
-    "staff_lunarplant",
-    "icestaff",
-    "firestaff"
-}
-
 local function Attack_New(inst, action, ...)
     local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
-    if weapon and not ((weapon:HasTag("blowdart") or weapon:HasTag("thrown") or (weapon:HasTag("rangedweapon") and not table.contains(special_staff, weapon.prefab)))) and inst:HasTag("wathom") and
-        not inst.sg:HasStateTag("attack") and not (inst.components.rider and inst.components.rider:IsRiding()) then
-        return ("wathomleap")
-    elseif not weapon and HasSkill(inst,"bite_1") then
-        return ("wathombite")
+    if not (inst.components.rider and inst.components.rider:IsRiding()) and not inst.sg:HasStateTag("attack") and inst:HasTag("wathom")
+        and weapon and not (weapon:HasAnyTag("blowdart", "thrown") or weapon:HasTag("rangedweapon") and not table.contains(inst.um_special_staves, weapon.prefab)) then
+        return "wathomleap"
+    elseif not weapon and HasSkill(inst, "bite_1") then
+        return "wathombite"
     else
         return Attack_Old(inst, action, ...)
     end
@@ -117,12 +111,12 @@ end
 
 local function AttackClient_New(inst, action, ...)
     local weapon = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
-    if weapon and not ((weapon:HasTag("blowdart") or weapon:HasTag("thrown"))) and inst:HasTag("wathom") and
-        not inst.sg:HasStateTag("attack") and (inst.components.rider ~= nil and not inst.components.rider:IsRiding() or inst.replica.rider ~= nil and not inst.replica.rider:IsRiding()) then
-        return ("wathomleap_pre")
-    elseif not weapon and HasSkill(inst,"bite_1") then
-        return ("wathombite")
-    else    
+    if not (inst.replica.rider and inst.replica.rider:IsRiding()) and not inst.sg:HasStateTag("attack") and inst:HasTag("wathom")
+        and weapon and not (weapon:HasAnyTag("blowdart", "thrown") or weapon:HasTag("rangedweapon") and not table.contains(inst.um_special_staves, weapon.prefab)) then
+        return "wathomleap_pre"
+    elseif not weapon and HasSkill(inst, "bite_1") then
+        return "wathombite"
+    else
         return ClientAttack_Old(inst, action, ...)
     end
 end
@@ -134,8 +128,6 @@ GLOBAL.package.loaded["stategraphs/SGwilson"] = nil
 
 AddStategraphActionHandler("wilson_client", ActionHandler(GLOBAL.ACTIONS.ATTACK, AttackClient_New))
 GLOBAL.package.loaded["stategraphs/SGwilson_client"] = nil
-
-AddStategraphActionHandler("wilson", ActionHandler(GLOBAL.ACTIONS.ATTACK, Attack_New))
 ------------------------
 -- the MEAT
 
@@ -532,7 +524,7 @@ AddStategraphPostInit("wilson", function(inst)
                     inst.components.locomotor.runspeed = TUNING.WILSON_RUN_SPEED
                     inst.Transform:ClearPredictedFacingModel()
                 end
-                if not inst:HasTag("amped") and HoldingCane(inst) and HasSkill(inst,"digitigrade_2") and inst.components.adrenaline and inst.components.adrenaline:GetPercent() < .51 then
+                if not inst:HasTag("amped") and HoldingCane(inst) and HasSkill(inst, "digitigrade_2") and inst.components.adrenaline and inst.components.adrenaline:GetPercent() < .51 then
                     inst.components.adrenaline:DoDelta(1)
                 end
             end,

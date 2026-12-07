@@ -794,7 +794,7 @@ Assets = {
     Asset("SOUND", "sound/winky.fsb"),
 
     -- WATHOM!!!
-    Asset("ANIM", "anim/vvathom_run.zip"),
+    Asset("ANIM", "anim/um_wathom_run.zip"),
     Asset("ANIM", "anim/ampbadge.zip"),
 
     Asset("IMAGE", "images/colour_cubes/bat_vision_on_cc.tex"),

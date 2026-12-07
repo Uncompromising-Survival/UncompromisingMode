@@ -492,16 +492,16 @@ local function onload(inst, data)
     end
 end
 
+local caneprefabs = {"cane", "orangestaff", "walking_stick"}
 local function HoldingCane(inst)
-    return inst:HasTag("wathom") and inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) and 
-    (inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS).prefab == "cane" or inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS).prefab == "orangestaff" or
-    inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS).prefab == "walking_stick") and true
+    local cane = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    return inst:HasTag("wathom") and cane and table.contains(caneprefabs, cane.prefab) or false
 end
 
 local function CheckForCaneRun(inst)
     local AmpLevel = inst.components.adrenaline:GetPercent()
-    if (AmpLevel >= 0.75 or inst:HasTag("amped") or HoldingCane(inst) or (HasSkill(inst,"digitigrade_1") and inst.components.adrenaline and inst.components.adrenaline:GetPercent() > 0.48)) and
-        (inst.components.rider and not inst.components.rider:IsRiding() or not inst.components.rider) then --Handle VVathom Running
+    if (AmpLevel >= 0.75 or inst:HasTag("amped") or HoldingCane(inst) or (HasSkill(inst, "digitigrade_1") and inst.components.adrenaline and inst.components.adrenaline:GetPercent() > 0.48)) and
+        (inst.components.rider and not inst.components.rider:IsRiding() or not inst.components.rider) then --Handle Wathom Running
         inst:AddTag("wathomrun")
         -- if inst.sg:HasStateTag("running") then
             -- inst.sg:GoToState("idle")
@@ -511,6 +511,39 @@ local function CheckForCaneRun(inst)
         -- if inst.sg:HasStateTag("running") then
             -- inst.sg:GoToState("idle")
         -- end
+    end
+end
+
+local special_staves = {
+    "staff_lunarplant",
+    "icestaff",
+    "icestaff2",
+    "icestaff3",
+    "firestaff",
+    "king_cane"
+}
+
+local function ShouldNotRangeAttack(inst, data)
+    local item = data.weapon
+    local weapon = item and item.components.weapon
+    return not (inst.components.rider and inst.components.rider:IsRiding()) and inst:HasTag("wathom")
+        and weapon and weapon.projectile and table.contains(inst.um_special_staves, item.prefab) and item:HasTag("rangedweapon") and weapon
+end
+
+local function OnAttackOtherShouldNotRangeAttack(inst, data)
+    local weapon = inst:UMShouldNotRangeAttack(data)
+    if weapon and not weapon.um_projectiletorestore then
+        weapon.um_projectiletorestore = weapon.projectile
+        weapon:SetProjectile(nil)
+    end
+end
+
+local function OnAttackerAttackedPost(inst, data)
+    local item = data.weapon
+    local weapon = item and item.components.weapon
+    if weapon and weapon.um_projectiletorestore then
+        if weapon.projectile ~= weapon.um_projectiletorestore then weapon:SetProjectile(weapon.um_projectiletorestore) end
+        weapon.um_projectiletorestore = nil
     end
 end
 
@@ -586,8 +619,6 @@ local function OnAttacked(inst, data)
     inst.adrenalresume = inst:DoTaskInTime(10, function(inst) inst.adrenalpause = false end)
     if not UM_CONFIG.WATHOM_ARMORDAMAGE then
         local dmgmod = inst.AmpDamageTakenModifier
-    
-        
         if data.damageresolved then
             inst.components.health:DoDelta(-((data.damageresolved * dmgmod) - data.damageresolved), nil, data.attacker)
         end
@@ -635,6 +666,8 @@ local function common_postinit(inst)
     inst.counter_current = net_shortint(inst.GUID, "counter_current", "counter_currentdirty")
 
     inst.components.talker.mod_str_fn = Exclamationfy
+
+    inst.um_special_staves = special_staves
 
     inst.OnLoad = onload
     inst.OnNewSpawn = onload
@@ -770,7 +803,7 @@ local function master_postinit(inst)
     -- stuff relating to Wathom's adrenaline timer. This can most likely be optimized.
     inst:DoPeriodicTask(1.5, function() AmpTimer(inst) end)
     inst:DoPeriodicTask(1, function() SapTask(inst) end)
-    
+
     inst:ListenForEvent("healthdelta", OnHealthDelta)
     inst:ListenForEvent("onattackother", OnAttackOther)
     inst:ListenForEvent("attacked", OnAttacked)
@@ -799,7 +832,7 @@ local function master_postinit(inst)
     --            end
     --        end)
     --    end)
-    
+
     inst.components.sanity.custom_rate_fn = function(inst)
         if inst.components.sanity:IsLunacyMode() then
             return 0
@@ -831,7 +864,7 @@ local function master_postinit(inst)
         if inst.found_station then
             data.found_station = true
         end
-        
+
         if _onsave ~= nil then
             return _onsave(inst, data)
         end
@@ -843,8 +876,12 @@ local function master_postinit(inst)
     inst.OnNewSpawn = onload
     inst.ToggleUndeathState = ToggleUndeathState
 
-    inst:ListenForEvent("equip",CheckForCaneRun)
-    inst:ListenForEvent("unequip",CheckForCaneRun)
+    inst.UMShouldNotRangeAttack = ShouldNotRangeAttack
+    inst:ListenForEvent("onattackother", OnAttackOtherShouldNotRangeAttack)
+    inst:ListenForEvent("um_attacker_attacked_pst", OnAttackerAttackedPost)
+
+    inst:ListenForEvent("equip", CheckForCaneRun)
+    inst:ListenForEvent("unequip", CheckForCaneRun)
 
     inst:ListenForEvent("makeplayerghost",function(inst) inst:DoTaskInTime(0,SeeIfShouldBecomeShadow) end)
     inst:ListenForEvent("ms_respawnedfromghost", StopBeingShadow)
