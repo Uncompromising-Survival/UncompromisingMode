@@ -12,7 +12,7 @@ end
 local _version = "6.1.0"
 
 description = [[
-    󰀔 ["On The Rocks!" v1.6  (Beta ver: v]] .. _version .. [[)]
+    󰀔 ["On The Rocks!" v1.10  (Beta ver: v]] .. _version .. [[)]
 Uncompromising Mode is like a potluck.
 
 Latest update features:
