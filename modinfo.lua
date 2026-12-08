@@ -7,9 +7,9 @@ folder_name = folder_name or "workshop-"
 if not folder_name:find("workshop-") then
     name = "[LOCAL] - " .. name
 end
-
 --RELEASE.MAJOR.MINOR.FIX
-local _version = "1.5.5.0"
+--See: https://semver.org
+local _version = "1.9.5.5"
 description = [[
 󰀔 [ Version: ]] .. _version .. [[ - "Wixie, Walter, Woby and Winky!" ]
 
