@@ -14,7 +14,7 @@ if UM_CONFIG.WARLY_CHANGES == 1 then
     AllRecipes["spicepack"].ingredients = { Ingredient("pigskin", 2), Ingredient("silk", 4), Ingredient("nitre", 4) }
 end
 
-if GetModConfigData("longpig") then
+if UM_CONFIG.LONGPIG then
     AllRecipes["reviver"].ingredients = {
         Ingredient("skeletonmeat", 1),
         Ingredient("spidergland", 1)

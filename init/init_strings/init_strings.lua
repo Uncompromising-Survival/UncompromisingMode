@@ -21,7 +21,7 @@ RECIPE_DESC.SHROOM_SKIN = "Stitched skins."
 RECIPE_DESC.SPOREPACK = "Unhygenic storage."
 RECIPE_DESC.UM_BACKPACK_AMULETUSE = "Empowers most amulets AND carries your things."
 RECIPE_DESC.AIR_CONDITIONER = "Condition the air."
-if GetModConfigData("longpig") then
+if UM_CONFIG.LONGPIG then
     RECIPE_DESC.REVIVER = "Dead flesh revived to revive a dead friend."
 end
 RECIPE_DESC.AMULET = "Protects you from death, while worn."
