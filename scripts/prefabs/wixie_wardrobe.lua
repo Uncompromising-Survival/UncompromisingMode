@@ -8,12 +8,6 @@ local prefabs = {
     "collapse_big",
 }
 
-local function ShutterAndShake(inst)
-    inst.AnimState:PlayAnimation("active")
-    inst.AnimState:PushAnimation("closed", false)
-    inst.SoundEmitter:PlaySound("dontstarve/common/wardrobe_active")
-end
-
 local function OnActivate(inst, doer)
     if not inst.AnimState:IsCurrentAnimation("active") then
         inst.AnimState:PlayAnimation("hit")
@@ -22,6 +16,46 @@ local function OnActivate(inst, doer)
     end
 
     inst.components.activatable.inactive = true
+end
+
+local function AbleToAcceptTest(inst, item, giver)
+    local clock = TheSim:FindFirstEntityWithTag("wixie_clock")
+    return not inst.um_shadowheart and clock and not clock:HasTag("um_wixieclockdisabled") and item:HasTag("shadowheart")
+end
+
+local function GiveShadowHeart(inst, heart)
+    if heart then
+        local shadowheart = SpawnPrefab(heart)
+        shadowheart.Transform:SetPosition(inst.Transform:GetWorldPosition())
+        if shadowheart.sg and shadowheart.sg:HasState("stunned") then shadowheart.sg:GoToState("stunned", GetRandomWithVariance(10, 1)) end
+        Launch2(shadowheart, inst, 2, 0, 1, .5)
+    end
+end
+
+local function ItemGet(inst, giver, item)
+    local clock = TheSim:FindFirstEntityWithTag("wixie_clock")
+    if clock then
+        inst.um_shadowheart = item.prefab
+        inst:PushEvent("um_startshadowwixie", {clock = clock})
+    else
+        inst:GiveShadowHeart(item.prefab)
+    end
+end
+
+local function OnSave(inst, data)
+    data.um_shadowheart = inst.um_shadowheart
+end
+
+local function OnLoad(inst, data)
+    if data and data.um_shadowheart then
+        inst:GiveShadowHeart(data.um_shadowheart)
+    end
+end
+
+local function ShutterAndShake(inst)
+    inst.AnimState:PlayAnimation("active")
+    inst.AnimState:PushAnimation("closed", false)
+    inst.SoundEmitter:PlaySound("dontstarve/common/wardrobe_active")
 end
 
 local function SpawnHer(inst, doer)
@@ -36,6 +70,45 @@ local function SpawnHer(inst, doer)
         shadowwixie:AddTag("puzzlespawn")
         shadowwixie.Transform:SetPosition(inst.Transform:GetWorldPosition())
     end)
+end
+
+local function StartShadowWixie(inst, data)
+    --local nearbyplayers = TheSim:FindEntities(x, y, z, 30, {"player"})
+    --if nearbyplayers and #nearbyplayers == #AllPlayers then
+        local clock = data and data.clock
+        if not (clock and not clock:HasTag("um_wixieclockdisabled")) then return end
+        --print("ding dong the witch is dead")
+        for i = 1, 8 do
+            inst:DoTaskInTime((i * 3) - 3, function()
+                local dusktime = 16 - ((i - 1) * 2)
+                local nighttime = ((i - 1) * 2)
+                if i == 8 then
+                    inst:PushEvent("spawn_shadow_wix")
+                    TheWorld:PushEvent("ms_setclocksegs", {day = 0, dusk = 0, night = 16})
+                else
+                    inst:PushEvent("wixie_wardrobe_shutter")
+                    TheWorld:PushEvent("ms_setclocksegs", {day = 0, dusk = dusktime, night = nighttime})
+                end
+                if clock:IsValid() then
+                    local sound = 9 - i
+                    clock.SoundEmitter:PlaySound("UCSounds/wixie_clock/"..sound)
+                end
+            end)
+        end
+        clock.final_code_ready = nil
+        clock:AddTag("um_wixieclockdisabled")
+        clock.components.timer:StartTimer("reset_use", TUNING.TOTAL_DAY_TIME * 20)
+        TheNet:SystemMessage("The time has come...")
+    --[[else
+        TheNet:SystemMessage("All must be gathered before you can proceed...")
+    end]]
+end
+
+local function ShadowWixieLeave(inst)
+    if inst.um_shadowheart then
+        inst:GiveShadowHeart(inst.um_shadowheart)
+        inst.um_shadowheart = nil
+    end
 end
 
 local function GetActivateVerb(inst)
@@ -98,8 +171,6 @@ local function fn()
     inst:SetPhysicsRadiusOverride(.8)
     MakeObstaclePhysics(inst, inst.physicsradiusoverride)
 
-    inst:AddTag("wixie_wardrobe")
-
     inst.Light:SetRadius(15)
     inst.Light:SetFalloff(.9)
     inst.Light:SetIntensity(0.65)
@@ -112,6 +183,12 @@ local function fn()
 
     inst.MiniMapEntity:SetIcon("wardrobe.png")
 
+    inst.GetActivateVerb = GetActivateVerb
+
+    inst:AddTag("trader")
+    inst:AddTag("alltrader")
+    inst:AddTag("wixie_wardrobe")
+
     MakeSnowCoveredPristine(inst)
 
     inst.entity:SetPristine()
@@ -120,23 +197,30 @@ local function fn()
         return inst
     end
 
+    inst:AddComponent("inspectable")
+
     inst:AddComponent("activatable")
     inst.components.activatable.OnActivate = OnActivate
     inst.components.activatable.inactive = true
     inst.components.activatable.quickaction = true
     inst.components.activatable.standingaction = true
 
-    inst.GetActivateVerb = GetActivateVerb
-
-    inst:AddComponent("inspectable")
-
-    inst:AddComponent("lootdropper")
+    inst:AddComponent("trader")
+    inst.components.trader:SetAbleToAcceptTest(AbleToAcceptTest)
+    inst.components.trader:SetOnAccept(ItemGet)
+    inst.components.trader.acceptnontradable = true
 
     MakeSnowCovered(inst)
+
+    inst.OnSave = OnSave
+    inst.OnLoad = OnLoad
+    inst.GiveShadowHeart = GiveShadowHeart
 
     inst:ListenForEvent("wixie_wardrobe_shutter", OnActivate)
     inst:ListenForEvent("wixie_wardrobe_shake", ShutterAndShake)
     inst:ListenForEvent("spawn_shadow_wix", SpawnHer)
+    inst:ListenForEvent("um_startshadowwixie", StartShadowWixie)
+    inst:ListenForEvent("um_shadowwixieleave", ShadowWixieLeave)
 
     inst:DoTaskInTime(5, GetAngles)
 

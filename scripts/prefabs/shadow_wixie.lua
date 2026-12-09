@@ -118,6 +118,17 @@ local function OnMusicDirty(inst)
     end
 end
 
+local function OnLeave(inst)
+    local clock = TheSim:FindFirstEntityWithTag("wixie_clock")
+    if clock then
+        clock:PushEvent("um_shadowwixieleave")
+    end
+    local wardrobe = TheSim:FindFirstEntityWithTag("wixie_wardrobe")
+    if wardrobe then
+        wardrobe:PushEvent("um_shadowwixieleave")
+    end
+end
+
 local function fn()
     local inst = CreateEntity()
 
@@ -146,9 +157,10 @@ local function fn()
 
     inst.AnimState:PlayAnimation("idle")
 
-    inst.AnimState:Hide("ARM_carry")
+    inst.AnimState:Hide("ARM_normal")
     inst.AnimState:Hide("hat")
     inst.AnimState:Hide("hat_hair")
+    inst.AnimState:OverrideSymbol("swap_object", "swap_slingshot", "swap_slingshot")
 
     inst:AddTag("epic")
     inst:AddTag("hostile")
@@ -181,10 +193,6 @@ local function fn()
     inst.marble_bag_attack = false
     inst.helper = false
 
-    inst.AnimState:OverrideSymbol("swap_object", "swap_slingshot", "swap_slingshot")
-    inst.AnimState:Show("ARM_carry")
-    inst.AnimState:Hide("ARM_normal")
-
     inst:AddComponent("locomotor")
     inst.components.locomotor.walkspeed = 8
     inst.components.locomotor.runspeed = 20
@@ -215,12 +223,16 @@ local function fn()
     inst:AddComponent("sanityaura")
     inst.components.sanityaura.penalty = TUNING.OLD_SHADOWWAXWELL_SANITY_PENALTY
 
+    inst.UMOnLeave = OnLeave
+
     inst:ListenForEvent("attacked", OnAttacked)
     inst:ListenForEvent("healthdelta", OnDamaged)
     inst:ListenForEvent("death", function(inst)
         if inst.physbox ~= nil then
             inst.physbox:Remove()
         end
+
+        inst:UMOnLeave()
 
         local x, y, z = inst.Transform:GetWorldPosition()
         UMUnlockSkinForNearbyPlayers(x, y, z, "ms_um_record_shadow_wixie")
@@ -249,9 +261,7 @@ local function fn()
 
     inst:WatchWorldState("cycles", function()
         if not inst.components.health:IsDead() then
-            local wixie_clock = TheSim:FindFirstEntityWithTag("wixie_clock")
-            wixie_clock.canbeused = true
-            wixie_clock.MakeUsable(wixie_clock)
+            inst:UMOnLeave()
 
             local x, y, z = inst.Transform:GetWorldPosition()
 

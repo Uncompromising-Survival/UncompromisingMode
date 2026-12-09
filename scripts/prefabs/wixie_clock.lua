@@ -48,36 +48,22 @@ local function InitializeClockPieces(inst)
     inst.hourdangle.myhand = inst.hour
 end
 
+local function activatable_CanActivate(inst, doer)
+    return not inst:HasTag("um_wixieclockdisabled")
+end
+
+local function CanDoerActivate(inst, doer)
+    return inst:activatable_CanActivate(doer)
+end
+
 local function OnActivate_Clock(inst, doer)
     if inst.hourdangle and inst.seconddangle and inst.minutedangle then
         local x, y, z = inst.Transform:GetWorldPosition()
-        --local nearbyplayers = TheSim:FindEntities(x, y, z, 30, {"player"})
         if inst.final_code_ready and inst.hourdangle.count == 12 and inst.minutedangle.count == 2 and inst.seconddangle.count == 7 then
-            --if nearbyplayers and #nearbyplayers == #AllPlayers then
-                inst.canbeused = false
-                --print("ding dong the witch is dead")
-                for i = 1, 8 do
-                    inst:DoTaskInTime((i * 3) - 3, function()
-                        local dusktime = 16 - ((i - 1) * 2)
-                        local nighttime = ((i - 1) * 2)
-                        local spawn = TheSim:FindFirstEntityWithTag("wixie_wardrobe")
-                        if i == 8 then
-                            spawn:PushEvent("spawn_shadow_wix")
-                            TheWorld:PushEvent("ms_setclocksegs", {day = 0, dusk = 0, night = 16})
-                        else
-                            spawn:PushEvent("wixie_wardrobe_shutter")
-                            TheWorld:PushEvent("ms_setclocksegs", {day = 0, dusk = dusktime, night = nighttime})
-                        end
-                        local sound = 9 - i
-                        inst.SoundEmitter:PlaySound("UCSounds/wixie_clock/"..sound)
-                    end)
-                end
-                inst.final_code_ready = false
-                inst.components.timer:StartTimer("reset_use", 9600)
-                TheNet:SystemMessage("The time has come...")
-            --[[else
-                TheNet:SystemMessage("All must be gathered before you can proceed...")
-            end]]
+            local wardrobe = TheSim:FindFirstEntityWithTag("wixie_wardrobe")
+            if wardrobe then
+                wardrobe:PushEvent("um_startshadowwixie", {clock = inst})
+            end
         elseif inst.hourdangle.count == 10 and inst.minutedangle.count == 9 and inst.seconddangle.count == 1 then
             --print("SpawnKey")
             local papyrus = SpawnPrefab("wixie_piano_card")
@@ -100,8 +86,24 @@ local function OnActivate_Clock(inst, doer)
     inst.SoundEmitter:KillSound("ticking_clock")
 end
 
-local function MakeUsable(inst)
-    if TheWorld.state.isday and inst.canbeused then
+local function TimerDone(inst, data)
+    if data.name == "reset_use" then
+        inst:RemoveTag("um_wixieclockdisabled")
+    end
+end
+
+local function OnSave(inst, data)
+    data.um_wixieclockdisabled = inst:HasTag("um_wixieclockdisabled")
+end
+
+local function OnLoad(inst, data)
+    if data and data.um_wixieclockdisabled then
+        inst:AddTag("um_wixieclockdisabled")
+    end
+end
+
+local function MakeUsable(inst, isday)
+    if isday then
         inst.components.activatable.inactive = true
         inst.SoundEmitter:PlaySound("UCSounds/wixie_clock/ticking_clock", "ticking_clock")
         inst:DoTaskInTime(13, function(inst)
@@ -111,25 +113,11 @@ local function MakeUsable(inst)
     end
 end
 
-local function TimerDone(inst, data)
-    if data.name == "reset_use" then
-        inst.canbeused = true
-    end
+local function ShadowWixieLeave(inst)
+    inst:MakeUsable()
 end
 
-local function OnSave(inst, data)
-    if inst.canbeused then
-        data.canbeused = inst.canbeused
-    end
-end
-
-local function OnLoad(inst, data)
-    if data and data.canbeused then
-        inst.canbeused = data.canbeused
-    end
-end
-
-local function fn(Sim)
+local function fn()
     local inst = CreateEntity()
 
     inst.entity:AddTransform()
@@ -140,12 +128,14 @@ local function fn(Sim)
     --inst.entity:AddMiniMapEntity()
     --inst.MiniMapEntity:SetIcon("veteranshrine_map.tex")
 
-    inst.AnimState:SetBuild("wixie_clock")    
+    inst.AnimState:SetBuild("wixie_clock")
     inst.AnimState:SetBank("wixie_clock")
     inst.AnimState:PlayAnimation("idle", true)
 
     --MakeObstaclePhysics(inst, .2)
     inst:AddTag("wixie_clock")
+
+    inst.activatable_CanActivate = activatable_CanActivate
 
     inst.entity:SetPristine()
 
@@ -154,17 +144,16 @@ local function fn(Sim)
     end
 
     inst.repaired = false
-    inst.canbeused = true
-    inst.final_code_ready = false
 
     inst:AddComponent("inspectable")
 
     inst:DoTaskInTime(1, InitializeClockPieces)
 
-    inst:AddComponent("activatable")
-    inst.components.activatable.OnActivate = OnActivate_Clock
-    inst.components.activatable.inactive = false
-    inst.components.activatable.quickaction = true
+    local activatable = inst:AddComponent("activatable")
+    activatable.CanActivateFn = CanDoerActivate
+    activatable.OnActivate = OnActivate_Clock
+    activatable.inactive = false
+    activatable.quickaction = true
 
     inst:AddComponent("timer")
     inst:ListenForEvent("timerdone", TimerDone)
@@ -174,18 +163,21 @@ local function fn(Sim)
     inst.MakeUsable = MakeUsable
 
     inst:WatchWorldState("isday", MakeUsable)
+    MakeUsable(inst, TheWorld.state.isday)
+
+    inst:ListenForEvent("um_shadowwixieleave", ShadowWixieLeave)
 
     return inst
 end
 
 local function fncommon(handtype, startpoint)
     local inst = CreateEntity()
-    
+
     inst.entity:AddTransform()
     inst.entity:AddAnimState()
     inst.entity:AddNetwork()
 
-    inst.AnimState:SetBuild("wixie_clock_hands")    
+    inst.AnimState:SetBuild("wixie_clock_hands")
     inst.AnimState:SetBank("wixie_clock_hands")
     inst.AnimState:PlayAnimation(handtype..startpoint, false)
 
@@ -255,7 +247,7 @@ local function fncommondangle(dangle, startpoint)
     inst.entity:AddSoundEmitter()
     inst.entity:AddNetwork()
 
-    inst.AnimState:SetBuild("wixie_dangley")    
+    inst.AnimState:SetBuild("wixie_dangley")
     inst.AnimState:SetBank("wixie_dangley")
     inst.AnimState:SetPercent(dangle, ((1 / 12) * startpoint))
 
@@ -316,7 +308,7 @@ local function frontfn()
     inst.entity:AddAnimState()
     inst.entity:AddNetwork()
 
-    inst.AnimState:SetBuild("wixie_clock")    
+    inst.AnimState:SetBuild("wixie_clock")
     inst.AnimState:SetBank("wixie_clock")
     inst.AnimState:PlayAnimation("back")
 
