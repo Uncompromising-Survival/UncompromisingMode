@@ -1,3 +1,6 @@
+local NEUROTIC_MODS = TUNING.DSTU.GREENGEM1_MELEE_SPEED
+local NEUROTIC_MOD_CODES = table.invert(NEUROTIC_MODS)
+
 local GemEnchantable = Class(function(self, inst)
     self.inst = inst
 
@@ -18,7 +21,18 @@ local GemEnchantable = Class(function(self, inst)
     end)
 
     self._slots = net_int(inst.GUID, "gemology.slots", "gemology.onslotsdirty")
+    self.neurotic_enabled = net_bool(inst.GUID, "gemology.neurotic_enabled")
+    self.neurotic_mod = net_tinybyte(inst.GUID, "gemology.neurotic_mod")
 end)
+
+function GemEnchantable:SetNeuroticMod(mod)
+    self.neurotic_enabled:set(mod ~= 0 or false)
+    self.neurotic_mod:set(self.neurotic_enabled:value() and NEUROTIC_MOD_CODES[mod] - 1 or 0)
+end
+
+function GemEnchantable:GetNeuroticMod()
+    return self.neurotic_enabled:value() and NEUROTIC_MODS[self.neurotic_mod:value() + 1] or nil
+end
 
 function GemEnchantable:GetEnchantments()
     return self.enchant_data

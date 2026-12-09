@@ -191,11 +191,11 @@ configuration_options = {
     {
         name = "fireloot",
         label = "Burning Loot Drop Rework",
-        hover =
-        "Loot no longer gets destroyed when a mob is burnt to death. Mobs will explode on death, dealing damage and lighting things on fire, based on loot dropped.",
+        hover = "Loot no longer gets destroyed when a mob is burnt to death. Mobs will explode on death, dealing damage and lighting things on fire, based on loot dropped.",
         options = {
-            { description = "Off",          data = 1 }, { description = "Explosion Off", data = 2 },
-            { description = "Explosion On", data = 3 } },
+            { description = "Explosion On", data = 3 },
+            { description = "Explosion Off", data = 2 },
+            { description = "Off", data = false } },
         default = 3
     },
     BinaryConfig("longpig", "Long Pig", "Telltale Hearts now require 'Long Pig' from skeletons to hinder amassing large numbers of them.", false),
@@ -223,9 +223,7 @@ configuration_options = {
     -- },
     --BinaryConfig("compromising_vortex", "Non-lethal Shadow Vortex",
     --    "Shadow Vortex now teleports you to some random place.", false),
-    BinaryConfig("foodregen", "Over Time Food Stats",
-        "Health and Sanity from foods is applied over time, each food acting as a seperate stackable health or sanity regen buff.",
-        true),
+    BinaryConfig("foodregen", "Over Time Food Stats", "Health and Sanity from foods is applied over time, each food acting as a seperate stackable health or sanity regen buff.", true),
     BinaryConfig("rat_raids", "Rat Raids", "Rats will gain or lose points toward raiding your base depending on spoiled food in it and Wild Burrows in your world, similar to Naughtiness.", true),
     {
         name = "vetcurse",
@@ -233,21 +231,18 @@ configuration_options = {
         hover =
         "Veteran's curse is an optional difficulty mode, which increases risk & reward.",
         options = {
-            { description = "Default", data = "default" }, { description = "Always On", data = "always" },
-            { description = "Off", data = "off" } },
-        default =
-        "default"
+            { description = "Default", data = "default" },
+            { description = "Always On", data = "always" },
+            { description = "Off", data = false } },
+        default = "default"
     },
     BinaryConfig("limbo_leap", "Limbo Leap", "Allows dead players to teleport to the spawn portal.", true),
     SkipSpace(),
 
     Header("Shadow Creatures"),
-    BinaryConfig("harder_shadows", "Harder Nightmare Creatures",
-        "Insanity is a bigger threat now. Those who pass the brink may never return.", true),
-    BinaryConfig("dreadeyes_allowed", "Dread Eye",
-        "Looming threat which disguises as structures nearby, be careful getting close and keep on the move.", true),
-    BinaryConfig("creepingfear_allowed", "Creeping Fear",
-        "Once your insanity has reached its end, all the fear you've experienced will come rushing back to you.", true),
+    BinaryConfig("harder_shadows", "Harder Nightmare Creatures", "Insanity is a bigger threat now. Those who pass the brink may never return.", true),
+    BinaryConfig("dreadeyes_allowed", "Dread Eye", "Looming threat which disguises as structures nearby, be careful getting close and keep on the move.", true),
+    BinaryConfig("creepingfear_allowed", "Creeping Fear", "Once your insanity has reached its end, all the fear you've experienced will come rushing back to you.", true),
     SkipSpace(),
 
     ------------------------------
@@ -255,32 +250,27 @@ configuration_options = {
     ------------------------------
     Header("Characters"),
     ------------------------------
-    BinaryConfig("wixie_walter", "Wixie & Walter Rework",
-        "Enable Uncompromising Mode's Wixie, the Delinquent, who expands on Walter's slingshot, while Walter gets new interactions and mechanics with Woby!",
-        true),
-    BinaryConfig("woby_hunger_classic", "Classic Woby Hunger Meter",
-        "Enables the classic Uncompromising Mode version of Woby's hunger meter.",
-        true),
+    BinaryConfig("wixie_walter", "Wixie & Walter Rework", "Enable Uncompromising Mode's Wixie, the Delinquent, who expands on Walter's slingshot, while Walter gets new interactions and mechanics with Woby!", true),
+    BinaryConfig("woby_hunger_classic", "Classic Woby Hunger Meter", "Enables the classic Uncompromising Mode version of Woby's hunger meter.", true),
     --BinaryConfig("wixie_birds", "Wixie: Slingshot Nerfs", "Slingshots can't hit birds & rabbits.", true),
     BinaryConfig("funny rat", "Winky", "Enable Uncompromising Mode's Winky, the Vile Vermin.", true),
-    BinaryConfig("holy fucking shit it's wathom", "Wathom", "Enable Uncompromising Mode's Wathom, the Forgotten Parody.",
-        true),
+    BinaryConfig("holy fucking shit it's wathom", "Wathom", "Enable Uncompromising Mode's Wathom, the Forgotten Parody.", true),
     {
         name = "wathom_ampvulnerability",
         label = "Wathom - Amped Vulnerability",
         hover =
         "Wathom takes more damage when amped.",
         options = {
-            { description = "5x (Default)", data = 5 }, { description = "4x", data = 4 },
-            { description = "3x",           data = 3 },
-            { description = "2x",           data = 2 } },
+            { description = "5x (Default)", data = 5 },
+            { description = "4x", data = 4 },
+            { description = "3x", data = 3 },
+            { description = "2x", data = 2 } },
         default = 5
     },
     {
         name = "wathom_armordamage",
         label = "Wathom - Armor Damage",
-        hover =
-        "Wathom can take increased damage, choose if armor damage is ignored.",
+        hover = "Wathom can take increased damage, choose if armor damage is ignored.",
         options = {
             {
                 description = "Include Armor",

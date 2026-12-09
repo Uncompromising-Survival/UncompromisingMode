@@ -3,7 +3,7 @@ local GEM_DEFS, GEM_LOOKUP = DEFS.GEM_DEFS, DEFS.GEM_LOOKUP
 local GEM_UPDATE_RATE = 1
 local DEFAULT_SLOTS = 1
 
-local function on_enchants(self, flag)
+local function onenchants(self, flag)
     if self.dirty then
         local enchants = self.enchants
 
@@ -22,6 +22,10 @@ local function on_enchants(self, flag)
     end
 end
 
+local function onneurotictier(self, tier)
+    self.inst.replica.gem_enchantable:SetNeuroticMod(tier)
+end
+
 local GemEnchantable = Class(function(self, inst)
     self.inst = inst
     self.enchants = {}          --[enchantment name] = tier
@@ -29,6 +33,7 @@ local GemEnchantable = Class(function(self, inst)
     self.slots = DEFAULT_SLOTS
     self.hidden_enchants = {}   --WARNING: NOT SAVED
     self.slotless_enchants = {}
+    self.neurotic_mod = 0
     self.dirty = true
 
     --this data saves
@@ -75,10 +80,21 @@ local GemEnchantable = Class(function(self, inst)
     end)
 
     --for methods updating durability from fueled, armor and finiteuses, see init/init_gemology/common
-end, nil, {
-    dirty = on_enchants,
-    slots = on_enchants,
+end,
+nil,
+{
+    dirty = onenchants,
+    slots = onenchants,
+    neurotic_mod = onneurotictier
 })
+
+function GemEnchantable:SetNeuroticMod(tier)
+    self.neurotic_mod = tier
+end
+
+function GemEnchantable:GetNeuroticMod()
+    return self.neurotic_mod ~= 0 and self.neurotic_mod or nil
+end
 
 function GemEnchantable:HasEnchantment(enchant, tier)
     assert(GEM_DEFS[enchant] ~= nil, "Attempted to check unknown enchantment: " .. enchant)

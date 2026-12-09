@@ -228,7 +228,7 @@ AddUMGemDef("greengem1", {
     color = RGB(175, 245, 172),
     fns = {
         onapply = function(item, tier)
-            item.um_neurotic_mod = TUNING.DSTU.GREENGEM1_MELEE_SPEED[tier] --melee_speeds[tier]
+            item.components.gem_enchantable:SetNeuroticMod(TUNING.DSTU.GREENGEM1_MELEE_SPEED[tier])
 
             local tool = item.components.tool
 
@@ -249,7 +249,7 @@ AddUMGemDef("greengem1", {
         onwork = SendShadowClone,
         onattack = SendShadowClone,
         onremove = function(item, tier)
-            item.um_neurotic_mod = nil
+            item.components.gem_enchantable:SetNeuroticMod(0)
 
             local tool = item.components.tool
             if tool and tool.actions then

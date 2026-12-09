@@ -113,7 +113,7 @@ env.AddComponentPostInit("lootdropper", function(self)
         end
     end]]
 
-    if UM_CONFIG.FIRELOOT > 1 then
+    if UM_CONFIG.FIRELOOT then
         function self:DropLoot(pt, prefabs, ...)
             prefabs = prefabs or self:GenerateLoot()
 

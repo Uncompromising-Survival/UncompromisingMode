@@ -92,17 +92,10 @@ local function smallfn()
     MakeSmallPropagator(inst)
 
     --Remove the default handlers that toggle persists flag
-    inst.components.burnable:SetOnIgniteFn(nil)
-
-    if UM_CONFIG.FIRELOOT == 3 then
-        inst.components.burnable:SetOnIgniteFn(OnIgniteFn)
-    else
-        inst.components.burnable:SetOnIgniteFn(nil)
-    end
-    
+    inst.components.burnable:SetOnIgniteFn(UM_CONFIG.FIRELOOT == 3 and OnIgniteFn or nil)
     inst.components.burnable:SetOnExtinguishFn(inst.Remove)
-    inst.components.burnable:Ignite()
     inst.components.burnable:SetOnBurntFn(inst.Remove)
+    inst.components.burnable:Ignite()
 
     return inst
 end

@@ -5,9 +5,13 @@ GLOBAL.setfenv(1, GLOBAL)
 env.AddStategraphPostInit("wilson", function(inst) -- Plan on moving this to the other blue mushroomhat states, this is a way cleaner way of making a state play out faster
     local _onenter = inst.states["attack"].onenter
     inst.states["attack"].onenter = function(inst, pushanim, ...)
+        local incooldown = inst.components.combat:InCooldown()
         _onenter(inst, pushanim, ...)
+        if incooldown then return end
         local buffaction = inst:GetBufferedAction()
-        local neurotic_item_mult = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS).um_neurotic_mod
+        local item = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        local gem_enchantable = item and item.components.gem_enchantable
+        local neurotic_item_mult = gem_enchantable and gem_enchantable:GetNeuroticMod()
         if not (buffaction and buffaction.um_mockattack) and not (inst.components.rider and inst.components.rider:IsRiding()) and neurotic_item_mult then
             inst.AnimState:SetDeltaTimeMultiplier(neurotic_item_mult)
             if inst.sg.timeout then inst.sg:SetTimeout(inst.sg.timeout / neurotic_item_mult) end
@@ -77,6 +81,48 @@ env.AddStategraphPostInit("wilson", function(inst) -- Plan on moving this to the
     end
 end)
 
+env.AddStategraphPostInit("wilson_client", function(inst)
+    local _onenter = inst.states["attack"].onenter
+    inst.states["attack"].onenter = function(inst, pushanim, ...)
+        local incooldown = inst.replica.combat:InCooldown()
+        _onenter(inst, pushanim, ...)
+        if incooldown then return end
+        local item = inst.replica.inventory and inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        local gem_enchantable = item and item.replica.gem_enchantable
+        local neurotic_item_mult = gem_enchantable and gem_enchantable:GetNeuroticMod()
+        if not (inst.replica.rider and inst.replica.rider:IsRiding()) and neurotic_item_mult then
+            inst.AnimState:SetDeltaTimeMultiplier(neurotic_item_mult)
+            if inst.sg.timeout then inst.sg:SetTimeout(inst.sg.timeout / neurotic_item_mult) end
+            -- Incase we want to add other sources of speed buff
+            inst.um_melee_speed_buff = inst.um_melee_speed_buff and inst.um_melee_speed_buff + neurotic_item_mult or neurotic_item_mult
+            if not inst.sg.currentstate.preserved_timelinetime then
+                inst.sg.currentstate.preserved_timelinetime = {}
+            end
+            for i, v in ipairs(inst.sg.currentstate.timeline) do
+                local time = inst.sg.currentstate.timeline[i].time
+                if not inst.sg.currentstate.preserved_timelinetime[i] then
+                    inst.sg.currentstate.preserved_timelinetime[i] = time
+                end
+                inst.sg.currentstate.timeline[i].time = time / inst.um_melee_speed_buff
+            end
+        elseif inst.sg.currentstate.preserved_timelinetime then
+            for i, v in ipairs(inst.sg.currentstate.preserved_timelinetime) do
+                local time = inst.sg.currentstate.preserved_timelinetime[i]
+                inst.sg.currentstate.timeline[i].time = time
+            end
+            inst.sg.currentstate.preserved_timelinetime = nil
+        end
+    end
+
+    local _onexit = inst.states["attack"].onexit
+    inst.states["attack"].onexit = function(inst, ...)
+        if inst.um_melee_speed_buff then
+            inst.um_melee_speed_buff = nil
+            inst.AnimState:SetDeltaTimeMultiplier(1)
+        end
+        _onexit(inst, ...)
+    end
+end)
 
 -- Hasty Topaz effect, speed up if you already have speed boosts
 -- Comfy Zircon effect, reduces slow downs

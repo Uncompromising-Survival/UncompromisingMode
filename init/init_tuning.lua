@@ -429,7 +429,7 @@ TUNING.DSTU = {
     GREENGEM1_MELEE_SPEED = {
         1.1,
         1.2,
-        1.4,
+        1.4
     },
 
     GREENGEM1_SHADOW_CLONE_CHANCE_MULT = 0.3, --(tier-1)*this
