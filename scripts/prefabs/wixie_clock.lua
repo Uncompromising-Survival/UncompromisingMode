@@ -93,7 +93,7 @@ local function TimerDone(inst, data)
 end
 
 local function OnSave(inst, data)
-    data.um_wixieclockdisabled = inst:HasTag("um_wixieclockdisabled")
+    data.um_wixieclockdisabled = inst:HasTag("um_wixieclockdisabled") or nil
 end
 
 local function OnLoad(inst, data)
