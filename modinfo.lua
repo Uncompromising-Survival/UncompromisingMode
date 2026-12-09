@@ -189,7 +189,7 @@ configuration_options = {
         "Makes a few food sources such as Kelp and Stone Fruit not grow in Winter.", true),
     BinaryConfig("beefalo_nerf", "Beefalo Nerf", "Players will take half of the damage that the Beefalo takes.", true),
     {
-        name = "fireloot",
+        name = "_fireloot",
         label = "Burning Loot Drop Rework",
         hover = "Loot no longer gets destroyed when a mob is burnt to death. Mobs will explode on death, dealing damage and lighting things on fire, based on loot dropped.",
         options = {
@@ -226,7 +226,7 @@ configuration_options = {
     BinaryConfig("foodregen", "Over Time Food Stats", "Health and Sanity from foods is applied over time, each food acting as a seperate stackable health or sanity regen buff.", true),
     BinaryConfig("rat_raids", "Rat Raids", "Rats will gain or lose points toward raiding your base depending on spoiled food in it and Wild Burrows in your world, similar to Naughtiness.", true),
     {
-        name = "vetcurse",
+        name = "_vetcurse",
         label = "Veteran's Curse",
         hover =
         "Veteran's curse is an optional difficulty mode, which increases risk & reward.",
