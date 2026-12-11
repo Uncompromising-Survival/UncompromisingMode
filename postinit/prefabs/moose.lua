@@ -103,9 +103,9 @@ local function OnNewState(inst, data)
 end
 
 env.AddPrefabPostInit("moose", function(inst)
-    inst.Physics:SetCollisionCallback(OnCollide)
-
     if not TheWorld.ismastersim then return end
+
+    inst.Physics:SetCollisionCallback(OnCollide)
 
     DoNotDespawn(inst)
 
@@ -154,11 +154,9 @@ local function EnterPhase3TriggerMother(inst)
 end
 
 env.AddPrefabPostInit("mothergoose", function(inst)
-    inst.Physics:SetCollisionCallback(OnCollide)
+    if not TheWorld.ismastersim then return end
 
-    if not TheWorld.ismastersim then
-        return
-    end
+    inst.Physics:SetCollisionCallback(OnCollide)
 
     DoNotDespawn(inst)
 
