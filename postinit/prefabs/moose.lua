@@ -57,16 +57,10 @@ local function FightingCheck(inst)
 end
 
 local function DoNotDespawn(inst)
-    local old_OnEntitySleep = inst.OnEntitySleep
-
-    inst.OnEntitySleep = function(inst)
-        if FightingCheck(inst) then
-            return
-        end
-
-        if old_OnEntitySleep ~= nil then
-            old_OnEntitySleep(inst)
-        end
+    local _OnEntitySleep = inst.OnEntitySleep
+    inst.OnEntitySleep = function(_inst, ...)
+        if FightingCheck(_inst) then return end
+        return _OnEntitySleep and _OnEntitySleep(_inst, ...)
     end
 end
 
@@ -111,12 +105,10 @@ end
 env.AddPrefabPostInit("moose", function(inst)
     inst.Physics:SetCollisionCallback(OnCollide)
 
-    if not TheWorld.ismastersim then
-        return
-    end
+    if not TheWorld.ismastersim then return end
 
     DoNotDespawn(inst)
-    
+
     if inst.components.combat ~= nil then
         local function isnotmossling(ent)
             if ent ~= nil and not ent:HasTag("mossling") and not ent:HasTag("moose") then -- fix to friendly AOE: refer for later AOE mobs -Axe
@@ -167,8 +159,8 @@ env.AddPrefabPostInit("mothergoose", function(inst)
     if not TheWorld.ismastersim then
         return
     end
-    
-    DoNotDespawn(inst)    
+
+    DoNotDespawn(inst)
 
     if inst.components.combat ~= nil then
         local function isnotmossling(ent)
@@ -195,8 +187,6 @@ env.AddPrefabPostInit("mothergoose", function(inst)
         inst.components.combat.onhitotherfn = OnHitOther
     end
 
-
-
     inst:AddComponent("groundpounder")
     inst.components.groundpounder.destroyer = false
     inst.components.groundpounder.damageRings = 0
@@ -217,11 +207,9 @@ env.AddPrefabPostInit("mothergoose", function(inst)
 end)
 
 -- If ROG goose only, then hide the ground nest, don't DELETE, the ground nest incase they change their mind
---env.AddPrefabPostInit("moose_nesting_ground", function(inst)
-    --if not TheWorld.ismastersim then
-        --return
-    --end
-    --if TUNING.DSTU.GOOSE_SETTING == "ROG" then -- If ROG only goose, hide and deactivate these
-        --inst.AnimState:SetMultColour(0,0,0,0)
-    --end
---end)
+--[[env.AddPrefabPostInit("moose_nesting_ground", function(inst)
+    if not TheWorld.ismastersim then return end
+    if TUNING.DSTU.GOOSE_SETTING == "ROG" then -- If ROG only goose, hide and deactivate these
+        inst.AnimState:SetMultColour(0,0,0,0)
+    end
+end)]]

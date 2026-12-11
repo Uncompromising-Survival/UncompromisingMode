@@ -213,7 +213,6 @@ local function fn()
 
 	inst:RemoveTag("_named")
     inst:AddComponent("named")
-    
 
 	if TUNING.DSTU.GOOSE_SETTING == "BOTH" then -- If we have both, differentiate by skin
 		inst.AnimState:SetBuild(IsSpecialEventActive(SPECIAL_EVENTS.WINTERS_FEAST) and "goosemoose_build" or "goosemoose_yule_build")
@@ -224,14 +223,10 @@ local function fn()
 	end
     inst.components.named:PickNewName()
     inst:DoPeriodicTask(5, rename)
-		
-	
+
 	inst.AnimState:PlayAnimation("idle", true)
-	
-	
-	
+
     --Remove these tags so that they can be added properly when replicating components below
-    
 
     ------------------
 
@@ -268,15 +263,12 @@ local function fn()
     ------------------------------------------
 
     inst:AddComponent("lootdropper")
-	
 	inst.components.lootdropper:SetChanceLootTable('mothergoose')
 
     ------------------------------------------
 
     inst:AddComponent("inspectable")
     inst.components.inspectable:RecordViews()
-
-
 
     ------------------------------------------
 
@@ -291,9 +283,6 @@ local function fn()
     inst:AddComponent("eater")
     inst.components.eater:SetDiet({ FOODGROUP.MOOSE }, { FOODGROUP.MOOSE })
     inst.components.eater.eatwholestack = true
-	
-	
-
     ------------------------------------------
 
     inst:WatchWorldState("isspring", OnSpringChange)
