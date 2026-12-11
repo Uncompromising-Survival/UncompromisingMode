@@ -1,29 +1,42 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
 -----------------------------------------------------------------
-
-local function Working(owner, data)
-    if owner and not owner:HasTag("equipmentmodel") then
-        local x, y, z = owner.Transform:GetWorldPosition()
-        if owner:HasTag("player") then
-            owner:ShakeCamera(CAMERASHAKE.SIDE, 0.25, 0.02, 0.25)
+local function Working(inst, data)
+    if inst and not (inst.um_multitool_axe_pickaxe_aoe or inst:HasTag("equipmentmodel")) then
+        local x, y, z = inst.Transform:GetWorldPosition()
+        if inst:HasTag("player") then
+            inst:ShakeCamera(CAMERASHAKE.SIDE, .25, .02, .25)
         end
-        
-        local ents = TheSim:FindEntities(x, y, z, 4, nil, { "INLIMBO", "DIG_workable" }, { "CHOP_workable", "MINE_workable" })
-        if data.target ~= nil then
+
+        if data.target then
             local ring = SpawnPrefab("groundpoundring_fx")
-            local x1, y1, z1 = data.target.Transform:GetWorldPosition()
-
-            ring.Transform:SetPosition(x1, y1, z1)
-            ring.Transform:SetScale(0.55, 0.55, 0.55)
+            x, y, z = data.target.Transform:GetWorldPosition()
+            ring.Transform:SetPosition(x, y, z)
+            ring.Transform:SetScale(.55, .55, .55)
         end
-        
-        for k, v in ipairs(ents) do
-            if v ~= data.target and v.components.workable ~= nil and (v.components.workable:GetWorkAction() == ACTIONS.MINE or v.components.workable:GetWorkAction() == ACTIONS.CHOP) and v.prefab ~= "moonstorm_glass_nub" then
-                v.components.workable:WorkedBy(v, 1)
+
+        inst.um_multitool_axe_pickaxe_aoe = true
+        for k, v in ipairs(TheSim:FindEntities(x, y, z, 4, nil, {"INLIMBO", "DIG_workable"}, {"CHOP_workable", "MINE_workable"})) do
+            local workaction = v ~= data.target and v.prefab ~= "moonstorm_glass_nub" and v.components.workable and v.components.workable:GetWorkAction()
+            if workaction then
+                if workaction == ACTIONS.MINE then PlayMiningFX(inst, v) end
+                v.components.workable:WorkedBy(inst, 1)
             end
         end
+        inst.um_multitool_axe_pickaxe_aoe = nil
     end
+end
+
+local _OnEquip
+local function OnEquip(inst, owner, ...)
+    inst:ListenForEvent("working", Working, owner)
+    return _OnEquip and _OnEquip(inst, owner, ...)
+end
+
+local _OnUnequip
+local function OnUnequip(inst, owner, ...)
+    inst:RemoveEventCallback("working", Working, owner)
+    return _OnUnequip and _OnUnequip(inst, owner, ...)
 end
 
 env.AddPrefabPostInit("multitool_axe_pickaxe", function(inst)
@@ -31,19 +44,15 @@ env.AddPrefabPostInit("multitool_axe_pickaxe", function(inst)
         return
     end
 
-    local _OnEquip = inst.components.equippable.onequipfn
-    local _OnUnequip = inst.components.equippable.onunequipfn
-
-    local function OnEquip(inst, owner)
-        inst:ListenForEvent("working", Working, owner)
-        _OnEquip(inst, owner)
+    local equippable = inst.components.equippable
+    if equippable then
+        if not _OnEquip then
+            _OnEquip = equippable.onequipfn
+        end
+        equippable:SetOnEquip(OnEquip)
+        if not _OnUnequip then
+            _OnUnequip = equippable.onunequipfn
+        end
+        equippable:SetOnUnequip(OnUnequip)
     end
-
-    local function OnUnequip(inst, owner)
-        inst:RemoveEventCallback("working", Working, owner)
-        _OnUnequip(inst, owner)
-    end
-
-    inst.components.equippable:SetOnEquip(OnEquip)
-    inst.components.equippable:SetOnUnequip(OnUnequip)
 end)
