@@ -11,19 +11,21 @@ local function DoGhostPush(inst, target)
     --inst:PerformBufferedAction()
     local combat = inst.components.combat
     combat.ignorehitrange = true
-    local range = combat:GetHitRange()
+    local radius = combat:GetHitRange()
     local x, y, z = target.Transform:GetWorldPosition()
-    for i, v in ipairs(TheSim:FindEntities(x, y, z, range + AOE_RANGE_PADDING, GHOSTPUSH_MUST_TAGS, GHOSTPUSH_CANT_TAGS)) do
-        if v:IsValid() and v ~= inst and not (v.components.health and v.components.health:IsDead())
-            and target:IsNear(v, range + v:GetPhysicsRadius(0)) then
-            local combat = v.components.combat
-            if combat then
-                combat:SetShouldAvoidAggro(inst)
-                v:PushEvent("attacked", {attacker = inst, damage = 0, redirected = v})
-                combat:RemoveShouldAvoidAggro(inst)
+    for i, v in ipairs(TheSim:FindEntities(x, y, z, radius + AOE_RANGE_PADDING, GHOSTPUSH_MUST_TAGS, GHOSTPUSH_CANT_TAGS)) do
+        if v:IsValid() and v ~= inst and not (v.components.health and v.components.health:IsDead()) then
+            local range = radius + v:GetPhysicsRadius(0)
+            if target:GetDistanceSqToInst(v) <= range * range then
+                local combat = v.components.combat
+                if combat then
+                    combat:SetShouldAvoidAggro(inst)
+                    v:PushEvent("attacked", {attacker = inst, damage = 0, redirected = v})
+                    combat:RemoveShouldAvoidAggro(inst)
+                end
+                UMShove.DoShove(v, {knocker = inst, radius = radius + KNOCKBACK_RADIUS_PADDING})
+                if v.SoundEmitter then v.SoundEmitter:PlaySound("dontstarve/movement/slip_fall_whoop") end
             end
-            UMShove.DoShove(v, {knocker = inst, radius = range + KNOCKBACK_RADIUS_PADDING})
-            if v.SoundEmitter then v.SoundEmitter:PlaySound("dontstarve/movement/slip_fall_whoop") end
         end
     end
     combat.ignorehitrange = false

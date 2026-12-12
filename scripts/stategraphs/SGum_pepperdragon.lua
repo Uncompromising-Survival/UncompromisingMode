@@ -131,7 +131,6 @@ local events=
             else
                 inst.sg:GoToState("attack")
             end
-            
         end
     end),
     EventHandler("death", function(inst) inst.sg:GoToState("death") end),
@@ -155,7 +154,7 @@ local states=
             RemovePhysicsColliders(inst)
             inst.components.lootdropper:DropLoot(Vector3(inst.Transform:GetWorldPosition()))
         end,
-        
+
         timeline=
         {
             TimeEvent(20*FRAMES, function(inst) 
@@ -164,7 +163,7 @@ local states=
             end),
         },
     },
-                
+
     State{
         name = "idle",
         tags = {"idle", "canrotate"},
@@ -303,7 +302,7 @@ local states=
                 if inst.flamecount > inst.flamecount_total or (inst.components.combat and not inst.components.combat.target) then -- no target condition or after you're tired of breathing fire.
                     inst.sg:GoToState("flame_pst")
                 else
-                    inst.sg:GoToState("flame") 
+                    inst.sg:GoToState("flame")
                 end
             end),
         },
@@ -325,12 +324,12 @@ local states=
         {
             TimeEvent(8*FRAMES, function(inst) 
                 inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/bearger/step_stomp")
-                inst.SoundEmitter:PlaySound("dontstarve/creatures/together/toad_stool/roar") 
+                inst.SoundEmitter:PlaySound("dontstarve/creatures/together/toad_stool/roar")
                 PoofMouthFire(inst)
             end),
             TimeEvent(14*FRAMES, function(inst) 
                 inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/bearger/step_stomp")
-                inst.SoundEmitter:PlaySound("dontstarve/creatures/together/toad_stool/roar") 
+                inst.SoundEmitter:PlaySound("dontstarve/creatures/together/toad_stool/roar")
                 PoofMouthFire(inst)
             end),
         },
@@ -382,7 +381,6 @@ local states=
             end),
         },
     },
-
 
     State{
         name = "gohome",

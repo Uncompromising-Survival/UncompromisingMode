@@ -141,20 +141,38 @@ env.AddComponentPostInit("combat", function(self)
         return unpack(ret)
     end
 
+    local AREAATTACK_MUST_TAGS = {"_combat"}
+    local AREA_EXCLUDE_TAGS = {"INLIMBO", "notarget", "noattack", "flight", "invisible"}
     function self:UMSetAreaDamage(range, excludetags, coneangle, circleradius, areahitconecheck, areahitcheck)
         self.um_areahit = range ~= nil or nil
         self.um_areahitrange = range
-        self.um_areahitexcludetags = excludetags
+        self.um_areahitexcludetags = excludetags and JoinArrays(excludetags, AREA_EXCLUDE_TAGS) or nil
         self.um_areahitconeangle = coneangle
         self.um_areahitcircleradius = circleradius
         self.um_areahitconecheck = areahitconecheck
         self.um_areahitcheck = areahitcheck
     end
 
-    local AREAATTACK_MUST_TAGS = {"_combat"}
-    local AREA_EXCLUDE_TAGS = {"INLIMBO", "notarget", "noattack", "flight", "invisible"}
     local _DoAttack = self.DoAttack
     function self:DoAttack(targ, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...)
+        if self.um_areahit and not self.um_ignoreareahit then
+            self.ignorehitrange = true
+            self.um_ignoreareahit = true
+            local radius = FunctionOrValue(self.um_areahitrange, self)
+            local x, y, z = self.inst.Transform:GetWorldPosition()
+            for i, ent in ipairs(TheSim:FindEntities(x, y, z, radius + 3, AREAATTACK_MUST_TAGS, self.um_areahitexcludetags or AREA_EXCLUDE_TAGS)) do
+                local ent_radius = ent ~= self.inst and ent:IsValid() and not (ent.components.health and ent.components.health:IsDead()) and self:CanTarget(ent) and ent:GetPhysicsRadius(0) or nil
+                local range = ent_radius and radius + ent_radius
+                if range and self.inst:GetDistanceSqToInst(ent) <= range * range and (self.um_areahitconecheck and not self.um_areahitconecheck(ent, self.inst)
+                    or self.inst:IsEntityInFrontConeSlice(ent, self.um_areahitconeangle or 160, range, self.um_areahitcircleradius and FunctionOrValue(self.um_areahitcircleradius, self) + ent_radius or nil))
+                    and (not self.um_areahitcheck or self.um_areahitcheck(ent, self.inst)) then
+                    self:DoAttack(ent, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...)
+                end
+            end
+            self.um_ignoreareahit = nil
+            self.ignorehitrange = nil
+            return
+        end
         local sliptarget = UM_CONFIG.BUTTERFLY_TWEAKS == "unique" and (targ or self.target)
         if sliptarget and sliptarget.UMSlipAway then
             if instrangeoverride then self.temprange = instrangeoverride end
@@ -175,24 +193,6 @@ env.AddComponentPostInit("combat", function(self)
                 end
             end
             if self:CanHitTarget(sliptarget, weapon) and sliptarget:UMSlipAway({attacker = self.inst, weapon = weapon, stimuli = stimuli}) then return end
-        end
-        if self.um_areahit and not self.um_ignoreareahit then
-            self.ignorehitrange = true
-            self.um_ignoreareahit = true
-            local radius = FunctionOrValue(self.um_areahitrange, self)
-            local x, y, z = self.inst.Transform:GetWorldPosition()
-            for i, ent in ipairs(TheSim:FindEntities(x, y, z, radius + 3, AREAATTACK_MUST_TAGS, self.um_areahitexcludetags and JoinArrays(self.um_areahitexcludetags, AREA_EXCLUDE_TAGS) or AREA_EXCLUDE_TAGS)) do
-                local ent_radius = ent ~= self.inst and ent:IsValid() and not (ent.components.health and ent.components.health:IsDead()) and self:CanTarget(ent) and ent:GetPhysicsRadius(0) or nil
-                local range = ent_radius and radius + ent_radius
-                if range and self.inst:IsNear(ent, range) and (self.um_areahitconecheck and not self.um_areahitconecheck(ent, self.inst)
-                    or self.inst:IsEntityInFrontConeSlice(ent, self.um_areahitconeangle or 160, range, self.um_areahitcircleradius and FunctionOrValue(self.um_areahitcircleradius, self) + ent_radius or nil))
-                    and (not self.um_areahitcheck or self.um_areahitcheck(ent, self.inst)) then
-                    self:DoAttack(ent, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...)
-                end
-            end
-            self.um_ignoreareahit = nil
-            self.ignorehitrange = nil
-            return
         end
         return _DoAttack(self, targ, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...)
     end

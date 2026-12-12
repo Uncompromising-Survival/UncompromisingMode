@@ -16,20 +16,20 @@ env.AddStategraphPostInit("bearger", function(inst)
     end
 
     local doattackeventhandler = inst.events["doattack"]
-    if doattackeventhandler then
-        local doattackeventhandler_fn = doattackeventhandler.fn
+    local doattackeventhandler_fn = doattackeventhandler and doattackeventhandler.fn
+    if doattackeventhandler_fn then
         doattackeventhandler.fn = function(inst, data, ...)
             if inst.rockthrow and not (inst.sg:HasStateTag("busy") or inst.components.health and inst.components.health:IsDead()) then
                 inst.sg:GoToState("pre_shoot", data.target)
             else
-                doattackeventhandler_fn(inst, data, ...)
+                return doattackeventhandler_fn(inst, data, ...)
             end
         end
     end
 
     local poundstate = inst.states["pound"]
-    if poundstate then
-        local poundstate_onenter = poundstate.onenter
+    local poundstate_onenter = poundstate and poundstate.onenter
+    if poundstate_onenter then
         poundstate.onenter = function(inst, ...)
             inst.sg.statemem.um_poundtarget = inst.components.combat.target
             return poundstate_onenter(inst, ...)

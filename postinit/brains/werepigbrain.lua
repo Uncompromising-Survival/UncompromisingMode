@@ -29,10 +29,8 @@ local function WerepigIgnoreFood(self)
     local PriorityNode_children = PriorityNode and PriorityNode.children
     if PriorityNode_children then
         for i = #PriorityNode_children, 1, -1 do
-            local node = PriorityNode_children[i]
-            if node.name == "ChaseAndAttack" then
-                table.remove(PriorityNode_children, i)
-                table.insert(PriorityNode_children, i - 1, node)
+            if PriorityNode_children[i].name == "ChaseAndAttack" then
+                table.insert(PriorityNode_children, i - 1, table.remove(PriorityNode_children, i))
                 table.insert(PriorityNode_children, i - 1, dodge)
                 break
             end

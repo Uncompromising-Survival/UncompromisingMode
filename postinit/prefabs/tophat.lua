@@ -179,11 +179,11 @@ local function ShouldDoTophatHook(doer, item)
     return doer.um_Funny_Words_Magic_Man and item.components.shadowlevel
 end
 
-local function ToggleHookSanityDoDelta(doer, item, oldfn) -- DoDelta doesn't pass reasons to check against for what we want to do, so I'm doing this for now.
+local function ToggleHookSanityDoDelta(doer, item, fn) -- DoDelta doesn't pass reasons to check against for what we want to do, so I'm doing this for now.
     local sanity = doer and doer:IsValid() and ShouldDoTophatHook(doer, item) and doer.components.sanity
     if sanity then
-        if oldfn then
-            sanity.DoDelta = oldfn
+        if fn then
+            sanity.DoDelta = fn
         else
             local _DoDelta = sanity.DoDelta
             sanity.DoDelta = function(self, delta, overtime, ...)
@@ -197,11 +197,11 @@ local function ToggleHookSanityDoDelta(doer, item, oldfn) -- DoDelta doesn't pas
     end
 end
 
-local function DoHookSanityDoDelta(doer, ret, self, ...)
+local function DoHookSanityDoDelta(doer, fn, self, ...)
     local _DoDelta = ToggleHookSanityDoDelta(doer, self.inst)
-    local _ret = ret(self, ...)
+    local ret = fn(self, ...)
     ToggleHookSanityDoDelta(doer, self.inst, _DoDelta)
-    return _ret
+    return ret
 end
 
 env.AddComponentPostInit("weapon", function(self)

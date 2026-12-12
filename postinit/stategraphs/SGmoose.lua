@@ -1,7 +1,7 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
 
-local function FindFarLandingPoint(inst, destination) --This makes the geese aim for a point behind the player instead of where the player is at.
+--[[local function FindFarLandingPoint(inst, destination) --This makes the geese aim for a point behind the player instead of where the player is at.
     if destination then --If it aimed directly at the player, it'll do something similar to the bugged version.
         inst.hopPoint = destination
         local hypoten = math.sqrt(inst:GetDistanceSqToPoint(destination))
@@ -25,25 +25,7 @@ local function ArtificialLocomote(inst, destination, speed) --Locomotor is basic
         z_final = ((destination.z - z) / hypoten) * (speed * speedmult) + z
         inst.Transform:SetPosition(x_final, y, z_final)
     end
-end
-
-local STOMP_MUST_TAGS = {"_combat"}
-local STOMP_CANT_TAGS = {"INLIMBO", "flight", "invisible", "notarget", "noattack", "moose", "mossling"}
-
-local function DoStomp(inst)
-    inst.components.combat.ignorehitrange = true
-    local radius = inst.components.combat:GetHitRange()
-    local x, y, z = inst.Transform:GetWorldPosition()
-    for i, ent in ipairs(TheSim:FindEntities(x, y, z, radius + 3, STOMP_MUST_TAGS, STOMP_CANT_TAGS)) do
-        if ent ~= inst and ent:IsValid() and not (ent.components.health and ent.components.health:IsDead())
-            and inst.components.combat:CanTarget(ent) and inst:IsNear(ent, radius + ent:GetPhysicsRadius(0)) then
-            inst.components.combat:DoAttack(ent)
-        end
-    end
-    inst.components.groundpounder:GroundPound()
-    inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/dragonfly/land")
-    inst.components.combat.ignorehitrange = nil
-end
+end]]
 
 local function ShakeIfClose(inst)
     ShakeAllCameras(CAMERASHAKE.FULL, .35, .02, 1, inst, 40)
@@ -100,7 +82,7 @@ env.AddStategraphPostInit("moose", function(inst)
             else
                 local target = inst.components.combat and inst.components.combat.target
                 if UM_CONFIG.HARDER_MOOSE and not inst.sg:HasStateTag("hopping") and inst.superhop and target and math.random() < .5 then
-                    inst.sg:GoToState("hopatk")
+                    inst.sg:GoToState("hopatk", target)
                 elseif not inst.sg:HasStateTag("hopping") then
                     inst.sg:GoToState("hop")
                 end
@@ -112,23 +94,19 @@ env.AddStategraphPostInit("moose", function(inst)
     {
         State{
             name = "hopatk",
-            tags = {"attack", "moving", "hopping", --[["canrotate",]] "busy", "superhop"},
+            tags = {"attack", "moving", "hopping", "busy", "superhop"},
 
-            onenter = function(inst)
+            onenter = function(inst, target)
                 inst.components.locomotor:Stop()
                 inst.AnimState:PlayAnimation("hopatk")
                 PlayFootstep(inst)
-                if inst.doublesuperhop then
-                    inst.doublesuperhop = inst.doublesuperhop + 1
+                inst.doublesuperhop = (inst.doublesuperhop or 0) + 1
+                if target and target:IsValid() then
+                    inst.sg.statemem.target = target
+                    inst:ForceFacePoint(target:GetPosition())
+                --[[FindFarLandingPoint(inst, inst.components.combat.target:GetPosition())
                 else
-                    inst.doublesuperhop = 1
-                end
-                local target = inst.components.combat.target
-                if target and target.Transform then
-                    inst:ForceFacePoint(target.Transform:GetWorldPosition())
-                    FindFarLandingPoint(inst, inst.components.combat.target:GetPosition())
-                else
-                    FindFarLandingPoint(inst, inst:GetPosition())
+                    FindFarLandingPoint(inst, inst:GetPosition())]]
                 end
                 if math.random() <= .3 or inst.doublesuperhop > 1 then
                     inst.doublesuperhop = 0
@@ -146,7 +124,7 @@ env.AddStategraphPostInit("moose", function(inst)
             {
                 EventHandler("animover", function(inst)
                     inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/moose/swhoosh")
-                    inst.sg:GoToState("hopatk_loop")
+                    inst.sg:GoToState("hopatk_loop", inst.sg.statemem.target)
                 end),
             },
         },
@@ -154,7 +132,7 @@ env.AddStategraphPostInit("moose", function(inst)
             name = "hopatk_loop",
             tags = {"attack", "moving", "hopping", "busy", "superhop"},
 
-            onenter = function(inst)
+            onenter = function(inst, target)
                 inst.Physics:ClearCollisionMask()
                 inst.Physics:CollidesWith(COLLISION.WORLD)
                 inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/moose/attack")
@@ -162,12 +140,15 @@ env.AddStategraphPostInit("moose", function(inst)
                 inst.flapySound = inst:DoPeriodicTask(6 * FRAMES, function(inst)
                     inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/moose/flap")
                 end)
-                local target = inst.components.combat.target
-                local distsq = target and target:IsValid() and inst:GetDistanceSqToInst(target) / 10 or 15
-                if distsq and distsq > 7.5 then
-                    distsq = 7.5
+                local distsq = 15
+                local target = target ~= nil and target:IsValid() and target or inst.components.combat.target
+                if target then
+                    inst.sg.statemem.target = target
+                    inst:ForceFacePoint(target:GetPosition())
+                    distsq = inst:GetDistanceSqToInst(target) / 10
                 end
-                inst.hop_speed = distsq + 7.5
+                if distsq > 7.5 then distsq = 7.5 end
+                inst.Physics:SetMotorVelOverride(distsq + 7.5, 0 ,0)
                 --inst.sg:SetTimeout(.5)
             end,
 
@@ -181,20 +162,21 @@ env.AddStategraphPostInit("moose", function(inst)
                 end
             end,
 
-            onupdate = function(inst)
+            --[[onupdate = function(inst)
                 ArtificialLocomote(inst, inst.hopPoint, inst.hop_speed or 15)
-            end,
+            end,]]
 
             events =
             {
-                EventHandler("animover", function(inst) inst.sg:GoToState("landatk") end),
+                EventHandler("animover", function(inst) inst.sg:GoToState("landatk", inst.sg.statemem.target) end),
             },
         },
         State{
             name = "landatk",
             tags = {"attack", "moving", "hopping", "busy", "superhop"},
 
-            onenter = function(inst)
+            onenter = function(inst, target)
+                inst.sg.statemem.target = target ~= nil and target:IsValid() and target or inst.components.combat.target
                 inst.components.locomotor:Stop()
                 inst.AnimState:PlayAnimation("land")
                 PlayFootstep(inst)
@@ -203,7 +185,11 @@ env.AddStategraphPostInit("moose", function(inst)
 
             timeline =
             {
-                TimeEvent(2 * FRAMES, DoStomp)
+                TimeEvent(2 * FRAMES, function(inst)
+                    inst.components.groundpounder:GroundPound() --GroundPound Is purely visual
+                    inst.components.combat:DoAttack(inst.sg.statemem.target)
+                    inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/dragonfly/land")
+                end)
             },
 
             events =

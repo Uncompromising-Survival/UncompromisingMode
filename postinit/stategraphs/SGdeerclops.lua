@@ -66,7 +66,7 @@ local function DeerclopsUppercut(inst, rangemod, shouldknockback)
     for i, ent in ipairs(ents) do
         local ent_radius = not targets[ent] and ent ~= inst and ent:IsValid() and not (ent.components.health and ent.components.health:IsDead()) and inst.components.combat:CanTarget(ent) and ent:GetPhysicsRadius(0) or nil
         local range = ent_radius and radius + ent_radius
-        if range and inst:IsNear(ent, range) and inst:IsEntityInFrontConeSlice(ent, 70, range, circleradius + ent_radius) then
+        if range and inst:GetDistanceSqToInst(ent) <= range * range and inst:IsEntityInFrontConeSlice(ent, 70, range, circleradius + ent_radius) then
             if shouldknockback and ent.components.rider and ent.components.rider.mount then
                 targets[ent.components.rider.mount] = true
             end
@@ -445,21 +445,24 @@ env.AddStategraphPostInit("deerclops", function(inst)
         UMUpvalueHacker.SetUpvalue(doattackeventhandler.fn, ChooseAttack, "ChooseAttack")
     end
 
-    local _OldAttacked = inst.events["attacked"].fn
-    inst.events["attacked"].fn = function(inst, data, ...)
-        if not (inst.components.health and inst.components.health:IsDead()) and inst.sg:HasStateTag("aurafreeze") then
-            if not inst.sg:HasStateTag("busy") or inst.sg:HasStateTag("caninterrupt") then
-                inst.sg:GoToState("aurafreeze_hit")
+    local attackedeventhandler = inst.events["attacked"]
+    local attackedeventhandler_fn = attackedeventhandler and attackedeventhandler.fn
+    if attackedeventhandler_fn then
+        attackedeventhandler.fn = function(inst, data, ...)
+            if not (inst.components.health and inst.components.health:IsDead()) and inst.sg:HasStateTag("aurafreeze") then
+                if not inst.sg:HasStateTag("busy") or inst.sg:HasStateTag("caninterrupt") then
+                    inst.sg:GoToState("aurafreeze_hit")
+                end
+            else
+                return attackedeventhandler_fn(inst, data, ...)
             end
-        else
-            _OldAttacked(inst, data, ...)
         end
     end
 
     local attackstate = inst.states["attack"]
     local attackstate_timeline2 = attackstate and attackstate.timeline[2]
-    if attackstate_timeline2 then
-        local attackstate_timeline2_fn = attackstate_timeline2.fn
+    local attackstate_timeline2_fn = attackstate_timeline2 and attackstate_timeline2.fn
+    if attackstate_timeline2_fn then
         attackstate_timeline2.fn = function(inst, ...)
             local ret = attackstate_timeline2_fn(inst, ...)
             if inst.upgrade == "ice_mutation" then SpawnAttackAuras(inst) end

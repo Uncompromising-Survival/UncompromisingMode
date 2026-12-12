@@ -51,21 +51,34 @@ end
 
 local function FightingCheck(inst)
     local combat = inst.components.combat
-    local target = combat ~= nil and combat.target or nil
-
-    return target ~= nil and target:IsValid() and not (target.components.health ~= nil and target.components.health:IsDead())
+    local target = combat and combat.target
+    return target and target:IsValid() and not (target.components.health and target.components.health:IsDead())
 end
 
 local function DoNotDespawn(inst)
+    inst.UMShouldNotDespawn = FightingCheck
+
     local _OnEntitySleep = inst.OnEntitySleep
     inst.OnEntitySleep = function(_inst, ...)
-        if FightingCheck(_inst) then return end
+        if _inst:UMShouldNotDespawn() then return end
         return _OnEntitySleep and _OnEntitySleep(_inst, ...)
     end
 end
 
-local HOUND_LIGHNTING_CANT_TAGS = {"moose", "mossling"}
+local AOE_EXCLUDE_TAGS = {"moose", "mossling"}
+local function ShouldDoConeCheck(ent, inst)
+    return not inst.sg:HasStateTag("superhop")
+end
 
+local function GetAreaHitRange(combat)
+    return combat:GetHitRange()
+end
+
+local function GetAreaCircleRadius(combat)
+    return GetAreaHitRange(combat) / 2
+end
+
+local HOUND_LIGHNTING_CANT_TAGS = {"moose", "mossling"}
 local function OnNewState(inst, data)
     if inst.stormtask == nil and not inst.components.health:IsDead() and inst.components.health:GetPercent() <= 0.33 and data.statename == "disarm" then
         inst.stormtask = inst:DoPeriodicTask(1, function(inst)
@@ -109,13 +122,9 @@ env.AddPrefabPostInit("moose", function(inst)
 
     DoNotDespawn(inst)
 
-    if inst.components.combat ~= nil then
-        local function isnotmossling(ent)
-            if ent ~= nil and not ent:HasTag("mossling") and not ent:HasTag("moose") then -- fix to friendly AOE: refer for later AOE mobs -Axe
-                return true
-            end
-        end
-        inst.components.combat:SetAreaDamage(TUNING.DEERCLOPS_AOE_RANGE / 2, TUNING.DEERCLOPS_AOE_SCALE, isnotmossling) -- you can edit these values to your liking -Axe
+    local combat = inst.components.combat
+    if combat then
+        combat:UMSetAreaDamage(GetAreaHitRange, AOE_EXCLUDE_TAGS, 120, GetAreaCircleRadius, ShouldDoConeCheck)
     end
 
     inst:AddComponent("groundpounder")

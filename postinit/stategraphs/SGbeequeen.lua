@@ -11,8 +11,11 @@ local function DoStomp(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     for i, ent in ipairs(TheSim:FindEntities(x, y, z, radius + 3, STOMP_MUST_TAGS, STOMP_CANT_TAGS)) do
         if ent ~= inst and ent:IsValid() and not (ent.components.health and ent.components.health:IsDead())
-            and inst.components.combat:CanTarget(ent) and inst:IsNear(ent, radius + ent:GetPhysicsRadius(0)) then
-            inst.components.combat:DoAttack(ent)
+            and inst.components.combat:CanTarget(ent) then
+            local range = radius + ent:GetPhysicsRadius(0)
+            if inst:GetDistanceSqToInst(ent) <= range * range then
+                inst.components.combat:DoAttack(ent)
+            end
         end
     end
     inst.components.groundpounder:GroundPound()

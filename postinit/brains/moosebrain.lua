@@ -1,41 +1,43 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-require "behaviours/chaseandattack"
-
-local START_FACE_DIST = 20
-local KEEP_FACE_DIST = 25
-
-local function LayEgg(inst)
-    return inst.WantsToLayEgg
-        and not inst.components.entitytracker:GetEntity("egg")
-        and BufferedAction(inst, nil, ACTIONS.LAYEGG)
-        or nil
-end
-
-local function GetFaceTargetFn(inst)
-    if inst.sg:HasStateTag("busy") then
-        return
+-----------------------------------------------------------------
+local function FindNode(self, fn)
+    for id, node in pairs(self) do
+        if fn(node) then
+            return node
+        end
     end
-    local target = FindClosestPlayerToInst(inst, START_FACE_DIST, true)
-    return target ~= nil and not target:HasTag("notarget") and target or nil
 end
 
-local function KeepFaceTargetFn(inst, target)
-    return not (inst.sg:HasStateTag("busy") or
-                inst:HasTag("notarget"))
-        and inst:IsNear(target, KEEP_FACE_DIST)
+local function IsGoAwayNode(node)
+    return node.name == "Go Away"
+end
+
+local function FindGoAwayNode(node)
+    return node.name == "Parallel" and FindNode(node.children, IsGoAwayNode)
 end
 
 local function WhyAreYouRunning(self)
-					
-	local FightMe = ChaseAndAttack(self.inst)
-	local FaceMe = FaceEntity(self.inst, GetFaceTargetFn, KeepFaceTargetFn)
-	local LayAnEgg = DoAction(self.inst, LayEgg)
-					
-    table.insert(self.bt.root.children, 1, FightMe)
-    table.insert(self.bt.root.children, 2, LayAnEgg)
-    table.insert(self.bt.root.children, 3, FaceMe)
+    local ParallelNode = FindNode(self.bt.root.children, FindGoAwayNode)
+    local GoAwayNode = ParallelNode and FindNode(ParallelNode.children, IsGoAwayNode)
+    local _GoAwayNode_fn = GoAwayNode and GoAwayNode.fn
+    if _GoAwayNode_fn then
+        GoAwayNode.fn = function(...)
+            if self.inst:UMShouldNotDespawn() then return false end
+            return _GoAwayNode_fn(...)
+        end
+    end
+    if self.bt.root.children then
+        for i = #self.bt.root.children, 1, -1 do
+            if self.bt.root.children[i].name == "ChaseAndAttack" then
+                for j = 0, 2 do
+                    table.insert(self.bt.root.children, i - 2 + j, table.remove(self.bt.root.children, i + j))
+                end
+                break
+            end
+        end
+    end
+    self.bt.root = PriorityNode({WhileNode(function() return not self.inst.sg:HasStateTag("superhop") end, "<busy state guard>", self.bt.root)}, 0)
 end
-
 
 env.AddBrainPostInit("moosebrain", WhyAreYouRunning)

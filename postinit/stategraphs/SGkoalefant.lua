@@ -165,7 +165,8 @@ env.AddStategraphPostInit("koalefant", function(inst)
                     local target = inst.sg.statemem.target
                     if target and target:IsValid() then
                         local combat = inst.components.combat
-                        if inst:IsNear(target, combat:GetHitRange() + target:GetPhysicsRadius(0)) then
+                        local range = combat:GetHitRange() + target:GetPhysicsRadius(0)
+                        if inst:GetDistanceSqToInst(target) <= range * range then
                             combat:DoAttack(target)
                             inst.sg:GoToState("chargeattack", target)
                         end
