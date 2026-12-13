@@ -1,5 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
+-----------------------------------------------------------------
 local easing = require("easing")
 
 env.AddPrefabPostInit("boat_rotator", function(inst)
@@ -47,23 +48,19 @@ env.AddComponentPostInit("boatphysics", function(self)
         return 1
     end
 
-    local _OnUpdate = self.OnUpdate
-
+    --[[local _OnUpdate = self.OnUpdate
     function self:OnUpdate(dt)
         _OnUpdate(self, dt)
-    end
+    end]]
 
     local _GetBoatDrag = self.GetBoatDrag
-
     function self:GetBoatDrag(velocity, total_anchor_drag, ...)
         if self.inst.prefab == "boat_magma" then return 0 end
-
         return _GetBoatDrag(self, velocity, total_anchor_drag, ...) * self:GetBoatRotatorDrag()
     end
 
-    local _OldApplyRowForce = self.ApplyRowForce
-
-    function self:ApplyRowForce(dir_x, dir_z, force, max_velocity)
+    local _ApplyRowForce = self.ApplyRowForce
+    function self:ApplyRowForce(dir_x, dir_z, force, max_velocity, ...)
         if self.inst:HasTag("portableraft") then
             force = force * 1.25
 
@@ -99,14 +96,13 @@ env.AddComponentPostInit("boatphysics", function(self)
                 self:DoApplyForce(dir_x, dir_z, force * math.max(0, base_dampening))
             end
         else
-            return _OldApplyRowForce(self, dir_x, dir_z, force, max_velocity)
+            return _ApplyRowForce(self, dir_x, dir_z, force, max_velocity, ...)
         end
     end
 
     local _GetRudderTurnSpeed = self.GetRudderTurnSpeed
-
-    function self:GetRudderTurnSpeed()
-        local speed = _GetRudderTurnSpeed(self)
+    function self:GetRudderTurnSpeed(...)
+        local speed = _GetRudderTurnSpeed(self, ...)
 
         local x, y, z = self.inst.Transform:GetWorldPosition()
         local ents = TheSim:FindEntities(x, y, z, TUNING.BOAT.RADIUS) --tiny extra range for stuff in the edges.
