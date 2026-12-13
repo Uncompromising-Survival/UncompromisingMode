@@ -124,7 +124,7 @@ env.AddPrefabPostInit("moose", function(inst)
 
     local combat = inst.components.combat
     if combat then
-        combat:UMSetAreaDamage(GetAreaHitRange, AOE_EXCLUDE_TAGS, 120, GetAreaCircleRadius, ShouldDoConeCheck)
+        combat:UMSetAreaDamage(GetAreaHitRange, AOE_EXCLUDE_TAGS, 100, GetAreaCircleRadius, ShouldDoConeCheck)
     end
 
     inst:AddComponent("groundpounder")

@@ -153,8 +153,7 @@ env.AddComponentPostInit("combat", function(self)
         self.um_areahitcheck = areahitcheck
     end
 
-    local _DoAttack = self.DoAttack
-    function self:DoAttack(targ, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...)
+    function self:UMDoAreaAttack(targ, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...)
         if self.um_areahit and not self.um_ignoreareahit then
             self.ignorehitrange = true
             self.um_ignoreareahit = true
@@ -164,15 +163,20 @@ env.AddComponentPostInit("combat", function(self)
                 local ent_radius = ent ~= self.inst and ent:IsValid() and not (ent.components.health and ent.components.health:IsDead()) and self:CanTarget(ent) and ent:GetPhysicsRadius(0) or nil
                 local range = ent_radius and radius + ent_radius
                 if range and self.inst:GetDistanceSqToInst(ent) <= range * range and (self.um_areahitconecheck and not self.um_areahitconecheck(ent, self.inst)
-                    or self.inst:IsEntityInFrontConeSlice(ent, self.um_areahitconeangle or 160, range, self.um_areahitcircleradius and FunctionOrValue(self.um_areahitcircleradius, self) + ent_radius or nil))
+                    or self.inst:IsEntityInFrontConeSlice(ent, self.um_areahitconeangle or 160, nil, self.um_areahitcircleradius and FunctionOrValue(self.um_areahitcircleradius, self) + ent_radius or nil))
                     and (not self.um_areahitcheck or self.um_areahitcheck(ent, self.inst)) then
                     self:DoAttack(ent, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...)
                 end
             end
             self.um_ignoreareahit = nil
             self.ignorehitrange = nil
-            return
+            return true
         end
+    end
+
+    local _DoAttack = self.DoAttack
+    function self:DoAttack(targ, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...)
+        if self:UMDoAreaAttack(targ, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...) then return end
         local sliptarget = UM_CONFIG.BUTTERFLY_TWEAKS == "unique" and (targ or self.target)
         if sliptarget and sliptarget.UMSlipAway then
             if instrangeoverride then self.temprange = instrangeoverride end

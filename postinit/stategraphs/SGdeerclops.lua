@@ -66,7 +66,7 @@ local function DeerclopsUppercut(inst, rangemod, shouldknockback)
     for i, ent in ipairs(ents) do
         local ent_radius = not targets[ent] and ent ~= inst and ent:IsValid() and not (ent.components.health and ent.components.health:IsDead()) and inst.components.combat:CanTarget(ent) and ent:GetPhysicsRadius(0) or nil
         local range = ent_radius and radius + ent_radius
-        if range and inst:GetDistanceSqToInst(ent) <= range * range and inst:IsEntityInFrontConeSlice(ent, 70, range, circleradius + ent_radius) then
+        if range and inst:GetDistanceSqToInst(ent) <= range * range and inst:IsEntityInFrontConeSlice(ent, 70, nil, circleradius + ent_radius) then
             if shouldknockback and ent.components.rider and ent.components.rider.mount then
                 targets[ent.components.rider.mount] = true
             end
