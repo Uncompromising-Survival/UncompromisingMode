@@ -1363,7 +1363,7 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/wurt_vetskull.xml"),
     Asset("IMAGE", "images/inventoryimages/wurt_vetskull.tex"),
     Asset("ATLAS", "images/inventoryimages/wx78_vetskull.xml"),
-    Asset("IMAGE", "images/inventoryimages/wx78_vetskull.tex"),
+    Asset("IMAGE", "images/inventoryimages/wx78_vetskull.tex"),]]
 
 
     --RECORDS
@@ -1373,7 +1373,7 @@ Assets = {
     Asset("IMAGE", "images/wixiepiano_whitekey.tex"),
     Asset("ATLAS", "images/wixiepiano_blackkey.xml"),
     Asset("IMAGE", "images/wixiepiano_blackkey.tex"),
-    Asset("IMAGE", "images/inventoryimages/charles_t_horse.tex"),
+    --[[Asset("IMAGE", "images/inventoryimages/charles_t_horse.tex"),
     Asset("ATLAS", "images/inventoryimages/charles_t_horse.xml"),
     Asset("IMAGE", "images/inventoryimages/the_real_charles_t_horse.tex"),
     Asset("ATLAS", "images/inventoryimages/the_real_charles_t_horse.xml"),]]

@@ -12,7 +12,7 @@ local TEMPLATES = require "widgets/templates"
 local function acceptance()
     TheFrontEnd:PopScreen()
 end
-            
+
 local WixiePiano = Class(Screen, function(self, title, text, buttons, scale_bg, spacing_override, style)
     Screen._ctor(self, "WixiePiano")
 
@@ -21,14 +21,12 @@ local WixiePiano = Class(Screen, function(self, title, text, buttons, scale_bg, 
     self.proot:SetHAnchor(ANCHOR_MIDDLE)
     self.proot:SetPosition(0,300,0)
 
-    local buttons = {{text = "Hm...", cb = acceptance}}
-
     self.code = 0
     self.code2 = 0
     self.code3 = 0
 
-    self.menu = self.proot:AddChild(Menu(buttons, 225, true))
-    self.menu:SetPosition(-25, -200, 0) 
+    self.menu = self.proot:AddChild(Menu({{text = "Hm...", cb = acceptance}}, 225, true))
+    self.menu:SetPosition(-25, -200, 0)
 
     self.F = self.proot:AddChild(ImageButton("images/wixiepiano_whitekey.xml", "wixiepiano_whitekey.tex", nil, nil, nil, nil, {1,1}, {0,0}))
     self.F.note = "F"
