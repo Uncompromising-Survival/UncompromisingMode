@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 --[[local function FindFarLandingPoint(inst, destination) --This makes the geese aim for a point behind the player instead of where the player is at.
     if destination then --If it aimed directly at the player, it'll do something similar to the bugged version.
         inst.hopPoint = destination
@@ -33,8 +33,8 @@ end
 
 env.AddStategraphPostInit("moose", function(inst)
     local doattackeventhandler = inst.events["doattack"]
-    if doattackeventhandler then
-        local doattackeventhandler_fn = doattackeventhandler.fn
+    local doattackeventhandler_fn = doattackeventhandler and doattackeventhandler.fn
+    if doattackeventhandler_fn then
         doattackeventhandler.fn = function(inst, data, ...)
             if not (inst.components.health and inst.components.health:IsDead())
                 and ((inst.sg:HasStateTag("hit") and not inst.sg:HasStateTag("electrocute")) or not inst.sg:HasStateTag("busy")) then
@@ -55,8 +55,8 @@ env.AddStategraphPostInit("moose", function(inst)
 
     local attackstate = inst.states["attack"]
     local attackstate_timeline4 = attackstate and attackstate.timeline[4]
-    if attackstate_timeline4 then
-        local attackstate_timeline4_fn = attackstate_timeline4.fn
+    local attackstate_timeline4_fn = attackstate_timeline4 and attackstate_timeline4.fn
+    if attackstate_timeline4_fn then
         attackstate_timeline4.fn = function(inst, ...)
             local ret = attackstate_timeline4_fn(inst, ...)
             if inst:HasTag("mothergoose") and inst.components.health:GetPercent() <= .66 and not inst.components.timer:TimerExists("TornadoAttack") then
