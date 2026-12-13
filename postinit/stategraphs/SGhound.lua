@@ -101,8 +101,7 @@ env.AddStategraphPostInit("hound", function(inst)
                 inst.components.locomotor:Stop()
                 inst.Physics:SetActive(false)
                 inst.components.locomotor:EnableGroundSpeedMultiplier(false)
-                inst.components.timer:StopTimer("lightningshot_cooldown")
-                inst.components.timer:StartTimer("lightningshot_cooldown", 8 + math.random(3))
+                UMCommonFns.RestartTimer(inst, {name = "lightningshot_cooldown", time = 8 + math.random(3)})
                 inst.components.combat:StartAttack()
                 inst.AnimState:PlayAnimation("jump_atk_loop")
             end,
@@ -191,8 +190,7 @@ env.AddStategraphPostInit("hound", function(inst)
             onexit = function(inst)
                 inst.um_specialattackready = false
                 if inst.UMToggleCombatRange then inst:UMToggleCombatRange() end
-                inst.components.timer:StopTimer("lightningshot_cooldown")
-                inst.components.timer:StartTimer("lightningshot_cooldown", 8 + math.random())
+                UMCommonFns.RestartTimer(inst, {name = "lightningshot_cooldown", time = 8 + math.random()})
                 inst:CancelCharge()
             end,
 
@@ -340,8 +338,7 @@ env.AddStategraphPostInit("hound", function(inst)
             onexit = function(inst)
                 inst.um_specialattackready = false
                 if inst.UMToggleCombatRange then inst:UMToggleCombatRange() end
-                inst.components.timer:StopTimer("lightningshot_cooldown")
-                inst.components.timer:StartTimer("lightningshot_cooldown", 9 + math.random())
+                UMCommonFns.RestartTimer(inst, {name = "lightningshot_cooldown", time = 9 + math.random()})
                 inst:CancelCharge()
             end,
 

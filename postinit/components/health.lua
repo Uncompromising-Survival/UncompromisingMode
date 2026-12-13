@@ -42,11 +42,9 @@ local function IsReviveEquippable(inst)
 end
 
 local function TriggerPocketResurrection(self, item)
-    if self.inst.components.timer and self.inst:HasTag("wathom") then
-        if self.inst.components.timer:TimerExists("shadowwathomcooldown") then
-            self.inst.components.timer:StopTimer("shadowwathomcooldown")
-        end
-        self.inst.components.timer:StartTimer("shadowwathomcooldown", TUNING.TOTAL_DAY_TIME)
+    if self.inst:HasTag("wathom") then
+        UMCommonFns.RestartTimer(self.inst, {name = "shadowwathomcooldown", time = TUNING.TOTAL_DAY_TIME})
+        self.inst.AnimState:SetBuild("wathom")
     end
 
     if IsReviveEquippable(item) then
@@ -106,10 +104,6 @@ local function TriggerPocketResurrection(self, item)
         self.inst.components.oldager:StopDamageOverTime()
     else
         self:ForceUpdateHUD()
-    end
-
-    if self.inst:HasTag("wathom") then
-        self.inst.AnimState:SetBuild("wathom")
     end
 
     self.inst:PushEvent("um_pocketressurection")
