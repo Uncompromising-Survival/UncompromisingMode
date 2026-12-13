@@ -1,10 +1,10 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 env.AddStategraphPostInit("beefalo", function(inst)
     local attackedeventhandler = inst.events["attacked"]
-    if attackedeventhandler then
-        local attackedeventhandler_fn = attackedeventhandler.fn
+    local attackedeventhandler_fn = attackedeventhandler and attackedeventhandler.fn
+    if attackedeventhandler_fn then
         attackedeventhandler.fn = function(inst, data, ...)
             if inst.components.health and not inst.components.health:IsDead() and inst.sg:HasStateTag("um_charging") then
                 CommonHandlers.TryElectrocuteOnAttacked(inst, data)
@@ -15,9 +15,10 @@ env.AddStategraphPostInit("beefalo", function(inst)
     end
 
     local attackstate = inst.states["attack"]
-    if attackstate then
-        local attackstate_animqueueover_fn = attackstate.events["animqueueover"].fn
-        attackstate.events["animqueueover"].fn = function(inst, ...)
+    local attackstate_animqueueover = attackstate and attackstate.events["animqueueover"]
+    local attackstate_animqueueover_fn = attackstate_animqueueover and attackstate_animqueueover.fn
+    if attackstate_animqueueover_fn then
+        attackstate_animqueueover.fn = function(inst, ...)
             if inst.components.combat.target --[[and math.random() < .33]] and not inst.justcharged then
                 inst.justcharged = true
                 inst.sg:GoToState("charge_start", inst.components.combat.target)
@@ -42,7 +43,7 @@ env.AddStategraphPostInit("beefalo", function(inst)
                 inst.SoundEmitter:PlaySound(inst.sounds.yell)
                 inst.sg:SetTimeout(1)
             end,
-            
+
             onupdate = function(inst)
                 if inst.sg.statemem.target and inst.sg.statemem.target:IsValid() then
                     inst:ForceFacePoint(inst.sg.statemem.target:GetPosition())

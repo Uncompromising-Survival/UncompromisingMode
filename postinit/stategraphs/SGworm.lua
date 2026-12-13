@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local function Charging(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
 
@@ -25,9 +25,11 @@ env.AddStategraphPostInit("worm", function(inst)
             end
             return attackstate_onenter(inst, ...)
         end
-        local attackstate_timeline1_fn = attackstate.timeline[1] and attackstate.timeline[1].fn
+
+        local attackstate_timeline1 = attackstate.timeline[1]
+        local attackstate_timeline1_fn = attackstate_timeline1 and attackstate_timeline1.fn
         if attackstate_timeline1_fn then
-            attackstate.timeline[1].fn = function(inst, ...)
+            attackstate_timeline1.fn = function(inst, ...)
                 if inst:HasTag("shockworm") then
                     inst.SoundEmitter:PlaySound("dontstarve/creatures/worm/bite")
                     inst.components.combat:DoAttack(nil, nil, nil, "electric")

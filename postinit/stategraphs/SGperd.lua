@@ -1,10 +1,10 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 env.AddStategraphPostInit("perd", function(inst)
     local attackedeventhandler = inst.events["attacked"]
-    if attackedeventhandler then
-        local attackedeventhandler_fn = attackedeventhandler.fn
+    local attackedeventhandler_fn = attackedeventhandler and attackedeventhandler.fn
+    if attackedeventhandler_fn then
         attackedeventhandler.fn = function(inst, data, ...)
             if not (inst.components.health and inst.components.health:IsDead()) then
                 if CommonHandlers.TryElectrocuteOnAttacked(inst, data) then

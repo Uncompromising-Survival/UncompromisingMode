@@ -1,57 +1,54 @@
-local easing = require("easing")
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
+-----------------------------------------------------------------
+local function ShadowFade(inst)
+    inst.scaleFactor = inst.scaleFactor - 0.01
+    inst.Transform:SetScale(inst.scaleFactor, inst.scaleFactor, inst.scaleFactor)
+    if inst.scaleFactor < 0.05 then
+        inst:Remove()
+    end
+end
+
+local function WebMortar(inst, angle) -- Same function as Hooded Widow, want to each new players about the attack w/out having to previously fight Hooded Widow
+    local target = inst.components.combat.target
+    if target then
+        local x, y, z = inst.Transform:GetWorldPosition()
+        local projectile = SpawnPrefab("web_mortar")
+        projectile.Transform:SetPosition(x, y, z)
+        local scaleFactor = Lerp(.5, 1.5, 1)
+        projectile.shadow = SpawnPrefab("warningshadow")
+        projectile.shadow.scaleFactor = scaleFactor
+        projectile.shadow.Transform:SetScale(scaleFactor, scaleFactor, scaleFactor)
+        projectile.shadow = projectile.shadow:DoPeriodicTask(FRAMES, ShadowFade, nil, 5)
+        local leader = inst.components.follower and inst.components.follower:GetLeader()
+        if leader then projectile.leader = leader end
+        local a, b, c = target.Transform:GetWorldPosition()
+        local targetpos = target:GetPosition()
+        if not angle then angle = 0 end
+        local theta = inst.Transform:GetRotation() + angle
+        theta = theta * DEGREES
+        targetpos.x = targetpos.x + 15 * math.cos(theta)
+        targetpos.z = targetpos.z - 15 * math.sin(theta)
+        projectile.components.complexprojectile:SetHorizontalSpeed(20)
+        projectile.components.complexprojectile:Launch(targetpos, inst, inst)
+    end
+end
+
+local function SoundPath(inst, event)
+    local creature = "spider"
+    if inst:HasTag("spider_moon") then
+        return "turnoftides/creatures/together/spider_moon/" .. event
+    elseif inst:HasTag("spider_warrior") then
+        creature = "spiderwarrior"
+    elseif inst:HasTag("spider_hider") or inst:HasTag("spider_spitter") then
+        creature = "cavespider"
+    else
+        creature = "spider"
+    end
+    return "dontstarve/creatures/"..creature.."/"..event
+end
 
 env.AddStategraphPostInit("spider", function(inst)
-    local function ShadowFade(inst)
-        inst.scaleFactor = inst.scaleFactor - 0.01
-        inst.Transform:SetScale(inst.scaleFactor, inst.scaleFactor, inst.scaleFactor)
-        if inst.scaleFactor < 0.05 then
-            inst:Remove()
-        end
-    end
-
-    local function WebMortar(inst, angle) -- Same function as Hooded Widow, want to each new players about the attack w/out having to previously fight Hooded Widow
-        local target = inst.components.combat.target
-        if target then
-            local x, y, z = inst.Transform:GetWorldPosition()
-            local projectile = SpawnPrefab("web_mortar")
-            projectile.Transform:SetPosition(x, y, z)
-            local scaleFactor = Lerp(.5, 1.5, 1)
-            projectile.shadow = SpawnPrefab("warningshadow")
-            projectile.shadow.scaleFactor = scaleFactor
-            projectile.shadow.Transform:SetScale(scaleFactor, scaleFactor, scaleFactor)
-            projectile.shadow = projectile.shadow:DoPeriodicTask(FRAMES, ShadowFade, nil, 5)
-            local leader = inst.components.follower and inst.components.follower:GetLeader()
-            if leader then projectile.leader = leader end
-            local a, b, c = target.Transform:GetWorldPosition()
-            local targetpos = target:GetPosition()
-            if not angle then angle = 0 end
-            local theta = inst.Transform:GetRotation() + angle
-            theta = theta * DEGREES
-            targetpos.x = targetpos.x + 15 * math.cos(theta)
-            targetpos.z = targetpos.z - 15 * math.sin(theta)
-            
-            projectile.components.complexprojectile:SetHorizontalSpeed(20)
-            projectile.components.complexprojectile:Launch(targetpos, inst, inst)
-        end
-    end
-
-    local function SoundPath(inst, event)
-        local creature = "spider"
-
-        if inst:HasTag("spider_moon") then
-            return "turnoftides/creatures/together/spider_moon/" .. event
-        elseif inst:HasTag("spider_warrior") then
-            creature = "spiderwarrior"
-        elseif inst:HasTag("spider_hider") or inst:HasTag("spider_spitter") then
-            creature = "cavespider"
-        else
-            creature = "spider"
-        end
-        return "dontstarve/creatures/" .. creature .. "/" .. event
-    end
-
     local events =
     {
         EventHandler("um_counterattack", function(inst, data)
@@ -63,8 +60,8 @@ env.AddStategraphPostInit("spider", function(inst)
     }
 
     local doattackeventhandler = inst.events["doattack"]
-    if doattackeventhandler then
-        local doattackeventhandler_fn = doattackeventhandler.fn
+    local doattackeventhandler_fn = doattackeventhandler and doattackeventhandler.fn
+    if doattackeventhandler_fn then
         doattackeventhandler.fn = function(inst, data, ...)
             if not (inst.sg:HasStateTag("busy") or inst.components.health:IsDead()) then
                 if UM_CONFIG.ALLJUMPERSPIDERS and inst:HasTag("spider_regular") then
@@ -83,8 +80,8 @@ env.AddStategraphPostInit("spider", function(inst)
     end
 
     local attackedeventhandler = inst.events["attacked"]
-    if attackedeventhandler then
-        local attackedeventhandler_fn = attackedeventhandler.fn
+    local attackedeventhandler_fn = attackedeventhandler and attackedeventhandler.fn
+    if attackedeventhandler_fn then
         attackedeventhandler.fn = function(inst, data, ...)
             if UM_CONFIG.SPIDERWARRIORCOUNTER and inst.components.health and not inst.components.health:IsDead() then
                 if CommonHandlers.TryElectrocuteOnAttacked(inst, data) then
@@ -168,22 +165,21 @@ env.AddStategraphPostInit("spider", function(inst)
         State{
             name = "trapdoor_attack",
             tags = {"attack", "canrotate", "busy", "jumping"},
-    
+
             onenter = function(inst, target)
                 inst.components.locomotor:Stop()
                 inst.components.locomotor:EnableGroundSpeedMultiplier(false)
-    
                 inst.components.combat:StartAttack()
                 inst.AnimState:PlayAnimation("trapdoor_atk")
                 inst.sg.statemem.target = target
             end,
-    
+
             onexit = function(inst)
                 inst.components.locomotor:Stop()
                 inst.components.locomotor:EnableGroundSpeedMultiplier(true)
                 inst.Physics:ClearMotorVelOverride()
             end,
-    
+
             timeline =
             {
                 TimeEvent(0*FRAMES, function(inst) inst.SoundEmitter:PlaySound(SoundPath(inst, "attack_grunt")) end),
@@ -196,7 +192,7 @@ env.AddStategraphPostInit("spider", function(inst)
                     inst.components.locomotor:Stop()
                 end),
             },
-    
+
             events =
             {
                 EventHandler("animover", function(inst) inst.sg:GoToState("taunt") end),
@@ -347,7 +343,7 @@ env.AddStategraphPostInit("spider", function(inst)
             events =
             {
                 EventHandler("animover", function(inst) 
-                    inst.sg:GoToState("idle") 
+                    inst.sg:GoToState("idle")
                 end),
             },
         },

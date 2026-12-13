@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local STOMP_MUST_TAGS = {"_combat"}
 local STOMP_CANT_TAGS = {"INLIMBO", "flight", "invisible", "notarget", "noattack", "koalefant"}
 
@@ -58,8 +58,8 @@ env.AddStategraphPostInit("koalefant", function(inst)
     }
 
     local attackedeventhandler = inst.events["attacked"]
-    if attackedeventhandler then
-        local attackedeventhandler_fn = attackedeventhandler.fn
+    local attackedeventhandler_fn = attackedeventhandler and attackedeventhandler.fn
+    if attackedeventhandler_fn then
         attackedeventhandler.fn = function(inst, data, ...)
             if inst.components.health and not inst.components.health:IsDead() and inst.sg:HasStateTag("um_charging") then
                 CommonHandlers.TryElectrocuteOnAttacked(inst, data)
@@ -70,9 +70,10 @@ env.AddStategraphPostInit("koalefant", function(inst)
     end
 
     local attackstate = inst.states["attack"]
-    if attackstate then
-        local attackstate_animqueueover_fn = attackstate.events["animqueueover"].fn
-        attackstate.events["animqueueover"].fn = function(inst, ...)
+    local attackstate_animqueueover = attackstate and attackstate.events["animqueueover"]
+    local attackstate_animqueueover_fn = attackstate_animqueueover and attackstate_animqueueover.fn
+    if attackstate_animqueueover_fn then
+        attackstate_animqueueover.fn = function(inst, ...)
             local combat = inst.components.combat
             if combat.target then
                 local chance = math.random()
@@ -116,7 +117,7 @@ env.AddStategraphPostInit("koalefant", function(inst)
         State{
             name = "charge_start",
             tags = {"um_charging", "busy"},
-            
+
             onenter = function(inst, target)
                 inst.sg.statemem.target = target
                 inst.Physics:Stop()
@@ -143,7 +144,7 @@ env.AddStategraphPostInit("koalefant", function(inst)
                 EventHandler("animover", function(inst) inst.sg:GoToState("charge", inst.sg.statemem.target and inst.sg.statemem.target:IsValid() and inst.sg.statemem.target or inst.components.combat.target) end),
             },
         },
-        State{  
+        State{
             name = "charge",
             tags = {"um_charging", "busy"},
 
@@ -239,7 +240,6 @@ env.AddStategraphPostInit("koalefant", function(inst)
             {
                 EventHandler("animqueueover", function(inst) inst.sg:GoToState("idle") end),
             },
-
         },
         --[[State{  
             name = "stomp_pre",

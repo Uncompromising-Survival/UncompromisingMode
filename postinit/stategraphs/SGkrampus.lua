@@ -1,10 +1,22 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
+-----------------------------------------------------------------
+local function LaunchItem(inst, target, item)
+    if item.Physics and item.Physics:IsActive() then
+        local x, y, z = item.Transform:GetWorldPosition()
+        item.Physics:Teleport(x, .1, z)
+        x, y, z = inst.Transform:GetWorldPosition()
+        local x1, y1, z1 = target.Transform:GetWorldPosition()
+        local angle = math.atan2(z1 - z, x1 - x) + (math.random() * 20 - 10) * DEGREES
+        local speed = 5 + math.random() * 2
+        item.Physics:SetVel(math.cos(angle) * speed, 10, math.sin(angle) * speed)
+    end
+end
 
 env.AddStategraphPostInit("krampus", function(inst)
     local attackedeventhandler = inst.events["attacked"]
-    if attackedeventhandler then
-        local attackedeventhandler_fn = attackedeventhandler.fn
+    local attackedeventhandler_fn = attackedeventhandler and attackedeventhandler.fn
+    if attackedeventhandler_fn then
         attackedeventhandler.fn = function(inst, data, ...)
             if not (inst.components.health and inst.components.health:IsDead() or inst.sg:HasStateTag("nointerrupt")) then
                 if CommonHandlers.TryElectrocuteOnAttacked(inst, data) then
@@ -17,8 +29,8 @@ env.AddStategraphPostInit("krampus", function(inst)
     end
 
     local doattackeventhandler = inst.events["doattack"]
-    if doattackeventhandler then
-        local doattackeventhandler_fn = doattackeventhandler.fn
+    local doattackeventhandler_fn = doattackeventhandler and doattackeventhandler.fn
+    if doattackeventhandler_fn then
         doattackeventhandler.fn = function(inst, ...)
             if not (inst.components.health and inst.components.health:IsDead())
                 and ((inst.sg:HasStateTag("hit") and not inst.sg:HasStateTag("electrocute")) or not inst.sg:HasStateTag("busy")) then
@@ -40,18 +52,6 @@ env.AddStategraphPostInit("krampus", function(inst)
                 end
                 doattackeventhandler_fn(inst, ...)
             end
-        end
-    end
-
-    local function LaunchItem(inst, target, item)
-        if item.Physics and item.Physics:IsActive() then
-            local x, y, z = item.Transform:GetWorldPosition()
-            item.Physics:Teleport(x, .1, z)
-            x, y, z = inst.Transform:GetWorldPosition()
-            local x1, y1, z1 = target.Transform:GetWorldPosition()
-            local angle = math.atan2(z1 - z, x1 - x) + (math.random() * 20 - 10) * DEGREES
-            local speed = 5 + math.random() * 2
-            item.Physics:SetVel(math.cos(angle) * speed, 10, math.sin(angle) * speed)
         end
     end
 
@@ -80,7 +80,6 @@ env.AddStategraphPostInit("krampus", function(inst)
                 EventHandler("animqueueover", function(inst)inst.sg:GoToState("counterattack_pre") end),
             },
         },
-
         State{
             name = "counterattack_pre",
             tags = { "attack", "busy" },
@@ -99,7 +98,6 @@ env.AddStategraphPostInit("krampus", function(inst)
                 end),
             },
         },
-        
         State{
             name = "counterattack",
             tags = { "attack", "busy" },
@@ -122,11 +120,11 @@ env.AddStategraphPostInit("krampus", function(inst)
                         if v.components.combat then
                             v.components.combat:GetAttacked(inst, 50, nil)
                         end
-                        
+
                         --inst.SoundEmitter:PlaySound("dontstarve/creatures/krampus/bag_drop")
                         --inst.SoundEmitter:PlaySound("dontstarve/creatures/krampus/bag_foley")
                         inst.SoundEmitter:PlaySound("dontstarve/creatures/krampus/bag_swing")
-                        
+
                         if v and v.components.inventory then 
                             if not v.components.inventory:IsThiefProof() and not v:HasTag("stronggrip") then
                                 local item = v.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
@@ -135,13 +133,13 @@ env.AddStategraphPostInit("krampus", function(inst)
                                     LaunchItem(inst, v, item)
                                 end
                             end
-                            
+
                             if inst.components.thief then
                                 for i = 1, 3 do
                                     inst.components.thief:StealItem(v)
                                 end
                             end
-                        
+
                             if UMCommonFns.ShouldKnockback(v) then
                                 v:PushEvent("knockback", {knocker = inst, radius = 150, strengthmult = 1.5})
                             end

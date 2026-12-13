@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local STOMP_MUST_TAGS = {"_combat"}
 local STOMP_CANT_TAGS = {"INLIMBO", "flight", "invisible", "notarget", "noattack", "bee", "beehive"}
 

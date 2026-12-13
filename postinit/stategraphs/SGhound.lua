@@ -22,8 +22,8 @@ end
 
 env.AddStategraphPostInit("hound", function(inst)
     local tauntstate = inst.states["taunt"]
-    if tauntstate then
-        local tauntstate_onenter = tauntstate.onenter
+    local tauntstate_onenter = tauntstate and tauntstate.onenter
+    if tauntstate_onenter then
         tauntstate.onenter = function(inst, norepeat, ...)
             local magmahound = inst:HasAllTags("magmahound", "clay")
             if magmahound then inst:RemoveTag("clay") end
@@ -34,8 +34,8 @@ env.AddStategraphPostInit("hound", function(inst)
     end
 
     local doattackeventhandler = inst.events["doattack"]
-    if doattackeventhandler then
-        local doattackeventhandler_fn = doattackeventhandler.fn
+    local doattackeventhandler_fn = doattackeventhandler and doattackeventhandler.fn
+    if doattackeventhandler_fn then
         doattackeventhandler.fn = function(inst, data, ...)
             if not (inst.components.health and inst.components.health:IsDead())
                 and ((inst.sg:HasStateTag("hit") and not inst.sg:HasStateTag("electrocute")) or not inst.sg:HasStateTag("busy")

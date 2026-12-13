@@ -1,17 +1,37 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
+-----------------------------------------------------------------
+local function FinishExtendedSound(inst, soundid)
+    inst.SoundEmitter:KillSound("sound_"..tostring(soundid))
+    inst.sg.mem.soundcache[soundid] = nil
+    if inst.sg.statemem.readytoremove and not next(inst.sg.mem.soundcache) then
+        inst:Remove()
+    end
+end
 
-env.AddStategraphPostInit("shadowcreature", function(inst)
-    local function TryDropTarget(inst)
-        if inst.ShouldKeepTarget then --nightmarecreatures don't drop target
-            local target = inst.components.combat.target
-            if target and not inst:ShouldKeepTarget(target) and target:HasTag("player") then -- check for players
-                inst.components.combat:DropTarget()
-                return true
-            end
+local function PlayExtendedSound(inst, soundname)
+    if not inst.sg.mem.soundcache then
+        inst.sg.mem.soundcache = {}
+        inst.sg.mem.soundid = 0
+    else
+        inst.sg.mem.soundid = inst.sg.mem.soundid + 1
+    end
+    inst.sg.mem.soundcache[inst.sg.mem.soundid] = true
+    inst.SoundEmitter:PlaySound(inst.sounds[soundname], "sound_"..tostring(inst.sg.mem.soundid))
+    inst:DoTaskInTime(5, FinishExtendedSound, inst.sg.mem.soundid)
+end
+
+local function TryDropTarget(inst)
+    if inst.ShouldKeepTarget then --nightmarecreatures don't drop target
+        local target = inst.components.combat.target
+        if target and not inst:ShouldKeepTarget(target) and target:HasTag("player") then -- check for players
+            inst.components.combat:DropTarget()
+            return true
         end
     end
+end
 
+env.AddStategraphPostInit("shadowcreature", function(inst)
     local _DoAttack = inst.events["doattack"].fn -- t/n beaks have a special attack state
     inst.events["doattack"].fn = function(inst, data, ...)
         if not (inst.sg:HasStateTag("busy") or inst.components.health and inst.components.health:IsDead()) then
@@ -23,30 +43,10 @@ env.AddStategraphPostInit("shadowcreature", function(inst)
         end
     end
 
-    local function FinishExtendedSound(inst, soundid)
-        inst.SoundEmitter:KillSound("sound_"..tostring(soundid))
-        inst.sg.mem.soundcache[soundid] = nil
-        if inst.sg.statemem.readytoremove and not next(inst.sg.mem.soundcache) then
-            inst:Remove()
-        end
-    end
-
-    local function PlayExtendedSound(inst, soundname)
-        if not inst.sg.mem.soundcache then
-            inst.sg.mem.soundcache = {}
-            inst.sg.mem.soundid = 0
-        else
-            inst.sg.mem.soundid = inst.sg.mem.soundid + 1
-        end
-        inst.sg.mem.soundcache[inst.sg.mem.soundid] = true
-        inst.SoundEmitter:PlaySound(inst.sounds[soundname], "sound_"..tostring(inst.sg.mem.soundid))
-        inst:DoTaskInTime(5, FinishExtendedSound, inst.sg.mem.soundid)
-    end
-
     -- crawling h/n have a special hit state
     local hitstate = inst.states["hit"]
-    if hitstate then
-        local hitstate_onenter = inst.states["hit"].onenter
+    local hitstate_onenter = hitstate and hitstate.onenter
+    if hitstate_onenter then
         hitstate.onenter = function(inst, ...)
             if inst:HasTag("crawlinghorror") and not inst._cdtask then
                 inst._cdtask = inst:DoTaskInTime(1, function(inst) inst._cdtask = nil end)
@@ -65,7 +65,7 @@ env.AddStategraphPostInit("shadowcreature", function(inst)
             _OldTauntEnter(inst, ...)
         end
     end
-        
+
     local states = {
         State{
             name = "terrorattack",

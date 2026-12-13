@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-local UMUpvalueHacker = require("tools/um_upvaluehacker")
+-----------------------------------------------------------------
 
 local BOUNCESTUFF_MUST_TAGS = {"_inventoryitem"}
 local BOUNCESTUFF_CANT_TAGS = {"locomotor", "INLIMBO"}
@@ -59,8 +59,8 @@ env.AddStategraphPostInit("minotaur", function(inst)
     }
 
     local doattackeventhandler = inst.events["doattack"] --Event handler to force the leap if we haven't done the leap for long enough (brainside leap still independent
-    if doattackeventhandler then
-        local doattackeventhandler_fn = doattackeventhandler.fn
+    local doattackeventhandler_fn = doattackeventhandler and doattackeventhandler.fn
+    if doattackeventhandler_fn then
         doattackeventhandler.fn = function(inst, data, ...)
             if not (inst.sg:HasStateTag("busy") or inst.components.health and inst.components.health:IsDead()) then
                 if inst.forcebelch and inst.components.combat and inst.components.combat.target and not inst.sg:HasStateTag("running") then
@@ -77,8 +77,8 @@ env.AddStategraphPostInit("minotaur", function(inst)
     end
 
     local attackedeventhandler = inst.events["attacked"]
-    if attackedeventhandler then
-        local attackedeventhandler_fn = attackedeventhandler.fn
+    local attackedeventhandler_fn = attackedeventhandler and attackedeventhandler.fn
+    if attackedeventhandler_fn then
         attackedeventhandler.fn = function(inst, data, ...)
             if inst:HasTag("forcefield") then
                 shield_fxanim(inst)
@@ -89,8 +89,8 @@ env.AddStategraphPostInit("minotaur", function(inst)
     end
 
     local runstartstate = inst.states["run_start"]
-    if runstartstate then
-        local runstartstate_onenter = runstartstate.onenter
+    local runstartstate_onenter = runstartstate and runstartstate.onenter
+    if runstartstate_onenter then
         runstartstate.onenter = function(inst, ...)
             local target = inst.components.combat.target
             if inst.forceleap and target then
@@ -103,42 +103,38 @@ env.AddStategraphPostInit("minotaur", function(inst)
 
     ------------------------------------------------------------
     local stunpststate = inst.states["stun_pst"]
-    if stunpststate then
-        local stunpststate_events_animover = stunpststate.events["animover"]
-        if stunpststate_events_animover then
-            local stunpststate_events_animover_fn = stunpststate_events_animover.fn
-            stunpststate_events_animover.fn = function(inst, ...)
-                if inst.forcebelch then
-                    inst.sg:GoToState("belch")
-                    return
-                end
-                return stunpststate_events_animover_fn(inst, ...)
+    local stunpststate_events_animover = stunpststate and stunpststate.events["animover"]
+    local stunpststate_events_animover_fn = stunpststate_events_animover and stunpststate_events_animover.fn
+    if stunpststate_events_animover_fn then
+        stunpststate_events_animover.fn = function(inst, ...)
+            if inst.forcebelch then
+                inst.sg:GoToState("belch")
+                return
             end
+            return stunpststate_events_animover_fn(inst, ...)
         end
     end
 
     local leapattackpststate = inst.states["leap_attack_pst"]
-    if leapattackpststate then
-        local leapattackpststate_events_animover = leapattackpststate.events["animover"]
-        if leapattackpststate_events_animover then
-            local leapattackpststate_events_animover_fn = leapattackpststate_events_animover.fn
-            leapattackpststate_events_animover.fn = function(inst, ...)
-                if inst.forcebelch then --Both of these calls are to make AG belch if it can and is getting up from being stunned
-                    inst.sg:GoToState("belch")
-                    return
-                end
-                return leapattackpststate_events_animover_fn(inst, ...)
+    local leapattackpststate_events_animover = leapattackpststate and leapattackpststate.events["animover"]
+    local leapattackpststate_events_animover_fn = leapattackpststate_events_animover and leapattackpststate_events_animover.fn
+    if leapattackpststate_events_animover_fn then
+        leapattackpststate_events_animover.fn = function(inst, ...)
+            if inst.forcebelch then --Both of these calls are to make AG belch if it can and is getting up from being stunned
+                inst.sg:GoToState("belch")
+                return
             end
+            return leapattackpststate_events_animover_fn(inst, ...)
         end
     end
     ------------------------------------------------------------
     local leapattackstate = inst.states["leap_attack"]
-    if leapattackstate then
-        leapattackstate.events["animover"] = EventHandler("animover", function(inst) --Less intrusive than redoing the whole leap_attack state
+    local leapattackstate_events_animover = leapattackstate and leapattackstate.events["animover"]
+    if leapattackstate_events_animover then
+        leapattackstate_events_animover.fn = function(inst) --Less intrusive than redoing the whole leap_attack state
             inst.forceleap = false
             ----------------------------------------------- Break any organ shields.
-            local x,y,z = inst.Transform:GetWorldPosition()
-            if inst.components.combat and inst.components.combat.target and ((inst.combo < math.random(2, 3) and (inst.components.health:GetPercent() > 0.3 and inst.components.health:GetPercent() < 0.6)) or (inst.combo < math.random(4, 5) and inst.components.health:GetPercent() < 0.3)) then
+            if inst.components.combat and inst.components.combat.target and ((inst.combo < math.random(2, 3) and (inst.components.health:GetPercent() > .3 and inst.components.health:GetPercent() < .6)) or (inst.combo < math.random(4, 5) and inst.components.health:GetPercent() < .3)) then
                 inst.sg:GoToState("leap_attack_pre_quick", inst.components.combat.target) -- Leap attack combo depends on how much health the AG has
                 inst.SoundEmitter:PlaySound("ancientguardian_rework/minotaur2/groundpound") -- it won't combo if it doesn't have low enough health and
                 inst.combo = inst.combo + 1 -- the lower it gets, the longer the combo can possibly go.
@@ -146,16 +142,16 @@ env.AddStategraphPostInit("minotaur", function(inst)
                 inst.components.groundpounder.numRings = 2
                 inst.combo = 0
                 UMCommonFns.RestartTimer(inst, {name = "forceleapattack", time = 30 + math.random(0, 15)}) -- Secondary means to force the leap if the player is never in position for it to happen naturally.
-                if inst.jumpland(inst) then
+                if inst:jumpland() then
                     inst.sg:GoToState("leap_attack_pst")
                     inst.SoundEmitter:PlaySound("ancientguardian_rework/minotaur2/groundpound")
-                elseif inst.components.health and inst.components.health:GetPercent() < 0.6 then
+                elseif inst.components.health and inst.components.health:GetPercent() < .6 then
                     inst.sg:GoToState("stun", {land_stun = true})
                 else
                     inst.sg:GoToState("leap_attack_pst")
                 end
             end
-        end)
+        end
     end
 
     local states =

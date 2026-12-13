@@ -1,15 +1,15 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
+-----------------------------------------------------------------
+local function PlayCreatureSound(inst, sound, creature)
+    local creature = creature or inst.soundgroup or inst.prefab
+    inst.SoundEmitter:PlaySound("dontstarve/creatures/"..creature .."/"..sound)
+end
 
 env.AddStategraphPostInit("walrus", function(inst)
-    local function PlayCreatureSound(inst, sound, creature)
-        local creature = creature or inst.soundgroup or inst.prefab
-        inst.SoundEmitter:PlaySound("dontstarve/creatures/"..creature .."/"..sound)
-    end
-
     local doattackeventhandler = inst.events["doattack"]
-    if doattackeventhandler then
-        local doattackeventhandler_fn = doattackeventhandler.fn
+    local doattackeventhandler_fn = doattackeventhandler and doattackeventhandler.fn
+    if doattackeventhandler_fn then
         doattackeventhandler.fn = function(inst, data, ...)
             if not (inst.components.health and inst.components.health:IsDead() or inst.sg:HasAnyStateTag("electrocute", "knockback")) and inst.sg.mem.wantstocounter then
                 inst.sg.mem.wantstocounter = nil
@@ -21,8 +21,8 @@ env.AddStategraphPostInit("walrus", function(inst)
     end
 
     local attackedeventhandler = inst.events["attacked"]
-    if attackedeventhandler then
-        local attackedeventhandler_fn = attackedeventhandler.fn
+    local attackedeventhandler_fn = attackedeventhandler and attackedeventhandler.fn
+    if attackedeventhandler_fn then
         attackedeventhandler.fn = function(inst, data, ...)
             if not (inst.components.health and inst.components.health:IsDead()) then
                 if CommonHandlers.TryElectrocuteOnAttacked(inst, data) then
@@ -89,9 +89,8 @@ env.AddStategraphPostInit("walrus", function(inst)
                 inst.Physics:Stop()
                 inst.AnimState:PlayAnimation("atk")
                 inst.spitweb = false
-                
+
                 local target = inst.components.combat.target ~= nil and inst.components.combat.target or nil
-                
                 if target ~= nil and target.Transform ~= nil then
                     inst:ForceFacePoint(target.Transform:GetWorldPosition())
                 end
@@ -101,11 +100,11 @@ env.AddStategraphPostInit("walrus", function(inst)
             {
                 TimeEvent(20 * FRAMES, function(inst)
                     local target = inst.components.combat.target ~= nil and inst.components.combat.target or nil
-                
+
                     if target ~= nil and target.Transform ~= nil then
                         inst:ForceFacePoint(target.Transform:GetWorldPosition())
                     end
-                    
+
                     inst:LaunchTrap(inst.components.combat.target)
                 end),
             },
@@ -156,17 +155,13 @@ env.AddStategraphPostInit("walrus", function(inst)
             {
                 TimeEvent(20 * FRAMES, function(inst) 
                     local target = inst.components.combat.target
-                    
                     if target ~= nil then
                         local range = inst.prefab == "little_walrus" and 4 or 5
                         local physrange = target ~= nil and target:GetPhysicsRadius(0) + range or 0
                         local finalrange = physrange * physrange
                         if distsq(target:GetPosition(), inst:GetPosition()) <= finalrange then
                             target:PushEvent("attacked", { attacker = inst, damage = 5 })
-                        
-                            if target ~= nil and target.components.inventory ~= nil and not target:HasTag("fat_gang") and not target:HasTag("foodknockbackimmune") and not (target.components.rider ~= nil and target.components.rider:IsRiding()) and 
-                            --Don't knockback if you wear marble
-                            (target.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY) ==nil or not target.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY):HasTag("marble") and not target.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY):HasTag("knockback_protection")) then
+                            if UMCommonFns.ShouldKnockback(target) then
                                 target:PushEvent("knockback", {knocker = inst, radius = 8 * inst.components.combat.defaultdamage, strengthmult = 1.25})
                             end
                         end
@@ -217,7 +212,7 @@ env.AddStategraphPostInit("walrus", function(inst)
             {
                 EventHandler("animover", function(inst) inst.sg:GoToState("idle") end),
             },
-        },  
+        },
     }
 
     for k, v in pairs(states) do

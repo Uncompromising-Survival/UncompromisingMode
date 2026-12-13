@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local function IsThrowerEquipped(inst)
     local thrower = inst.HasAmmo and inst:HasAmmo() and inst.weaponitems and inst.weaponitems.thrower
     local inventory = inst.components.inventory
@@ -22,14 +22,12 @@ env.AddStategraphPostInit("monkey", function(inst)
     end
 
     local throwstate = inst.states["throw"]
-    if throwstate then
-        local throwstate_events_animover = throwstate.events["animover"]
-        if throwstate_events_animover then
-            local throwstate_events_animover_fn = throwstate_events_animover.fn
-            throwstate_events_animover.fn = function(inst, ...)
-                if not inst.AnimState:AnimDone() then return end
-                return throwstate_events_animover_fn(inst, ...)
-            end
+    local throwstate_events_animover = throwstate and throwstate.events["animover"]
+    local throwstate_events_animover_fn = throwstate_events_animover and throwstate_events_animover.fn
+    if throwstate_events_animover_fn then
+        throwstate_events_animover.fn = function(inst, ...)
+            if not inst.AnimState:AnimDone() then return end
+            return throwstate_events_animover_fn(inst, ...)
         end
     end
 end)
