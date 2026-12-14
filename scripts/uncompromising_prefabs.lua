@@ -636,12 +636,13 @@ local prefabs = {
     "minerstatue",
     "um_gem_repair_kit",
     "um_magmastone",
-    "um_shoveentity",
-    --"um_oldtonewprefabs"
+    "um_shoveentity"
 }
 
 if UM_CONFIG.WIXIE_WALTER then
     table.insert(prefabs, "placeholder_recipe_item")
 end
+
+table.insert(prefabs, "um_oldtonewprefabs")
 
 return prefabs
