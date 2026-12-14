@@ -643,6 +643,6 @@ if UM_CONFIG.WIXIE_WALTER then
     table.insert(prefabs, "placeholder_recipe_item")
 end
 
-table.insert(prefabs, "um_oldtonewprefabs")
+--table.insert(prefabs, "um_oldtonewprefabs")
 
 return prefabs
