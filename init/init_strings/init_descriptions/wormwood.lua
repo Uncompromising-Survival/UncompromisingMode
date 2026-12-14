@@ -541,6 +541,10 @@ DESCRIBE.RIMEWEED_WHIP = "Snap! Snap! Hehe"
 DESCRIBE.UM_RIMEWEED_TEQUILA = "Brrr! Chilly friend juice"
 DESCRIBE.UM_RIMEWEED_SPAGETT = "Tasty cold strings"
 
+--All things Lunar Island/Grotto
+DESCRIBE.UM_HAT_BEE_MOON = "Dead not dead buzz made hat"
+DESCRIBE.UM_BOMB_MOON = "Boom makes alive be dead not dead"
+
 -- Lava Caves
 DESCRIBE.UM_MAGMAROCK1 = "Hot Rock!"
 DESCRIBE.MAGMABONE = "Dead from heat?"
@@ -585,3 +589,7 @@ ANNOUNCE.ANNOUNCE_MARSHCAKE_BONUS = {
 }
 DESCRIBE.UM_BOOMBERRYPIE = "Funny boom belly stuff"
 DESCRIBE.UM_CHILES_EN_NOGADA = "Red baby has secret!"
+
+--Archives structures
+DESCRIBE.UM_ASTRAL_PROJECTOR = "Body sleepy. Soul awake!"
+DESCRIBE.UM_ASTRAL_PROJECTOR_TARGET = "For alive floaty friends"

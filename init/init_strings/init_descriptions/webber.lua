@@ -569,6 +569,10 @@ DESCRIBE.RIMEWEED_WHIP = "I'll stay on the dealing end of it."
 DESCRIBE.UM_RIMEWEED_TEQUILA = "It's far too cold to enjoy."
 DESCRIBE.UM_RIMEWEED_SPAGETT = "Crunchy spagetti, not my first choice."
 
+--All things Lunar Island/Grotto
+DESCRIBE.UM_HAT_BEE_MOON = "They are wearing us now!"
+DESCRIBE.UM_BOMB_MOON = "The bad things get even weirder when we throw this!"
+
 -- Lava Caves
 DESCRIBE.UM_MAGMAROCK1 = DESCRIBE.ROCKS
 DESCRIBE.MAGMABONE = "I wonder if the worms got to it."
@@ -613,3 +617,7 @@ ANNOUNCE.ANNOUNCE_MARSHCAKE_BONUS = {
 }
 DESCRIBE.UM_BOOMBERRYPIE = "I don't think that's our tummy rumbling."
 DESCRIBE.UM_CHILES_EN_NOGADA = "A spicy party in our mouth!"
+
+--Archives structures
+DESCRIBE.UM_ASTRAL_PROJECTOR = "Who'll be keeping an eye on our body?!"
+DESCRIBE.UM_ASTRAL_PROJECTOR_TARGET = "Our souls stick together even without a body."

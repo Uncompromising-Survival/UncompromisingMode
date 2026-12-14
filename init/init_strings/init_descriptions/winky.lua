@@ -600,6 +600,10 @@ DESCRIBE.RIMEWEED_WHIP = "I'll stay on the dealing end of it."
 DESCRIBE.UM_RIMEWEED_TEQUILA = "It's far too cold to enjoy."
 DESCRIBE.UM_RIMEWEED_SPAGETT = "Crunchy spagetti, not my first choice."
 
+--All things Lunar Island/Grotto
+DESCRIBE.UM_HAT_BEE_MOON = "My bees! They are mine now!"
+DESCRIBE.UM_BOMB_MOON = "AaHaha! Everything gets funny colors!"
+
 -- Lava Caves
 DESCRIBE.UM_MAGMAROCK1 = DESCRIBE.ROCKS
 DESCRIBE.MAGMABONE = "I wonder if the worms got to it."
@@ -691,3 +695,7 @@ ANNOUNCE.ANNOUNCE_MARSHCAKE_BONUS = {
 DESCRIBE.UM_RICE_PUDDING = "I kind of liked the crunch it used to have."
 DESCRIBE.UM_BOOMBERRYPIE = "The slime will make my claws sticky forever."
 DESCRIBE.UM_CHILES_EN_NOGADA = "Smells like the good trash!"
+
+--Archives structures
+DESCRIBE.UM_ASTRAL_PROJECTOR = "I hope I don't leave anything important behind!"
+DESCRIBE.UM_ASTRAL_PROJECTOR_TARGET = "Does it smell like me?"

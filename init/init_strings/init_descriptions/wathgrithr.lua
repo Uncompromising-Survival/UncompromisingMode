@@ -560,6 +560,10 @@ DESCRIBE.RIMEWEED_WHIP = "I'll stay on the dealing end of it."
 DESCRIBE.UM_RIMEWEED_TEQUILA = "It's far too cold to enjoy."
 DESCRIBE.UM_RIMEWEED_SPAGETT = "Crunchy spagetti, not my first choice."
 
+--All things Lunar Island/Grotto
+DESCRIBE.UM_HAT_BEE_MOON = "A warrior's crown, with a rather foul smell."
+DESCRIBE.UM_BOMB_MOON = "Let the battlefield be reborn!"
+
 -- Lava Caves
 DESCRIBE.UM_MAGMAROCK1 = DESCRIBE.ROCKS
 DESCRIBE.MAGMABONE = "I wonder if the worms got to it."
@@ -604,3 +608,7 @@ ANNOUNCE.ANNOUNCE_MARSHCAKE_BONUS = { --Vegan Wigfrid real?
 }
 DESCRIBE.UM_BOOMBERRYPIE = "I wouldn't even if I could!"
 DESCRIBE.UM_CHILES_EN_NOGADA = "A soft disguise hiding the flesh of conquest!"
+
+--Archives structures
+DESCRIBE.UM_ASTRAL_PROJECTOR = "A warrior's soul knows no bounds!"
+DESCRIBE.UM_ASTRAL_PROJECTOR_TARGET = "A warrior must always know the way back to battle!"

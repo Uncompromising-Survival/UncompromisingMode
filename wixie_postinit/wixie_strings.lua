@@ -551,6 +551,10 @@ DESCRIBE.RIMEWEED_WHIP = "I'll stay on the dealing end of it."
 DESCRIBE.UM_RIMEWEED_TEQUILA = "It's far too cold to enjoy."
 DESCRIBE.UM_RIMEWEED_SPAGETT = "Crunchy spagetti, not my first choice."
 
+--All things Lunar Island/Grotto
+DESCRIBE.UM_HAT_BEE_MOON = "Buzz off! ...Oh, they're already doing that."
+DESCRIBE.UM_BOMB_MOON = "No one told me not to test bombs on Walter..." 
+
 -- Lava Caves
 DESCRIBE.UM_MAGMAROCK1 = DESCRIBE.ROCKS
 DESCRIBE.MAGMABONE = "I wonder if the worms got to it."
@@ -664,3 +668,7 @@ ANNOUNCE.ANNOUNCE_MARSHCAKE_BONUS = {
     WINTER = "And they told me we'd go a whole season without pancakes! Guess who was wrong?",
 }
 DESCRIBE.UM_BOOMBERRYPIE = "Makes a mess, but that's half the fun!"
+
+--Archives structures
+DESCRIBE.UM_ASTRAL_PROJECTOR = "I wonder if I can scare someone by appearing out of nowhere."
+DESCRIBE.UM_ASTRAL_PROJECTOR_TARGET = "How come I can't just go wherever I want?"

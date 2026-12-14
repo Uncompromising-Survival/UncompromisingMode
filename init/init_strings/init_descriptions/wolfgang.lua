@@ -566,6 +566,10 @@ DESCRIBE.RIMEWEED_WHIP = "I'll stay on the dealing end of it."
 DESCRIBE.UM_RIMEWEED_TEQUILA = "It's far too cold to enjoy."
 DESCRIBE.UM_RIMEWEED_SPAGETT = "Crunchy spagetti, not my first choice."
 
+--All things Lunar Island/Grotto
+DESCRIBE.UM_HAT_BEE_MOON = "Scary bees fight for Wolfgang!"
+DESCRIBE.UM_BOMB_MOON = "Makes you shiny and strange!"
+
 -- Lava Caves
 DESCRIBE.UM_MAGMAROCK1 = DESCRIBE.ROCKS
 DESCRIBE.MAGMABONE = "I wonder if the worms got to it."
@@ -610,3 +614,7 @@ ANNOUNCE.ANNOUNCE_MARSHCAKE_BONUS = {
 }
 DESCRIBE.UM_BOOMBERRYPIE = "Is food for cowards... Wolfgang take just in case."
 DESCRIBE.UM_CHILES_EN_NOGADA = "Snowy with red dots? Is a christmas dish?"
+
+--Archives structures
+DESCRIBE.UM_ASTRAL_PROJECTOR = "Wolfgang does not like leaving muscles unattended..."
+DESCRIBE.UM_ASTRAL_PROJECTOR_TARGET = "Make a mighty entrance!"

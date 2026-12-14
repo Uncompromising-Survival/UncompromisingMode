@@ -588,6 +588,10 @@ DESCRIBE.RIMEWEED_WHIP = "I'll stay on the dealing end of it."
 DESCRIBE.UM_RIMEWEED_TEQUILA = "It's far too cold to enjoy."
 DESCRIBE.UM_RIMEWEED_SPAGETT = "Crunchy spagetti, not my first choice."
 
+--All things Lunar Island/Grotto
+DESCRIBE.UM_HAT_BEE_MOON = "I suppose this is what passes for vogue nowadays."
+DESCRIBE.UM_BOMB_MOON = "Evolution never ocurred this fast!"
+
 -- Lava Caves
 DESCRIBE.UM_MAGMAROCK1 = DESCRIBE.ROCKS
 DESCRIBE.MAGMABONE = "I wonder if the worms got to it."
@@ -632,3 +636,7 @@ ANNOUNCE.ANNOUNCE_MARSHCAKE_BONUS = {
 }
 DESCRIBE.UM_BOOMBERRYPIE = "In another timeline not too far from ours, this exploded in my face."
 DESCRIBE.UM_CHILES_EN_NOGADA = "It took ages to get the ingredients."
+
+--Archives structures
+DESCRIBE.UM_ASTRAL_PROJECTOR = "I wonder how much of me is left behind."
+DESCRIBE.UM_ASTRAL_PROJECTOR_TARGET = "So this is where I clock back in."

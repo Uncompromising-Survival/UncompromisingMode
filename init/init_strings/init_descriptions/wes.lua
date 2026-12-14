@@ -15,3 +15,5 @@
 -- wes will move tornadoes with the power of interpretive dance :loosegmoose:
 
 -- DESCRIBE.VET_SKULL = "enter the bonezone idiot!!"
+
+--                                      ? baby appears to be a ghost, but is actually a baby

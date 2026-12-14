@@ -575,6 +575,10 @@ DESCRIBE.RIMEWEED_WHIP = "I'll stay on the dealing end of it."
 DESCRIBE.UM_RIMEWEED_TEQUILA = "It's far too cold to enjoy."
 DESCRIBE.UM_RIMEWEED_SPAGETT = "Crunchy spagetti, not my first choice."
 
+--All things Lunar Island/Grotto
+DESCRIBE.UM_HAT_BEE_MOON = "A hat that blooms with death."
+DESCRIBE.UM_BOMB_MOON = "Turn so familiar, somehow forget who you once were..."
+
 -- Lava Caves
 DESCRIBE.UM_MAGMAROCK1 = DESCRIBE.ROCKS
 DESCRIBE.MAGMABONE = "I wonder if the worms got to it."
@@ -619,3 +623,7 @@ ANNOUNCE.ANNOUNCE_MARSHCAKE_BONUS = {
 }
 DESCRIBE.UM_BOOMBERRYPIE = "The pie cries out in pain. Its creation was a mistake."
 DESCRIBE.UM_CHILES_EN_NOGADA = "It wears a veil of cream to hide its spicy heart."
+
+--Archives structures
+DESCRIBE.UM_ASTRAL_PROJECTOR = "It must be lonely, leaving oneself behind."
+DESCRIBE.UM_ASTRAL_PROJECTOR_TARGET = "It seems to know where I belong."
