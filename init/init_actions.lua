@@ -152,7 +152,7 @@ createburrow.mount_valid = false
 
 -- Rummaging is opening containers.
 -- Any character can open Warly's Portable Crock Pot.
-local _RummageFn = GLOBAL.ACTIONS.RUMMAGE.fn
+local RUMMAGE_fn = GLOBAL.ACTIONS.RUMMAGE.fn
 GLOBAL.ACTIONS.RUMMAGE.fn = function(act, ...)
     local target = act.target or act.invobject
     if target == nil then
@@ -171,12 +171,12 @@ GLOBAL.ACTIONS.RUMMAGE.fn = function(act, ...)
             return true
         end
     end
-    return _RummageFn(act, ...)
+    return RUMMAGE_fn(act, ...)
 end
 
-local _RummageStrFn = GLOBAL.ACTIONS.RUMMAGE.strfn
+local RUMMAGE_strfn = GLOBAL.ACTIONS.RUMMAGE.strfn
 GLOBAL.ACTIONS.RUMMAGE.strfn = function(act, ...)
-    local str = _RummageStrFn(act, ...)
+    local str = RUMMAGE_strfn(act, ...)
     local targ = act.target or act.invobject
     if targ then
         local container = targ.replica.container
@@ -192,9 +192,9 @@ GLOBAL.ACTIONS.RUMMAGE.strfn = function(act, ...)
     return str
 end
 
-local _StartChannelingStrFn = GLOBAL.ACTIONS.STARTCHANNELING.strfn
+local STARTCHANNELING_strfn = GLOBAL.ACTIONS.STARTCHANNELING.strfn
 GLOBAL.ACTIONS.STARTCHANNELING.strfn = function(act, ...)
-    local str = _StartChannelingStrFn(act, ...)
+    local str = STARTCHANNELING_strfn(act, ...)
     local targ = act.target or act.invobject
     if targ then
         if targ:HasTag("winky_storage") then
@@ -208,34 +208,46 @@ GLOBAL.ACTIONS.STARTCHANNELING.strfn = function(act, ...)
     return str
 end
 
-local _combinestackfn = GLOBAL.ACTIONS.COMBINESTACK.fn
+local COMBINESTACK_fn = GLOBAL.ACTIONS.COMBINESTACK.fn
 GLOBAL.ACTIONS.COMBINESTACK.fn = function(act, ...)
     --local target = act.target
     local invobj = act.invobject
     act.doer:PushEvent("um_combinestack", { item = invobj })
-    return _combinestackfn(act, ...)
+    return COMBINESTACK_fn(act, ...)
 end
 
 local ATTACK_fn = GLOBAL.ACTIONS.ATTACK.fn
 GLOBAL.ACTIONS.ATTACK.fn = function(act, ...)
     local doer = act.doer
-    if doer and doer.um_mockattacker and not act.um_mockattack then act.um_trymockattack = true end
-    return ATTACK_fn(act, ...)
+    if doer.um_mockattacker and not act.um_mockattack then act.um_trymockattack = true end
+    if doer.UMOnAttackAction then doer:UMOnAttackAction(act, true) end
+    local ret = {ATTACK_fn(act, ...)}
+    if doer.UMOnAttackAction and doer:IsValid() then doer:UMOnAttackAction(act) end
+    return ret
 end
 
-local _turnoffstrfn = GLOBAL.ACTIONS.TURNOFF.strfn
+local MURDER_fn = GLOBAL.ACTIONS.MURDER.fn
+GLOBAL.ACTIONS.MURDER.fn = function(act, ...)
+    local murdered = act.invobject or act.target
+    if murdered and (murdered.components.health or murdered.components.murderable) then murdered.um_wasmurdered = true end
+    local ret = {MURDER_fn(act, ...)}
+    if murdered:IsValid() and murdered.um_wasmurdered then murdered.um_wasmurdered = nil end
+    return unpack(ret)
+end
+
+local TURNOFF_strfn = GLOBAL.ACTIONS.TURNOFF.strfn
 GLOBAL.ACTIONS.TURNOFF.strfn = function(act, ...)
     local tar = act.target
-    return tar ~= nil and tar:HasTag("harpoonreel") and "HARPOON" or _turnoffstrfn(act, ...)
+    return tar ~= nil and tar:HasTag("harpoonreel") and "HARPOON" or TURNOFF_strfn(act, ...)
 end
 
-local _ChopFn = GLOBAL.ACTIONS.CHOP.fn
+local CHOP_fn = GLOBAL.ACTIONS.CHOP.fn
 GLOBAL.ACTIONS.CHOP.fn = function(act, ...)
     if act.doer.components.inventory and act.doer.components.inventory:GetEquippedItem(GLOBAL.EQUIPSLOTS.HANDS) and act.doer.components.inventory:GetEquippedItem(GLOBAL.EQUIPSLOTS.HANDS).prefab == "um_shadow_axe" then --Shadow Axe Support
         local axe = act.doer.components.inventory:GetEquippedItem(GLOBAL.EQUIPSLOTS.HANDS)
         axe.WorkEffect(axe, act.doer, act.target)
     end
-    return _ChopFn(act, ...)
+    return CHOP_fn(act, ...)
 end
 
 local USESPELLBOOK_strfn = GLOBAL.ACTIONS.USESPELLBOOK.strfn
@@ -271,7 +283,7 @@ end]]
 
 -- Storing is drag-clicking an item into a container.
 -- Any character can store items into Warly's Portable Crock Pot.
-local _StoreFn = GLOBAL.ACTIONS.STORE.fn
+local STORE_fn = GLOBAL.ACTIONS.STORE.fn
 GLOBAL.ACTIONS.STORE.fn = function(act, ...)
     local target = act.target
     if target:HasTag("pocketbackpack") and not target.components.equippable.isequipped and act.target.components.inventoryitem.owner ~= nil then
@@ -292,18 +304,17 @@ GLOBAL.ACTIONS.STORE.fn = function(act, ...)
             return true
         end
     end
-    return _StoreFn(act, ...)
+    return STORE_fn(act, ...)
 end
 
-local _StoreStrFn = GLOBAL.ACTIONS.STORE.strfn
+local STORE_strfn = GLOBAL.ACTIONS.STORE.strfn
 GLOBAL.ACTIONS.STORE.strfn = function(act, ...)
     local target = act.target
     if target ~= nil and target.prefab == "um_gemologyforge" then return "GEM_FORGE" end
-    return _StoreStrFn(act, ...)
+    return STORE_strfn(act, ...)
 end
 
-local _UpgradeStrFn = GLOBAL.ACTIONS.UPGRADE.strfn
-
+local UPGRADE_stfn = GLOBAL.ACTIONS.UPGRADE.strfn
 GLOBAL.ACTIONS.UPGRADE.strfn = function(act, ...)
     local target = act.target
     if target ~= nil and target:HasTag(GLOBAL.UPGRADETYPES.SLUDGE_CORK .. "_upgradeable") then return "SLUDGE_CORK" end
@@ -311,12 +322,10 @@ GLOBAL.ACTIONS.UPGRADE.strfn = function(act, ...)
     if target ~= nil and target.prefab == "horrorfuel" then return "SOUL" end
     if target ~= nil and target.prefab == "moon_tree_blossom" then return "SOUL_LUNAR" end
     if target ~= nil and target.prefab == "purebrilliance" then return "SOUL_LUNAR" end
-    return _UpgradeStrFn(act, ...)
+    return UPGRADE_stfn(act, ...)
 end
 
-local _AddFuelFn = GLOBAL.ACTIONS.ADDFUEL.fn
-local _AddWetFuelFn = GLOBAL.ACTIONS.ADDWETFUEL.fn
-
+local ADDFUEL_fn = GLOBAL.ACTIONS.ADDFUEL.fn
 GLOBAL.ACTIONS.ADDFUEL.fn = function(act, ...)
     if act.doer.components.inventory and act.invobject.components.finiteuses ~= nil and act.invobject:HasTag("sludge_oil") then
         local fuel = act.invobject
@@ -328,10 +337,11 @@ GLOBAL.ACTIONS.ADDFUEL.fn = function(act, ...)
             end
         end
     else
-        return _AddFuelFn(act, ...)
+        return ADDFUEL_fn(act, ...)
     end
 end
 
+local ADDWETFUEL_fn = GLOBAL.ACTIONS.ADDWETFUEL.fn
 GLOBAL.ACTIONS.ADDWETFUEL.fn = function(act, ...) -- I'M GOING TO ***BOMB KLEI*** WHY THE *FUCK* IS WETFUEL IT'S OWN ACTION.
     if act.doer.components.inventory and act.invobject.components.finiteuses ~= nil and act.invobject:HasTag("sludge_oil") then
         local fuel = act.invobject
@@ -343,12 +353,12 @@ GLOBAL.ACTIONS.ADDWETFUEL.fn = function(act, ...) -- I'M GOING TO ***BOMB KLEI**
             end
         end
     else
-        return _AddWetFuelFn(act, ...)
+        return ADDWETFUEL_fn(act, ...)
     end
 end
 
 --Checks for projectinator/receptionator, basically blocking both the lazy deserter and desert stones
-local _OldStartChannelingFn = GLOBAL.ACTIONS.STARTCHANNELING.fn
+local STARTCHANNELING_fn = GLOBAL.ACTIONS.STARTCHANNELING.fn
 GLOBAL.ACTIONS.STARTCHANNELING.fn = function(act, ...)
     local target = act.target
     local doer = act.doer
@@ -363,24 +373,70 @@ GLOBAL.ACTIONS.STARTCHANNELING.fn = function(act, ...)
             return false
         end
     end
-    return _OldStartChannelingFn(act, ...)
+    return STARTCHANNELING_fn(act, ...)
 end
 
-local _OldTeleportFn = GLOBAL.ACTIONS.TELEPORT.fn
+local TELEPORT_fn = GLOBAL.ACTIONS.TELEPORT.fn
 GLOBAL.ACTIONS.TELEPORT.fn = function(act, ...)
     if act.doer ~= nil and act.doer:HasTag("um_astral_projected") then
         return false
     end
-    return _OldTeleportFn(act, ...)
+    return TELEPORT_fn(act, ...)
 end
 
-local _OldSwapBodiesMapFn = GLOBAL.ACTIONS.SWAPBODIES_MAP.fn
+local SWAPBODIES_MAP_fn = GLOBAL.ACTIONS.SWAPBODIES_MAP.fn
 GLOBAL.ACTIONS.SWAPBODIES_MAP.fn = function(act, ...)
     if act.doer ~= nil and act.doer:HasTag("um_astral_projected") then
         return false
     end
-    return _OldSwapBodiesMapFn(act, ...)
+    return SWAPBODIES_MAP_fn(act, ...)
 end
+
+-- Wagstaff crockpot actions...
+local COOK_fn = GLOBAL.ACTIONS.COOK.fn
+GLOBAL.ACTIONS.COOK.fn = function(act, ...)
+    if act.target.prefab == "um_cookpot_wagstaff" then
+        if act.target.components.stewer_wagstaff:IsCooking() then
+            --Already cooking
+            return true
+        end
+        local container = act.target.components.container
+        if container ~= nil and container:IsOpenedByOthers(act.doer) then
+            return false, "INUSE"
+        elseif not act.target.components.stewer_wagstaff:CanCook() then
+            return false
+        end
+        act.target.components.stewer_wagstaff:StartCooking(act.doer)
+        return true
+    else
+        return COOK_fn(act, ...)
+    end
+end
+
+local HARVEST_fn = GLOBAL.ACTIONS.HARVEST.fn
+GLOBAL.ACTIONS.HARVEST.fn = function(act, ...)
+    if act.target.prefab == "um_cookpot_wagstaff" then
+        return act.target.components.stewer_wagstaff:Harvest(act.doer)
+    else
+        return HARVEST_fn(act, ...)
+    end
+end
+
+GLOBAL.ACTIONS.CAST_NET.mount_valid = false
+GLOBAL.ACTIONS.CHANGEIN.rmb = true
+GLOBAL.ACTIONS.CHANGEIN.priority = 10
+GLOBAL.ACTIONS.REPAIR.distance = 2.5
+
+-- Scythes can reach into the thicket without needing to be on top of them
+GLOBAL.ACTIONS.SCYTHE.distance = 2.5
+
+-- Card actions are instant for now.
+GLOBAL.ACTIONS.DRAW_FROM_DECK.instant = true
+GLOBAL.ACTIONS.DRAW_FROM_DECK.distance = nil
+GLOBAL.ACTIONS.FLIP_DECK.instant = true
+GLOBAL.ACTIONS.ADD_CARD_TO_DECK.instant = true
+GLOBAL.ACTIONS.ADD_CARD_TO_DECK._oldrangecheckfn = GLOBAL.ACTIONS.ADD_CARD_TO_DECK.rangecheckfn -- Storing this here just in case someone wants it.
+GLOBAL.ACTIONS.ADD_CARD_TO_DECK.rangecheckfn = nil
 
 --give priority is 0 (default) so we need to be above it so we can do this action on the pocket watches
 local SET_CUSTOM_NAME = GLOBAL.Action({ distance = 2, mount_valid = true, priority = 1 })
@@ -407,10 +463,6 @@ SET_CUSTOM_NAME.fn = function(act)
         return true
     end
 end
-
-GLOBAL.ACTIONS.CHANGEIN.rmb = true
-GLOBAL.ACTIONS.CHANGEIN.priority = 10
-GLOBAL.ACTIONS.REPAIR.distance = 2.5
 
 local STORE_BOAT = GLOBAL.Action({ distance = 10, mount_valid = false })
 STORE_BOAT.id = "STORE_BOAT"
@@ -487,15 +539,6 @@ end)
 
 AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(GLOBAL.ACTIONS.STORE_BOAT, "dolongaction"))
 AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(GLOBAL.ACTIONS.STORE_BOAT, "dolongaction"))
-
-local MURDER_fn = GLOBAL.ACTIONS.MURDER.fn
-GLOBAL.ACTIONS.MURDER.fn = function(act, ...)
-    local murdered = act.invobject or act.target
-    if murdered and (murdered.components.health or murdered.components.murderable) then murdered.um_wasmurdered = true end
-    local ret = {MURDER_fn(act, ...)}
-    if murdered:IsValid() and murdered.um_wasmurdered then murdered.um_wasmurdered = nil end
-    return unpack(ret)
-end
 
 if TUNING.DSTU.WXLESS then
     local BREAK_DOWN_MODULE = GLOBAL.Action({ priority = 4, mount_valid = true })
@@ -576,27 +619,6 @@ end)
 -- if valid then return true end
 -- end)
 
--- Wagstaff crockpot actions...
-local _OldCook = GLOBAL.ACTIONS.COOK.fn
-GLOBAL.ACTIONS.COOK.fn = function(act)
-    if act.target.prefab == "um_cookpot_wagstaff" then
-        if act.target.components.stewer_wagstaff:IsCooking() then
-            --Already cooking
-            return true
-        end
-        local container = act.target.components.container
-        if container ~= nil and container:IsOpenedByOthers(act.doer) then
-            return false, "INUSE"
-        elseif not act.target.components.stewer_wagstaff:CanCook() then
-            return false
-        end
-        act.target.components.stewer_wagstaff:StartCooking(act.doer)
-        return true
-    else
-        return _OldCook(act)
-    end
-end
-
 local um_gunshooty = GLOBAL.Action({ priority = -1, rmb = true, distance = 40, mount_valid = true })
 um_gunshooty.id = "UM_GUNSHOOTY"
 um_gunshooty.str = GLOBAL.STRINGS.ACTIONS.UM_GUNSHOOTY
@@ -618,28 +640,6 @@ um_gunshooty.fn = function(act)
 end
 
 AddAction(um_gunshooty)
-
-local _OldHarvest = GLOBAL.ACTIONS.HARVEST.fn
-GLOBAL.ACTIONS.HARVEST.fn = function(act, ...)
-    if act.target.prefab == "um_cookpot_wagstaff" then
-        return act.target.components.stewer_wagstaff:Harvest(act.doer)
-    else
-        return _OldHarvest(act, ...)
-    end
-end
-
-GLOBAL.ACTIONS.CAST_NET.mount_valid = false
-
--- Scythes can reach into the thicket without needing to be on top of them
-GLOBAL.ACTIONS.SCYTHE.distance = 2.5
-
--- Card actions are instant for now.
-GLOBAL.ACTIONS.DRAW_FROM_DECK.instant = true
-GLOBAL.ACTIONS.DRAW_FROM_DECK.distance = nil
-GLOBAL.ACTIONS.FLIP_DECK.instant = true
-GLOBAL.ACTIONS.ADD_CARD_TO_DECK.instant = true
-GLOBAL.ACTIONS.ADD_CARD_TO_DECK._oldrangecheckfn = GLOBAL.ACTIONS.ADD_CARD_TO_DECK.rangecheckfn -- Storing this here just in case someone wants it.
-GLOBAL.ACTIONS.ADD_CARD_TO_DECK.rangecheckfn = nil
 
 local env = env
 GLOBAL.setfenv(1, GLOBAL)

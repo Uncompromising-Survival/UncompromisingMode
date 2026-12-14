@@ -186,7 +186,7 @@ local function OnNewSpawn(inst)
             local x, y, z = spawn.Transform:GetWorldPosition()
             inst.Transform:SetPosition(x + 1, y, z + 1)
             spawn:PushEvent("wixie_wardrobe_shutter")
-            
+
             if inst.DynamicShadow ~= nil then
                 inst.DynamicShadow:Enable(false)
             end
@@ -267,9 +267,18 @@ end
     end
 end]]
 
+local function OnAttackAction(inst, act, toggle)
+    if toggle then
+        local target = act.target
+        if target then inst.um_attacktarget = target end
+    else
+        if inst.um_attacktarget then inst.um_attacktarget = nil end
+    end
+end
+
 local function ShouldNotRangeAttack(inst, data)
     local item = data.weapon
-    local target = inst.components.combat and inst.components.combat.target
+    local target = inst.um_attacktarget or inst.components.combat and inst.components.combat.target
     local weapon = item and item:HasTag("wixie_weapon") and not (item:HasTag("extinguisher")
         and target and target.components.burnable and (target.components.burnable:IsSmoldering() or target.components.burnable:IsBurning())) and item.components.weapon
     return weapon and weapon.projectile and weapon
@@ -313,6 +322,7 @@ local function master_postinit(inst)
 
     inst.components.foodaffinity:AddPrefabAffinity("blueberrypancakes", 1.2)
 
+    inst.UMOnAttackAction = OnAttackAction
     inst.UMShouldNotRangeAttack = ShouldNotRangeAttack
     inst:ListenForEvent("onattackother", OnAttackOther)
     --inst:ListenForEvent("killed", OnKilledOther)
