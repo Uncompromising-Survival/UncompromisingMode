@@ -636,7 +636,8 @@ local prefabs = {
     "minerstatue",
     "um_gem_repair_kit",
     "um_magmastone",
-    "um_shoveentity"
+    "um_shoveentity",
+    --"um_oldtonewprefabs"
 }
 
 if UM_CONFIG.WIXIE_WALTER then
