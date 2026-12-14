@@ -197,7 +197,9 @@ env.AddComponentPostInit("combat", function(self)
                     stimuli = "electric"
                 end
             end
-            if self:CanHitTarget(sliptarget, weapon) and sliptarget:UMSlipAway({attacker = self.inst, weapon = weapon, stimuli = stimuli}) then return end
+            local slipaway = self:CanHitTarget(sliptarget, weapon) and sliptarget:UMSlipAway({attacker = self.inst, weapon = weapon, stimuli = stimuli})
+            self:ClearAttackTemps()
+            if slipaway then return end
         end
         return _DoAttack(self, targ, weapon, projectile, stimuli, instancemult, instrangeoverride, instpos, ...)
     end
