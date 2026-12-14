@@ -270,15 +270,15 @@ end]]
 local function OnAttackAction(inst, act, toggle)
     if toggle then
         local target = act.target
-        if target then inst.um_attacktarget = target end
+        if target then inst.um_wixieattacktarget = target end
     else
-        if inst.um_attacktarget then inst.um_attacktarget = nil end
+        if inst.um_wixieattacktarget then inst.um_wixieattacktarget = nil end
     end
 end
 
 local function ShouldNotRangeAttack(inst, data)
     local item = data.weapon
-    local target = inst.um_attacktarget or inst.components.combat and inst.components.combat.target
+    local target = inst.um_wixieattacktarget or inst.components.combat and inst.components.combat.target
     local weapon = item and item:HasTag("wixie_weapon") and not (item:HasTag("extinguisher")
         and target and target.components.burnable and (target.components.burnable:IsSmoldering() or target.components.burnable:IsBurning())) and item.components.weapon
     return weapon and weapon.projectile and weapon
