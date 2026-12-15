@@ -12,7 +12,7 @@ for old, new in pairs(OLD_TO_NEW_PREFABS) do
     local prefabs = Prefabs[new].deps
 
     local function fn()
-        local inst = Prefabs[new].fn(TheSim)
+        local inst = Prefabs[new].fn()
 
         inst:SetPrefabName(new)
 
