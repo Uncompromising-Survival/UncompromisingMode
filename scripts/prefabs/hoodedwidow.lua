@@ -76,7 +76,7 @@ local function ShouldDodge(inst)
         xtest = x + 10 * math.cos(3.14 * i / 4 + .01 * math.random(-50, 50))
         ztest = z + 10 * math.sin(3.14 * i / 4 + .01 * math.random(-50, 50))
         --SpawnPrefab("maxwell_smoke").Transform:SetPosition(xtest,y,ztest) --For testing which points widow will dodge to with visuals
-        if mindist > inst:GetDistanceSqToPoint(xtest, y, ztest) and TheWorld.Map:IsAboveGroundAtPoint(xtest, y, ztest) and #TheSim:FindEntities(xtest, y, ztest, 3, { "giant_tree" }) == 0 then --We're looking for the dodge position closest to widow
+        if mindist > inst:GetDistanceSqToPoint(xtest, y, ztest) and TheWorld.Map:IsAboveGroundAtPoint(xtest, y, ztest) and #TheSim:FindEntities(xtest, y, ztest, 3, { "um_giant_tree" }) == 0 then --We're looking for the dodge position closest to widow
             mindist = inst:GetDistanceSqToPoint(xtest, y, ztest)
             xnew = xtest
             znew = ztest
@@ -275,7 +275,7 @@ end
 
 local function DecideWhatTreeToBe(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
-    local trees = TheSim:FindEntities(x, y, z, 50, { "giant_tree" })
+    local trees = TheSim:FindEntities(x, y, z, 50, { "um_giant_tree" })
     local mindist = 15 ^ 2
     for i, tree in ipairs(trees) do
         local treedist = inst:GetDistanceSqToInst(tree)

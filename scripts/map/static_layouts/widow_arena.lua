@@ -117,7 +117,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 250,
           y = 250,
@@ -128,7 +128,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 750,
           y = 400,
@@ -139,7 +139,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 400,
           y = 750,
@@ -150,7 +150,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 100,
           y = 150,
@@ -161,7 +161,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 500,
           y = 550,
@@ -172,7 +172,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 380,
           y = 360,
@@ -183,7 +183,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 500,
           y = 150,

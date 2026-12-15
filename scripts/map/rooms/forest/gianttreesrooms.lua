@@ -37,7 +37,7 @@ AddRoom("GiantTrees",
 			},
             countprefabs =
             {
-                extracanopyspawner = 4,
+                um_extracanopyspawner = 4,
                 pitcherplant = function() return math.random(1, 2) end,
             },
             countstaticlayouts = {
@@ -73,7 +73,7 @@ AddRoom("RockyGiantTrees",
             },
             countprefabs =
             {
-                extracanopyspawner = 4,
+                um_extracanopyspawner = 4,
                 tallbirdnest = function() return math.random(0, 1) end,
             },
             countstaticlayouts = {
@@ -106,7 +106,7 @@ AddRoom("RockyWalrusGiantTrees",
             },
             countprefabs =
             {
-                extracanopyspawner = 4,
+                um_extracanopyspawner = 4,
                 walrus_camp = 1,
                 tallbirdnest = function() return math.random(0, 2) end,
 
@@ -166,7 +166,7 @@ AddRoom("SpideryGiantTrees",
             },
             countprefabs =
             {
-                extracanopyspawner = 4,
+                um_extracanopyspawner = 4,
             },
         }
     })
@@ -192,7 +192,7 @@ AddRoom("WalrusGiantTrees",
 			},
             countprefabs =
             {
-                extracanopyspawner = 4,
+                um_extracanopyspawner = 4,
                 pitcherplant = 1,
                 walrus_camp = 1,
 
@@ -225,7 +225,7 @@ AddRoom("BGGiantTrees",
 			},
 			countprefabs =
 			{
-                extracanopyspawner = function() return 10 + math.random(0, 1) end,
+                um_extracanopyspawner = function() return 10 + math.random(0, 1) end,
                 --pitcherplant = function() return math.random(0, 1) end,
 
             },
@@ -247,7 +247,7 @@ AddRoom("FoxGathering",
             {
                 thicket_builder = function() return math.random(2, 3) end,
                 um_fern_fox_den = function() return 1 + math.random(2, 3) end,
-                extracanopyspawner = 4,
+                um_extracanopyspawner = 4,
             },
             countstaticlayouts = {
                 ["giant_tree_generic"] = function() return math.random(7, 10) end,
@@ -274,7 +274,7 @@ AddRoom("MoonBaseGiantTrees", {
         },
         countprefabs =
         {
-            extracanopyspawner = 4,
+            um_extracanopyspawner = 4,
         },
     }
 
@@ -301,7 +301,7 @@ AddRoom("HoodedTown", {
     tags = { "RoadPoison", "hoodedcanopy" },
     contents = {
         countprefabs = {
-            extracanopyspawner = function() return 10 + math.random(0, 1) end,
+            um_extracanopyspawner = function() return 10 + math.random(0, 1) end,
 
         },
 
@@ -328,7 +328,7 @@ AddRoom("RoseGarden", {
     tags = { "RoadPoison", "hoodedcanopy" },
     contents = {
         countprefabs = {
-            extracanopyspawner = function() return 10 + math.random(0, 1) end,
+            um_extracanopyspawner = function() return 10 + math.random(0, 1) end,
         },
 
         distributepercent = 0.3,
@@ -355,7 +355,7 @@ AddRoom("HFHolidays", {
     tags = { "RoadPoison", "hoodedcanopy" },
     contents = {
         countprefabs = {
-            extracanopyspawner = function() return 10 + math.random(0, 1) end,
+            um_extracanopyspawner = function() return 10 + math.random(0, 1) end,
         },
 
         distributepercent = 0.6,

@@ -204,7 +204,7 @@ DESCRIBE.CURSED_ANTLER = "Bash heads ahahaha."
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Crystal is better!"
 DESCRIBE.HOODED_FERN = "It is green."
 DESCRIBE.HOODEDWIDOW = "Ah! Who invited you!"
-DESCRIBE.GIANT_TREE = "I should climb up it, and eat the baby birds."
+DESCRIBE.UM_GIANT_TREE = "I should climb up it, and eat the baby birds."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -219,7 +219,7 @@ DESCRIBE.FRUITBAT = "I hope you do not explode like the ground ones."
 DESCRIBE.PITCHERPLANT = "Must climb to it I can smell the sweetness."
 DESCRIBE.APHID = "Get out of here, this is Rat-land now."
 DESCRIBE.NYMPH = "You're playing a losing game trying to outcompete me!"
-DESCRIBE.GIANT_TREE_INFESTED = "Must be full of worms."
+DESCRIBE.UM_GIANT_TREE_INFESTED = "Must be full of worms."
 DESCRIBE.GIANT_BLUEBERRY = "I will pop it now into my mouth."
 DESCRIBE.BLUEBERRYPANCAKES = "This home-made blue slime is very satisfying."
 DESCRIBE.DEVILSFRUITCAKE = "Evil cake for evil beings."

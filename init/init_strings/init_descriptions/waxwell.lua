@@ -178,7 +178,7 @@ DESCRIBE.CURSED_ANTLER = "You expect me to carry this?!"
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "I suppose that the lethality is acceptable."
 DESCRIBE.HOODED_FERN = "Uninteresting."
 DESCRIBE.HOODEDWIDOW = "I want to stay FAR away from her."
-DESCRIBE.GIANT_TREE = "This tree is unusually large."
+DESCRIBE.UM_GIANT_TREE = "This tree is unusually large."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -193,7 +193,7 @@ DESCRIBE.FRUITBAT = "Even uglier!"
 DESCRIBE.PITCHERPLANT = "It's a plant, but high up."
 DESCRIBE.APHID = "I don't like you."
 DESCRIBE.NYMPH = "It is searching for more trees."
-DESCRIBE.GIANT_TREE_INFESTED = "It's riddled with vermin."
+DESCRIBE.UM_GIANT_TREE_INFESTED = "It's riddled with vermin."
 DESCRIBE.GIANT_BLUEBERRY = "This is going to get messy. Sigh."
 DESCRIBE.BLUEBERRYPANCAKES = "It was a mess to make."
 DESCRIBE.DEVILSFRUITCAKE = "A cake made of dark magic. Or dark chocolate."

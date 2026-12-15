@@ -53,7 +53,7 @@ return Class(function(self, inst)
 
     function self:FindTrees()
         if not self.redwoods then
-            local tag = "giant_tree"
+            local tag = "um_giant_tree"
             self.redwoods = {}
             for k, v in pairs(Ents) do
                 if v:HasTag(tag) then

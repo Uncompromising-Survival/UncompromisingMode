@@ -196,7 +196,7 @@ DESCRIBE.CURSED_ANTLER = "Winter's King, wrath weaponized."
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Lunar chill, sharpened wrath."
 DESCRIBE.HOODED_FERN = "Vegetation."
 DESCRIBE.HOODEDWIDOW = "Apex Arachnid!"
-DESCRIBE.GIANT_TREE = "Curious. Tree species, not indigenous."
+DESCRIBE.UM_GIANT_TREE = "Curious. Tree species, not indigenous."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -211,7 +211,7 @@ DESCRIBE.FRUITBAT = "Temperament, calm. Assumption, hunter, small game."
 DESCRIBE.PITCHERPLANT = "Functionality, uncertain."
 DESCRIBE.APHID = "Fauna, unfamiliar."
 DESCRIBE.NYMPH = "Reminds of... bee? Curious."
-DESCRIBE.GIANT_TREE_INFESTED = "Inner tree, infestation. Craving sap, perhaps."
+DESCRIBE.UM_GIANT_TREE_INFESTED = "Inner tree, infestation. Craving sap, perhaps."
 DESCRIBE.GIANT_BLUEBERRY = "Root severed. Safety assured."
 DESCRIBE.BLUEBERRYPANCAKES = "Odd combination, survival-oriented."
 DESCRIBE.DEVILSFRUITCAKE = "Nourishment, preserved in sugar."

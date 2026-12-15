@@ -283,7 +283,7 @@ DESCRIBE.CRYSTAL_CURSED_ANTLER = "Its form goes through a rapid recrystallizatio
 DESCRIBE.HOODED_FERN = "Shade is its prefect environment for ferns to prosper."
 DESCRIBE.HOODEDWIDOW =
 "A solidary predator. It appears to be near the top of the food chain."
-DESCRIBE.GIANT_TREE = "Sequoioideae, the redwood tree."
+DESCRIBE.UM_GIANT_TREE = "Sequoioideae, the redwood tree."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -300,7 +300,7 @@ DESCRIBE.FRUITBAT = "It seems to be connected to the pitcher plant somehow."
 DESCRIBE.PITCHERPLANT = "The fruit bats can be seen going in and out of it."
 DESCRIBE.APHID = "They're infesting the Sequoioideae."
 DESCRIBE.NYMPH = "It's seeking more Sequoioideae."
-DESCRIBE.GIANT_TREE_INFESTED = "This Sequoioideae is a bit worse for wear."
+DESCRIBE.UM_GIANT_TREE_INFESTED = "This Sequoioideae is a bit worse for wear."
 DESCRIBE.GIANT_BLUEBERRY = "I hope that it's no longer volatile."
 DESCRIBE.BLUEBERRYPANCAKES = "I believe the juice has been stabilized."
 DESCRIBE.DEVILSFRUITCAKE = "It's rich flavor is 'devilishly' tempting, thus the name."

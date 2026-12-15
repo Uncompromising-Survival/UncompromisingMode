@@ -184,7 +184,7 @@ DESCRIBE.CURSED_ANTLER = "Glurph, is heavy..."
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Flrrr, bright blue stick make big cold!"
 DESCRIBE.HOODED_FERN = "Taste okay."
 DESCRIBE.HOODEDWIDOW = "Glorp!! Biggest spider ever!"
-DESCRIBE.GIANT_TREE = "It a really big tree!"
+DESCRIBE.UM_GIANT_TREE = "It a really big tree!"
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -199,7 +199,7 @@ DESCRIBE.FRUITBAT = "Glorp! Fruit alive?!"
 DESCRIBE.PITCHERPLANT = "Gluuurgh... can't reach."
 DESCRIBE.APHID = "It a bug, florp."
 DESCRIBE.NYMPH = "Where it going?"
-DESCRIBE.GIANT_TREE_INFESTED = "Bugs eating big tree."
+DESCRIBE.UM_GIANT_TREE_INFESTED = "Bugs eating big tree."
 DESCRIBE.GIANT_BLUEBERRY = "Yum!"
 DESCRIBE.BLUEBERRYPANCAKES = "Fluffy and juicy!"
 DESCRIBE.DEVILSFRUITCAKE = "It has juicy sacks inside!"

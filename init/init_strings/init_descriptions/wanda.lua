@@ -190,8 +190,7 @@ DESCRIBE.CURSED_ANTLER = "Quite the crude tool for my tastes."
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "This will freeze them in time when I want them to."
 DESCRIBE.HOODED_FERN = "A new take on ferns."
 DESCRIBE.HOODEDWIDOW = "Botheration, she's huge!"
-DESCRIBE.GIANT_TREE =
-"They've had quite a long time to grow."
+DESCRIBE.UM_GIANT_TREE = "They've had quite a long time to grow."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -208,7 +207,7 @@ DESCRIBE.PITCHERPLANT = "It's out of my grasp."
 DESCRIBE.APHID =
 "They have such a short lifespan, yet they waste it eating leaves..."
 DESCRIBE.NYMPH = "Given enough time to mature and grow into a leader."
-DESCRIBE.GIANT_TREE_INFESTED = "Has it grown old, or is something else at play?"
+DESCRIBE.UM_GIANT_TREE_INFESTED = "Has it grown old, or is something else at play?"
 DESCRIBE.GIANT_BLUEBERRY = "Disarmed, and ready to eat."
 DESCRIBE.BLUEBERRYPANCAKES = "The syrup took some sweet time, but it was worth every second."
 DESCRIBE.DEVILSFRUITCAKE = "Looks like a lifetime of sugar."
@@ -411,8 +410,7 @@ DESCRIBE.EYEOFTERROR_MINI_GROUNDED_ALLY = "It needs time to rest."
 DESCRIBE.STUFFED_PEEPER_POPPERS = "Even the food is watching me."
 DESCRIBE.UM_DEVILED_EGGS = "Not in a hundred years."
 DESCRIBE.LUSH_ENTRANCE = "I should explore this later. Or earlier."
-DESCRIBE.CRITTER_FIGGY =
-"You're a little cosmic horror across timelines, you know that?"
+DESCRIBE.CRITTER_FIGGY = "You're a little cosmic horror across timelines, you know that?"
 DESCRIBE.GIANT_TREE_BIRDNEST = "What, you eggs?"
 ACTIONFAIL.UPGRADE.NOT_HARVESTED = "Where are my cleaning tools?"
 

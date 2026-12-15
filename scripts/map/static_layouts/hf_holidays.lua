@@ -75,7 +75,7 @@ return {
       objects = {
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 86,--96,
           y = 136,--146,
@@ -86,7 +86,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 256,
           y = 446,-- 436,
@@ -97,7 +97,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 256,
           y = 76,--66,
@@ -108,7 +108,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 426,--416,
           y = 136,--146,
@@ -119,7 +119,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 428,--416,
           y = 378,--366,
@@ -130,7 +130,7 @@ return {
         },
         {
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 86,--96,
           y = 376,--366,

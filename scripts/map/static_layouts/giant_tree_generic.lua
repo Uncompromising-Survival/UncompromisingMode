@@ -76,7 +76,7 @@ return {
       objects = {
 		{
           name = "",
-          type = "giant_tree",
+          type = "um_giant_tree",
           shape = "rectangle",
           x = 200,--171
           y = 200,

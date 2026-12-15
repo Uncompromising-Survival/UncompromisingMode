@@ -187,7 +187,7 @@ DESCRIBE.CURSED_ANTLER = "It'll never punch out on 'ya."
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "This'll put 'em on ice for sure!"
 DESCRIBE.HOODED_FERN = "Did something rustle in that roughage? "
 DESCRIBE.HOODEDWIDOW = "I'll, uh, stay over here."
-DESCRIBE.GIANT_TREE = "We're not chopping that one down any time soon."
+DESCRIBE.UM_GIANT_TREE = "We're not chopping that one down any time soon."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -204,7 +204,7 @@ DESCRIBE.FRUITBAT = "Flyin'... fruit?"
 DESCRIBE.PITCHERPLANT = "It's just a plant."
 DESCRIBE.APHID = "Just another pest."
 DESCRIBE.NYMPH = "The cause of the infestation."
-DESCRIBE.GIANT_TREE_INFESTED =
+DESCRIBE.UM_GIANT_TREE_INFESTED =
 "That seems to be where the buggers are comin' from."
 DESCRIBE.GIANT_BLUEBERRY = "It's packed to the brim with liquid!"
 DESCRIBE.BLUEBERRYPANCAKES = "It was messy, but it was worth it."

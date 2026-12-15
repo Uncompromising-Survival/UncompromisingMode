@@ -179,7 +179,7 @@ DESCRIBE.CURSED_ANTLER = "Ha! Stick is MIGHTY!"
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Mighty stick is bright now!"
 DESCRIBE.HOODED_FERN = "They are different in cave."
 DESCRIBE.HOODEDWIDOW = "AAAAH! AAAAAAAAAAHH!!"
-DESCRIBE.GIANT_TREE = "Mightiest tree!"
+DESCRIBE.UM_GIANT_TREE = "Mightiest tree!"
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -194,7 +194,7 @@ DESCRIBE.FRUITBAT = "Flying fruity!"
 DESCRIBE.PITCHERPLANT = "If not skip leg day, Wolfgang could reach!"
 DESCRIBE.APHID = "Is tiny bug!"
 DESCRIBE.NYMPH = "Where is flying tiny bug going?"
-DESCRIBE.GIANT_TREE_INFESTED = "Tree is sick!"
+DESCRIBE.UM_GIANT_TREE_INFESTED = "Tree is sick!"
 DESCRIBE.GIANT_BLUEBERRY = "Mighty berry, for mighty Wolfgang!"
 DESCRIBE.BLUEBERRYPANCAKES = "Mighty pancakes!"
 DESCRIBE.DEVILSFRUITCAKE = "How can cake be evil?"

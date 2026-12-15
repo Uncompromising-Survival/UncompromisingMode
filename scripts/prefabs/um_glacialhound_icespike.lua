@@ -111,7 +111,7 @@ local function DealSpikeDamage(attacker, target, spike, damage)
     if target.components.combat then
         target.components.combat:GetAttacked(attacker, damage)
     else
-        target.components.health:DoDelta(-damage, nil, attacker and attacker.prefab or "glacialhound_icespike")
+        target.components.health:DoDelta(-damage, nil, attacker and attacker.prefab or "um_glacialhound_icespike")
     end
 
     spike.components.health:Kill()
@@ -374,7 +374,7 @@ local function spikefn()
     inst:AddTag("frozen")
     inst:AddTag("houndfriend")
 
-    inst.islarge = net_bool(inst.GUID, "glacialhound_icespike.islarge")
+    inst.islarge = net_bool(inst.GUID, "um_glacialhound_icespike.islarge")
 
     inst.scrapbook_inspectonseen = true
 
@@ -431,4 +431,4 @@ local function spikefn()
     return inst
 end
 
-return Prefab("glacialhound_icespike", spikefn, assets, prefabs_spike)
+return Prefab("um_glacialhound_icespike", spikefn, assets, prefabs_spike)

@@ -226,7 +226,7 @@ DESCRIBE.CURSED_ANTLER = "A trophy of my conquest!"
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Way shinier than my last trophy!"
 DESCRIBE.HOODED_FERN = "That's horse food, not people food!"
 DESCRIBE.HOODEDWIDOW = "Nope! Nope! Definetly not!"
-DESCRIBE.GIANT_TREE =
+DESCRIBE.UM_GIANT_TREE =
 "It's tall. And imposing. And... I don't like looking at it."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
@@ -237,7 +237,7 @@ ANNOUNCE.WEBBEDCREATURE = "I could break it if I was trying!"
 DESCRIBE.FRUITBAT = "I'd like to take a bite out of it."
 DESCRIBE.PITCHERPLANT = "We want a pitcher, not a belly itcher!"
 DESCRIBE.APHID = "Don't go biting holes in my clothes, you dork!"
-DESCRIBE.GIANT_TREE_INFESTED =
+DESCRIBE.UM_GIANT_TREE_INFESTED =
 "What kind of weirdo would live in a place like that?"
 DESCRIBE.GIANT_BLUEBERRY = "That'd make a mess for sure!"
 DESCRIBE.BLUEBERRYPANCAKES = "Mum taught me how to make them! They're my favorite!"

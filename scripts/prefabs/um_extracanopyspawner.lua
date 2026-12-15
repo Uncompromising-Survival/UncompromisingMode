@@ -133,7 +133,7 @@ local function makefn()
         end)
     end
 
-    inst._hascanopy = net_bool(inst.GUID, "extracanopyspawner._hascanopy", "hascanopydirty")
+    inst._hascanopy = net_bool(inst.GUID, "um_extracanopyspawner._hascanopy", "hascanopydirty")
     inst._hascanopy:set(true)
 
     if not TheWorld.ismastersim then
@@ -157,4 +157,4 @@ local function makefn()
     return inst
 end
 
-return Prefab("extracanopyspawner", makefn)
+return Prefab("um_extracanopyspawner", makefn)

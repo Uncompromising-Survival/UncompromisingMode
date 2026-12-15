@@ -274,23 +274,6 @@ local function ShouldWake(inst)
     return wake
 end
 
-local function OnCollide(inst, other)
-    if other ~= nil and not other:HasTag("giant_tree") then
-        inst:DoTaskInTime(2 * FRAMES, function()
-            if other and other.components.workable and other.components.workable.workleft > 0 then
-                SpawnPrefab("collapse_small").Transform:SetPosition(other:GetPosition():Get())
-                if other.components.lootdropper ~= nil then
-                    other.components.lootdropper:SetLoot({})
-                end
-                if other.components.lootdropper ~= nil then
-                    other.components.lootdropper:SetLoot({})
-                end
-                other.components.workable:Destroy(inst)
-            end
-        end)
-    end
-end
-
 local function ClearRecentlyCharged(inst, other)
     inst.recentlycharged[other] = nil
 end

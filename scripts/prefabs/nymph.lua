@@ -109,7 +109,7 @@ local function ShouldKeepTarget()
 end
 
 local function FadeOut(inst, fade)
-    local tree = FindEntity(inst, 6, nil, { "giant_tree" }, { "infestedtree" })
+    local tree = FindEntity(inst, 6, nil, { "um_giant_tree" }, { "infestedtree" })
     --TheNet:Announce("Fadout")
     if tree then
         tree.InfestMe(tree)

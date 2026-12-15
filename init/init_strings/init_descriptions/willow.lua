@@ -190,7 +190,7 @@ DESCRIBE.CURSED_ANTLER = "It will never leave me, unless I leave it behind."
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Eww, it's going to burn my hand in a bad way!"
 DESCRIBE.HOODED_FERN = "I don't really see why I shouldn't burn it?"
 DESCRIBE.HOODEDWIDOW = "I am NOT getting near that!"
-DESCRIBE.GIANT_TREE = "That's a big ol' tree."
+DESCRIBE.UM_GIANT_TREE = "That's a big ol' tree."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -205,7 +205,7 @@ DESCRIBE.FRUITBAT = "If it'd sit still I would burn it."
 DESCRIBE.PITCHERPLANT = "If it were lower down I'd burn it."
 DESCRIBE.APHID = "Your fuzzyness would make good tinder."
 DESCRIBE.NYMPH = "Your wax barely takes any heat to melt."
-DESCRIBE.GIANT_TREE_INFESTED = "Burn the insects out!"
+DESCRIBE.UM_GIANT_TREE_INFESTED = "Burn the insects out!"
 DESCRIBE.GIANT_BLUEBERRY = "My jaw is getting in the way!"
 DESCRIBE.BLUEBERRYPANCAKES = "Oh ho ho! I can't wait to eat you!"
 DESCRIBE.DEVILSFRUITCAKE = "It's sinfully sweet!"

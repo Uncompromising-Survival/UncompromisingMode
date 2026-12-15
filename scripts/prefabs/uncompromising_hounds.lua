@@ -736,7 +736,7 @@ local function GlacialProjectile(inst, target)
                 return
             end
 
-            local spike = SpawnPrefab("glacialhound_icespike")
+            local spike = SpawnPrefab("um_glacialhound_icespike")
             spike.owner = inst
             spike.Transform:SetRotation(rad)
             spike.Transform:SetPosition(x1, y, z1)

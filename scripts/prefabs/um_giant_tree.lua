@@ -529,8 +529,6 @@ local function OnLoad(inst, data)
         inst.infested = data.infested
         if data.reverse then inst.reverse = true end
         inst.stretchx = data.stretchx
-    else
-        inst.previouschops = 25
     end
 end
 ----------------------------------
@@ -565,7 +563,7 @@ local function giant_treefn()
     MakeObstaclePhysics(inst, 2.35)
 
     inst:AddTag("tree")
-    inst:AddTag("giant_tree")
+    inst:AddTag("um_giant_tree")
     inst:AddTag("shadecanopysmall")
     inst:AddTag("antlion_sinkhole_blocker")
 
@@ -586,7 +584,7 @@ local function giant_treefn()
         end)
     end
 
-    inst._hascanopy = net_bool(inst.GUID, "giant_tree._hascanopy", "hascanopydirty")
+    inst._hascanopy = net_bool(inst.GUID, "um_giant_tree._hascanopy", "hascanopydirty")
     inst._hascanopy:set(true)
 
     inst.entity:SetPristine()
@@ -628,7 +626,7 @@ local function giant_treefn()
     inst.PickBuild = PickBuild
     --inst.HideAllMoss = HideAllMoss
     inst:DoTaskInTime(math.random(0, .1), function(inst) --Keep giant trees spaced out
-        if FindEntity(inst, 3 ^ 2, nil, {"giant_tree"}) then
+        if FindEntity(inst, 3 ^ 2, nil, {"um_giant_tree"}) then
             inst:Remove()
         end
     end)
@@ -656,7 +654,7 @@ end
 
 local function MakeInfestedTree_gen(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
-    local infested_tree = SpawnPrefab("giant_tree")
+    local infested_tree = SpawnPrefab("um_giant_tree")
     infested_tree.Transform:SetPosition(x, y, z)
     infested_tree.infested = true
     inst:Remove()
@@ -674,8 +672,9 @@ local function infestedfn()
     end
 
     inst:DoTaskInTime(0, MakeInfestedTree_gen)
+
     return inst
 end
 
-return Prefab("giant_tree", giant_treefn, assets),
-    Prefab("giant_tree_infested", infestedfn, assets)
+return Prefab("um_giant_tree", giant_treefn, assets),
+    Prefab("um_giant_tree_infested", infestedfn, assets)

@@ -183,7 +183,7 @@ DESCRIBE.CURSED_ANTLER = "Woah, look at how big it is!"
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "It's too big and bright for our eyes!"
 DESCRIBE.HOODED_FERN = "Mossy and Leafy."
 DESCRIBE.HOODEDWIDOW = "We're a spider too!! Why are you attacking us?!"
-DESCRIBE.GIANT_TREE = "It's probably super old."
+DESCRIBE.UM_GIANT_TREE = "It's probably super old."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -199,7 +199,7 @@ DESCRIBE.PITCHERPLANT =
 "If we could climb like the other spiders we could reach it."
 DESCRIBE.APHID = "Not a spider!"
 DESCRIBE.NYMPH = "These guys fly too?"
-DESCRIBE.GIANT_TREE_INFESTED = "It looks pretty sick."
+DESCRIBE.UM_GIANT_TREE_INFESTED = "It looks pretty sick."
 DESCRIBE.GIANT_BLUEBERRY = "The juice gets everywhere!"
 DESCRIBE.BLUEBERRYPANCAKES = "It's really sweet!"
 DESCRIBE.DEVILSFRUITCAKE = "We hope we don't get a stomach ache..."

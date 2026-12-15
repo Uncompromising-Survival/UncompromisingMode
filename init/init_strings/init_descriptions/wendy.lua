@@ -188,7 +188,7 @@ DESCRIBE.CURSED_ANTLER = "Life doesn't wear it down. I envy it."
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Its shine won't reach the grave like it."
 DESCRIBE.HOODED_FERN = "Green and boring, like most plants."
 DESCRIBE.HOODEDWIDOW = "She could eat me in a single bite."
-DESCRIBE.GIANT_TREE = "Ancient, and full of life."
+DESCRIBE.UM_GIANT_TREE = "Ancient, and full of life."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -203,7 +203,7 @@ DESCRIBE.FRUITBAT = "What?!"
 DESCRIBE.PITCHERPLANT = "Out of reach..."
 DESCRIBE.APHID = "They plague the trees."
 DESCRIBE.NYMPH = "The plague is spreading."
-DESCRIBE.GIANT_TREE_INFESTED = "It battles against death."
+DESCRIBE.UM_GIANT_TREE_INFESTED = "It battles against death."
 DESCRIBE.GIANT_BLUEBERRY = "Will it explode in my mouth?"
 DESCRIBE.BLUEBERRYPANCAKES = "A flavor explosion."
 DESCRIBE.DEVILSFRUITCAKE = "Tempt not the tooth that aches."

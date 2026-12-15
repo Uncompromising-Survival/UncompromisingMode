@@ -94,7 +94,7 @@ return Class(function(self, inst)
 	end
 
 	local function IsValidRatBurrowPosition(x, z)
-		if #TheSim:FindEntities(x, 0, z, (TUNING.ANTLION_SINKHOLE.RADIUS * 2), nil, nil, {"antlion_sinkhole_blocker", "structure", "giant_tree"}) > 0 then
+		if #TheSim:FindEntities(x, 0, z, (TUNING.ANTLION_SINKHOLE.RADIUS * 2), nil, nil, {"antlion_sinkhole_blocker", "structure", "um_giant_tree"}) > 0 then
 			return false
 		end
 		if #TheSim:FindEntities(x, 0, z, 50, { "player", "playerghost" }) > 0 then

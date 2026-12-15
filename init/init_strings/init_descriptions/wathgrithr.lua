@@ -181,7 +181,7 @@ DESCRIBE.CURSED_ANTLER = "A magnificent weapon!"
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "A blade öf ice förged in the blöod öf battle!"
 DESCRIBE.HOODED_FERN = "A beast could be lurking in the underbrush!"
 DESCRIBE.HOODEDWIDOW = "I... I am not fearful!"
-DESCRIBE.GIANT_TREE = "Surely I stand before Yggdrasil!"
+DESCRIBE.UM_GIANT_TREE = "Surely I stand before Yggdrasil!"
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -196,7 +196,7 @@ DESCRIBE.FRUITBAT = "Tis not meat!"
 DESCRIBE.PITCHERPLANT = "A plant!"
 DESCRIBE.APHID = "Have at thee, bug!"
 DESCRIBE.NYMPH = "More bugs!"
-DESCRIBE.GIANT_TREE_INFESTED = "A plague is wrought upon it."
+DESCRIBE.UM_GIANT_TREE_INFESTED = "A plague is wrought upon it."
 DESCRIBE.GIANT_BLUEBERRY = "I shalln't be tempted!"
 DESCRIBE.BLUEBERRYPANCAKES = "I will resist!"
 DESCRIBE.DEVILSFRUITCAKE = "You cannot tempt me, Hel!"

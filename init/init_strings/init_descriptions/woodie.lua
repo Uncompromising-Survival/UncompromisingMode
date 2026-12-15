@@ -183,7 +183,7 @@ DESCRIBE.CURSED_ANTLER = "This'll last us forever!"
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Makes me remember of the coldest of winters back home."
 DESCRIBE.HOODED_FERN = "I love the outdoors."
 DESCRIBE.HOODEDWIDOW = "That ain't no normal spider."
-DESCRIBE.GIANT_TREE = "That's a real beaut."
+DESCRIBE.UM_GIANT_TREE = "That's a real beaut."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -199,7 +199,7 @@ DESCRIBE.FRUITBAT = "Who taught that fruit to fly?"
 DESCRIBE.PITCHERPLANT = "It's a plant, but not the choppin' kind."
 DESCRIBE.APHID = "They like the trees too, eh?"
 DESCRIBE.NYMPH = "They're lookin' for more trees."
-DESCRIBE.GIANT_TREE_INFESTED = "Quit hoggin' it to yourselves, hosers!"
+DESCRIBE.UM_GIANT_TREE_INFESTED = "Quit hoggin' it to yourselves, hosers!"
 DESCRIBE.GIANT_BLUEBERRY = "A lot of water in this, eh?"
 DESCRIBE.BLUEBERRYPANCAKES = "It ain't maple syrup, but it'll do just nicely."
 DESCRIBE.DEVILSFRUITCAKE = "Looks like an instant cavity, eh?"

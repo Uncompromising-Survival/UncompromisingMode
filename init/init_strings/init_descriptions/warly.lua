@@ -184,7 +184,7 @@ DESCRIBE.CURSED_ANTLER = "I know a thing or two about bones."
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Careful, the crust on this is incredibly sharp."
 DESCRIBE.HOODED_FERN = "Well, it's there."
 DESCRIBE.HOODEDWIDOW = "I don't think I'm getting any monster meat from it."
-DESCRIBE.GIANT_TREE = "What a marvel."
+DESCRIBE.UM_GIANT_TREE = "What a marvel."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 
@@ -200,7 +200,7 @@ DESCRIBE.FRUITBAT = "I actually don't mind this one."
 DESCRIBE.PITCHERPLANT = "I wonder if it has any dew inside?"
 DESCRIBE.APHID = "A horrible pest."
 DESCRIBE.NYMPH = "Pests and pestilence."
-DESCRIBE.GIANT_TREE_INFESTED = "It seems rather sick."
+DESCRIBE.UM_GIANT_TREE_INFESTED = "It seems rather sick."
 DESCRIBE.GIANT_BLUEBERRY = "Ohoho, I have plenty of ideas for you!"
 DESCRIBE.BLUEBERRYPANCAKES = "Didn't even have to add any sugar to the berries."
 DESCRIBE.DEVILSFRUITCAKE = "And I didn't even have to sell my soul!"

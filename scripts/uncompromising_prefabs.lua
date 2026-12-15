@@ -144,10 +144,10 @@ local prefabs = {
     "web_net_splat_fx",
     "web_bomb",
     "poopregenbuff",
-    "giant_tree",
+    "um_giant_tree",
     "webbedcreature",
     "widowsgrasp",
-    "extracanopyspawner",
+    "um_extracanopyspawner",
     "widowweb",
     "widowwebspawner",
     "webbedcreaturespawner",
@@ -615,7 +615,7 @@ local prefabs = {
     "um_rocklobster_rock",
 
     "um_magmacave_umss",
-    "glacialhound_icespike",
+    "um_glacialhound_icespike",
     "um_ice_shield",
     "um_feather_totem",
     "um_magnifier",
@@ -643,6 +643,6 @@ if UM_CONFIG.WIXIE_WALTER then
     table.insert(prefabs, "placeholder_recipe_item")
 end
 
---table.insert(prefabs, "um_oldtonewprefabs")
+table.insert(prefabs, "um_oldtonewprefabs")
 
 return prefabs

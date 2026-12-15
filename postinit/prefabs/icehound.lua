@@ -42,7 +42,7 @@ local function IceSpike(inst, target) --AXE Code from atoba's glacial hound, but
 					return
 				end
 
-				local spike = SpawnPrefab("glacialhound_icespike")
+				local spike = SpawnPrefab("um_glacialhound_icespike")
 
 				spike.owner = inst
 				spike.Transform:SetRotation(rad)
