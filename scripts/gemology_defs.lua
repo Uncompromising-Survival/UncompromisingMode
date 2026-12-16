@@ -863,8 +863,8 @@ AddUMGemDef("bluegem1", {
         end,
         onattack = function(item, attacker, target, tier)
             if target.components.freezable then
-                target.components.freezable:AddColdness(TUNING.DSTU.BLUEGEM1_COLDNESS_PER_TIER * tier)
-                target.components.freezable:SpawnShatterFX()
+                --[[target.components.freezable:AddColdness(TUNING.DSTU.BLUEGEM1_COLDNESS_PER_TIER * tier)
+                target.components.freezable:SpawnShatterFX()]]
                 UMGemologyFns.DamageGem("bluegem1", item, GEM_USES[tier])
             end
         end

@@ -692,34 +692,35 @@ local function NoHoles(pt)
     return (TheWorld ~= nil) and not TheWorld.Map:IsPointNearHole(pt)
 end
 
-env.AddPrefabPostInit("glasscutter", function(inst)
-    if not TheWorld.ismastersim then
-        return
-    end
+local skilltree_weapons = {"glasscutter", "crystal_cursed_antler"}
 
-    local weapon = inst.components.weapon
-    if weapon then
-        local _OnAttack = weapon.onattack
-        weapon:SetOnAttack(function(inst, attacker, target, ...)
-            if attacker.components.skilltreeupdater and attacker.components.skilltreeupdater:IsActivated("wormwood_allegiance_lunar_plant_gear_2")
-                and target and target:IsValid() and math.random() < 0.2 then
-                local pt = target:GetPosition()
+for _, prefab in ipairs(skilltree_weapons) do
+    env.AddPrefabPostInit(prefab, function(inst)
+        if not TheWorld.ismastersim then return end
 
-                local offset = FindWalkableOffset(pt, TWOPI * math.random(), 2, 3, false, true, NoHoles, false, true)
-                if offset then
-                    local tentacle = SpawnPrefab("lunarplanttentacle")
-                    if tentacle then
-                        tentacle.owner = attacker
-                        tentacle.Transform:SetPosition(pt.x + offset.x, 0, pt.z + offset.z)
-                        tentacle.components.combat:SetTarget(target)
+        local weapon = inst.components.weapon
+        if weapon then
+            local _OnAttack = weapon.onattack
+            weapon:SetOnAttack(function(_inst, attacker, target, ...)
+                if attacker.components.skilltreeupdater and attacker.components.skilltreeupdater:IsActivated("wormwood_allegiance_lunar_plant_gear_2")
+                    and target and target:IsValid() and math.random() < .2 then
+                    local pt = target:GetPosition()
+
+                    local offset = FindWalkableOffset(pt, TWOPI * math.random(), 2, 3, false, true, NoHoles, false, true)
+                    if offset then
+                        local tentacle = SpawnPrefab("lunarplanttentacle")
+                        if tentacle then
+                            tentacle.owner = attacker
+                            tentacle.Transform:SetPosition(pt.x + offset.x, 0, pt.z + offset.z)
+                            tentacle.components.combat:SetTarget(target)
+                        end
                     end
                 end
-            end
-            if _OnAttack then _OnAttack(inst, attacker, target, ...) end
-        end)
-    end
-end)
-
+                return _OnAttack and _OnAttack(_inst, attacker, target, ...)
+            end)
+        end
+    end)
+end
 
 env.AddPrefabPostInit("trap_bramble", function(inst)
     if not TheWorld.ismastersim then
