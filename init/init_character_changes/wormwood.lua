@@ -693,7 +693,6 @@ local function NoHoles(pt)
 end
 
 local skilltree_weapons = {"glasscutter", "crystal_cursed_antler"}
-
 for _, prefab in ipairs(skilltree_weapons) do
     env.AddPrefabPostInit(prefab, function(inst)
         if not TheWorld.ismastersim then return end
