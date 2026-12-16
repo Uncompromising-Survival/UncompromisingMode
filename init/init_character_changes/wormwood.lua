@@ -719,7 +719,6 @@ for _, prefab in ipairs(skilltree_weapons) do
     end)
 end
 
-
 do
     local _ondeploy
     local function ondeploy(inst, pt, deployer, ...)
