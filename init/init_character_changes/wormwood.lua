@@ -147,7 +147,7 @@ if UM_CONFIG.WORMWOOD_FIRE then
     end)
 end
 
-local function TrapsAOE(inst)
+--[[local function TrapsAOE(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     for _, v in pairs(TheSim:FindEntities(x, y, z, TUNING.WORMWOOD_BLOOM_FARM_PLANT_INTERACT_RANGE, { "trap" })) do
         if v ~= nil and v.prefab == "trap_bramble" and v.components.mine ~= nil and v.components.mine.issprung then
@@ -160,14 +160,14 @@ local function UpdateBloomStageUM(inst, stage) --Checks the bloom stage in a fri
     --The setters will all check for dirty values, since refreshing bloom
     --stage can potentially get triggered quite often with state changes.
     inst:DoTaskInTime(0, function(inst) --Checking for blooming is hard, so we'll just check for pollentask instead XD
-        if inst.pollentask --[[and inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("wormwood_bugs")]] then
+        if inst.pollentask then --and inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("wormwood_bugs")
             inst.traptask = inst:DoPeriodicTask(.5, TrapsAOE)
         elseif inst.traptask then
             inst.traptask:Cancel()
             inst.traptask = nil
         end
     end)
-end
+end]]
 
 if UM_CONFIG.WORMWOOD_TRAPBUFFS then
     env.AddPrefabPostInit("bramblefx_trap", function(inst)
@@ -178,18 +178,18 @@ if UM_CONFIG.WORMWOOD_TRAPBUFFS then
         inst.canhitplayers = false
     end)
 
-    env.AddPrefabPostInit("wormwood", function(inst)
+    --[[env.AddPrefabPostInit("wormwood", function(inst)
         if not TheWorld.ismastersim then
             return
         end
         -- AXE this was commented when I got here.
-        --[[local _UpdateBloomStage = inst.components.bloomness.onlevelchangedfn
+        local _UpdateBloomStage = inst.components.bloomness.onlevelchangedfn
         local function NewUpdateBloomStage(inst, stage)
             _UpdateBloomStage(inst, stage)
             UpdateBloomStageUM(inst, stage)
         end
-        inst.components.bloomness.onlevelchangedfn = NewUpdateBloomStage]]
-    end)
+        inst.components.bloomness.onlevelchangedfn = NewUpdateBloomStage
+    end)]]
 end
 
 
@@ -310,9 +310,7 @@ end
 local creatures_to_grab = { "bee", "killerbee", "butterfly", "um_buttery_fly", "moonbutterfly", "lightflier", "um_bee_moon", "spore_medium", "spore_tall", "spore_small", "um_smolder_spore" }
 for i, v in ipairs(creatures_to_grab) do
     env.AddPrefabPostInit(v, function(inst)
-        if not TheWorld.ismastersim then
-            return inst
-        end
+        if not TheWorld.ismastersim then return end
         inst.components.inventoryitem.grabbableoverridetag = "wormwood_grabby"
     end)
 end
@@ -721,33 +719,48 @@ for _, prefab in ipairs(skilltree_weapons) do
     end)
 end
 
-env.AddPrefabPostInit("trap_bramble", function(inst)
-    if not TheWorld.ismastersim then
-        return inst
-    end
 
-    local _ondeploy = inst.components.deployable.ondeploy
-    local function ondeploy(inst, pt, deployer)
+do
+    local _ondeploy
+    local function ondeploy(inst, pt, deployer, ...)
         if deployer.components.skilltreeupdater and deployer.components.skilltreeupdater:IsActivated("wormwood_blooming_trapbramble") then
             inst.bonusrange = true
         end
-        _ondeploy(inst, pt, deployer)
+        return _ondeploy and _ondeploy(inst, pt, deployer, ...)
     end
-    inst.components.deployable.ondeploy = ondeploy
 
-    local _OnSave = inst.OnSave
-    inst.OnSave = function(inst, data, ...)
-        if inst.bonusrange then
-            data.bonusrange = true
-        end
+    local _OnSave
+    local function OnSave(inst, data, ...)
+        data.bonusrange = inst.bonusrange
         return _OnSave and _OnSave(inst, data, ...)
     end
 
-    local _OnLoad = inst.OnLoad
-    inst.OnLoad = function(inst, data, ...)
+    local _OnLoad
+    local function OnLoad(inst, data, ...)
         if data and data.bonusrange then
             inst.bonusrange = true
         end
         return _OnLoad and _OnLoad(inst, data, ...)
     end
-end)
+
+    env.AddPrefabPostInit("trap_bramble", function(inst)
+        if not TheWorld.ismastersim then return end
+
+        local deployable = inst.components.deployable
+        if deployable then
+            if not _ondeploy then
+                _ondeploy = deployable.ondeploy
+            end
+            deployable.ondeploy = ondeploy
+        end
+
+        if not _OnSave then
+            _OnSave = inst.OnSave
+        end
+        inst.OnSave = OnSave
+        if not _OnLoad then
+            _OnLoad = inst.OnLoad
+        end
+        inst.OnLoad = OnLoad
+    end)
+end

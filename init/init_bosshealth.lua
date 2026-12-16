@@ -225,9 +225,7 @@ local function FillChest(mainchest, item)
 end
 
 AddPrefabPostInit("minotaurchest", function(inst)
-    if not TheWorld.ismastersim then
-        return
-    end
+    if not TheWorld.ismastersim then return end
 
     local _OnSave = inst.OnSave
     inst.OnSave = function(inst, data)
@@ -479,9 +477,7 @@ PatchThresholds("toadstool", "toadstool_health_")
 PatchThresholds("toadstool_dark", "toadstool_dark_health_")
 
 local function MultiplyDragonflyScales(inst)
-    if not TheWorld.ismastersim then
-        return
-    end
+    if not TheWorld.ismastersim then return end
 
     inst:DoTaskInTime(0, function()
         if inst.components.damagetracker == nil or inst.components.stunnable == nil then

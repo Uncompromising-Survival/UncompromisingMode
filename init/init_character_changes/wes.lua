@@ -5,11 +5,11 @@ local wes_must_live_prefab = {
 
 AddPrefabPostInitAny(function(inst)
     if not GLOBAL.TheWorld.ismastersim then
-        return inst
+        return
     end
 
     if inst:HasAnyTag(wes_must_live_tag) or wes_must_live_prefab[inst.prefab] then
-        return inst
+        return
     end
 
     if inst.components and inst.components.combat then
@@ -123,9 +123,7 @@ end)
 
 for _, bat in pairs({"bat", "um_vampirebat"}) do
     AddPrefabPostInit(bat, function(inst)
-        if not GLOBAL.TheWorld.ismastersim then
-            return inst
-        end
+        if not GLOBAL.TheWorld.ismastersim then return end
 
         local _keeptargetfn = inst.components.combat.keeptargetfn
         local function KeepTarget(inst, target)

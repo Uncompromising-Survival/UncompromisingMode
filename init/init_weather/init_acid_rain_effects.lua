@@ -76,9 +76,7 @@ AddPlayerPostInit(function(inst)
    	inst.acid_time = 0
    	inst.acid_time_offset = 3
 
-	if not GLOBAL.TheWorld.ismastersim then
-            return inst
-        end
+	if not GLOBAL.TheWorld.ismastersim then return end
 
 	if not inst.watchingrain then
         inst.watchingrain = true

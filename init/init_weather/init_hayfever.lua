@@ -59,9 +59,7 @@ env.AddPlayerPostInit(function(inst)
 		inst:AddTag("has_gasmask")
 	end
 
-	if not TheWorld.ismastersim then
-		return inst
-	end
+	if not TheWorld.ismastersim then return end
 
 	inst:AddComponent("hayfever")
 end)

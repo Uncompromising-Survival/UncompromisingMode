@@ -335,9 +335,7 @@ end
 
 --[[local NO_UM_SPIRITBUFF_TAGS = {"companion", "abigail", "shadowminion"}
 env.AddPrefabPostInitAny(function(inst)
-    if not TheWorld.ismastersim then 
-        return inst
-    end
+    if not TheWorld.ismastersim then return end
 
     if not inst:HasAnyTag(NO_UM_SPIRITBUFF_TAGS) and inst.components and inst.components.combat then
         inst:AddComponent("um_spiritbuff")

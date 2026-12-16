@@ -35,7 +35,7 @@ local function DoPockets(inst, widget)
         inst.OnEntityReplicated = function(inst)
             inst.replica.container:WidgetSetup(widget)
         end
-        return inst
+        return
     end
 
     inst:AddComponent("container")
@@ -110,8 +110,6 @@ env.AddPrefabPostInit("trunkvest_summer", function(inst)
     if inst.components.insulator ~= nil then
         inst.components.insulator:SetInsulation(120)
     end
-
-    --return inst
 end)
 
 env.AddPrefabPostInit("trunkvest_winter", function(inst)
@@ -143,7 +141,7 @@ env.AddPrefabPostInit("premiumwateringcan", function(inst)
         inst.OnEntityReplicated = function(inst)
             inst.replica.container:WidgetSetup("frigginbirdpail")
         end
-        return inst
+        return
     end
 
     inst:AddComponent("container")

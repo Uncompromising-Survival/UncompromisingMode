@@ -17,7 +17,5 @@ env.AddPrefabPostInit("wobster_sheller", function(inst)
 		return
 	end
 
-inst.fish_def = NEWWOBSTER_FISH_DEF
-
---return inst
+    inst.fish_def = NEWWOBSTER_FISH_DEF
 end)

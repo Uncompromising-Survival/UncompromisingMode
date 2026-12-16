@@ -23,9 +23,7 @@ local function OnLoad(inst, data, ...)
 end
 
 env.AddPrefabPostInit("bat", function(inst)
-	if not TheWorld.ismastersim then
-		return
-	end
+    if not TheWorld.ismastersim then return end
 
     local lootdropper = inst.components.lootdropper
     if lootdropper then lootdropper:SetChanceLootTable("batty") end

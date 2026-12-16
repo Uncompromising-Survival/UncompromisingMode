@@ -170,8 +170,8 @@ env.AddClassPostConstruct("widgets/controls", function(self, owner)
 end)]]
 
 env.AddPlayerPostInit(function(inst)
-    if not TheWorld.ismastersim then return inst end
-    
+    if not TheWorld.ismastersim then return end
+
     local _OnSave = inst.OnSave
     local function OnSave(inst, data, ...)
         if inst.vetcurse then

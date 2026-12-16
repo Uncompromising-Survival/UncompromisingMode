@@ -289,9 +289,7 @@ if TUNING.DSTU.WXLESS then --HI ATOBA :3 :3 <3 <3
     local circuit_durability = total_day_time * 20
     local function ChangeModule(data) -- function to change every module, gets stuff from module definitions files and also changes how their durability work. Pretty cool if I do say so myself
         env.AddPrefabPostInit("wx78module_" .. data.name, function(inst)
-            if not TheWorld.ismastersim then
-                return inst
-            end
+            if not TheWorld.ismastersim then return end
 
             inst.components.upgrademodule.onactivatedfn = data.activatefn
             inst.components.upgrademodule.ondeactivatedfn = data.deactivatefn
@@ -300,9 +298,7 @@ if TUNING.DSTU.WXLESS then --HI ATOBA :3 :3 <3 <3
      end --shortened this function and made general durability changes global for better mod compatibility
             --------------------------------------------------------------------------
      env.AddPrefabPostInitAny(function(inst)
-        if not TheWorld.ismastersim then
-                return inst
-            end
+        if not TheWorld.ismastersim then return end
 
         if inst.components.upgrademodule then
                 
@@ -386,9 +382,7 @@ if TUNING.DSTU.WXLESS then --HI ATOBA :3 :3 <3 <3
 
     --inst:AddTag("RAWDATA_fuel")
     
-    if not TheWorld.ismastersim then
-        return inst
-    end
+    if not TheWorld.ismastersim then return end
     
     inst:AddComponent("data_extractor")
     end)
@@ -485,9 +479,7 @@ if TUNING.DSTU.WXLESS then --HI ATOBA :3 :3 <3 <3
 
 
     env.AddPrefabPostInit("wx78", function(inst)
-        if not TheWorld.ismastersim then
-            return inst
-        end
+        if not TheWorld.ismastersim then return end
 
         --[[if inst.components.eater ~= nil then
         inst.components.eater:SetOnEatFn(OnEatFun)

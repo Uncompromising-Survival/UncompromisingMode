@@ -125,7 +125,7 @@ end
 
 env.AddPrefabPostInit("waxwelljournal", function(inst)
     if not TheWorld.ismastersim then
-        return inst
+        return
     end
 
     inst:AddComponent("tradable")

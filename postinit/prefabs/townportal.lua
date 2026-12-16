@@ -215,7 +215,6 @@ env.AddPrefabPostInit("townportal", function(inst)
     end
 
     inst.components.channelable:SetChannelingFn(OnStartChanneling, OnStopChanneling)
-    -- return inst
 end)
 
 local function placer_postinit_fn(inst)

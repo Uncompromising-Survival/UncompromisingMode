@@ -18,7 +18,7 @@ end
 AddPlayerPostInit(function(inst)
 
     if not GLOBAL.TheWorld.ismastersim then
-        return inst
+        return
     end
 
     if GLOBAL.TheWorld.ismastersim then

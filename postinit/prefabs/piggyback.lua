@@ -27,6 +27,4 @@ env.AddPrefabPostInit("piggyback", function(inst)
 	inst.components.equippable.walkspeedmult = 1	
 	inst:ListenForEvent("itemget", RedoSpeed)
 	inst:ListenForEvent("itemlose", RedoSpeed)
-
---return inst
 end)

@@ -139,7 +139,6 @@ local function masterpostinit_skilltree_fn(inst)
             inst:AddComponent("modexperiencecollector")
         end
     end
-    return inst
 end
 
 AddPlayerPostInit(masterpostinit_skilltree_fn)

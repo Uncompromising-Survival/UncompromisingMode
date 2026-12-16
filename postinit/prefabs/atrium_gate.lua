@@ -15,10 +15,7 @@ local function IsObjectInAtriumArena(inst, obj)
 end
 
 env.AddPrefabPostInit("atrium_gate",function(inst)
+    if not TheWorld.ismastersim then return end
 
-    if not TheWorld.ismastersim then
-        return inst
-    end
-	
     inst.IsObjectInAtriumArena = IsObjectInAtriumArena
 end)

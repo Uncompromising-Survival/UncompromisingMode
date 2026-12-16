@@ -206,9 +206,7 @@ end
 local snaildrakes = { "snaildrake_magma", "snaildrake_slime", "slurtle", "snurtle" }
 for i, snaildrake in ipairs(snaildrakes) do
     env.AddPrefabPostInit(snaildrake, function(inst)
-        if not TheWorld.ismastersim then
-            return inst
-        end
+        if not TheWorld.ismastersim then return end
 
         local _OnSave = inst.OnSave
         local _OnLoad = inst.OnLoad
@@ -315,9 +313,8 @@ end
 local ANTLION_RAGE_TIMER = "rage"
 
 env.AddPrefabPostInit("antlion", function(inst)
-    if not TheWorld.ismastersim then
-        return inst
-    end
+    if not TheWorld.ismastersim then return end
+
     local trader = inst.components.trader
 
     local _AcceptTest = trader.test
@@ -465,9 +462,7 @@ end
 
 
 env.AddPrefabPostInit("rocky", function(inst)
-    if not TheWorld.ismastersim then
-        return inst
-    end
+    if not TheWorld.ismastersim then return end
 
     local trader = inst.components.trader
 
@@ -546,8 +541,6 @@ local function TryGemologyLoot(inst)
 end
 
 env.AddPrefabPostInit("snowmong", function(inst)
-    if not TheWorld.ismastersim then
-        return inst
-    end
+    if not TheWorld.ismastersim then return end
     inst.TryGemologyLoot = TryGemologyLoot
 end)

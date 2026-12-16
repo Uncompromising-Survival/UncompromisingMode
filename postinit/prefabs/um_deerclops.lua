@@ -11,11 +11,10 @@ end
 
 
 env.AddPrefabPostInit("deerclops", function(inst)
-
-	if not TheWorld.ismastersim then 
-		return inst
+	if not TheWorld.ismastersim then
+		return
 	end
-	
+
 	--Code is server-side only
 	inst.AnimState:SetBuild("deerclops_build")
 	KillBrainToTestAnimations(inst,"chunksnow")

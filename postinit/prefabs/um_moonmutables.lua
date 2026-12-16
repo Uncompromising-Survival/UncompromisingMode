@@ -21,7 +21,7 @@ local moonmutables = {
 for i,v in pairs(moonmutables) do
 	env.AddPrefabPostInit(v.name, function(inst)
 		if not TheWorld.ismastersim then
-			return inst
+			return
 		end
 		inst:AddComponent("halloweenmoonmutable")
 		inst.components.halloweenmoonmutable:SetPrefabMutated(v.result)

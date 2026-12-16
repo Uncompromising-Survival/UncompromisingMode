@@ -45,9 +45,7 @@ for k, v in ipairs(bumpers) do
         if v == "kelp" then
             inst:AddTag("show_spoilage")
 
-            if not TheWorld.ismastersim then
-                return inst
-            end
+            if not TheWorld.ismastersim then return end
 
             inst:AddComponent("perishable")
             inst.components.perishable.onperishreplacement = "spoiled_food"
