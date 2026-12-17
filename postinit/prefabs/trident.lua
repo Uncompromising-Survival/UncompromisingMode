@@ -103,7 +103,7 @@ end
 
 local _trident_damage_calculation
 local function trident_damage_calculation(inst, attacker, target, ...)
-    return _trident_damage_calculation and FunctionOrValue(_trident_damage_calculation, inst, attacker, target, ...) + (inst.charge >= 3 and 27.21 or 0)
+    return _trident_damage_calculation and FunctionOrValue(_trident_damage_calculation, inst, attacker, target, ...) + (inst.charge > 2 and 27.21 or 0)
 end
 
 local _OnAttack
