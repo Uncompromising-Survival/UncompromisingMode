@@ -5,11 +5,14 @@ local DEFAULT_SLOTS = 1
 
 local function onenchants(self, flag)
     if self.dirty then
-        local enchants = self.enchants
+        if self:HasEnchantment("um_gemologybluegem2") then
+            self.inst:AddTag("um_chilled")
+        elseif self.inst:HasTag("um_chilled") then
+            self.inst:RemoveTag("um_chilled")
+        end
 
         local enchant_data = {}
-
-        for k, v in pairs(enchants) do
+        for k, v in pairs(self.enchants) do
             if not table.contains(self.hidden_enchants, k) then --only sync non-hidden gems.
                 enchant_data[k] = { t = v, d = self.enchant_durabilty[k] }
             end

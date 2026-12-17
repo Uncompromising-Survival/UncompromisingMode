@@ -1008,9 +1008,7 @@ end
 
 local icebox_itemtestfn = containers.params.icebox.itemtestfn
 function containers.params.icebox.itemtestfn(container, item, slot, ...)
-    if ICEBOX_TWEAKS and cooking.IsCookingIngredient(item.prefab) and not item:HasTag("smallcreature")
-        or TheWorld.ismastersim and item.components.gem_enchantable and item.components.gem_enchantable:HasEnchantment("um_gemologybluegem2")
-        or item.replica.gem_enchantable and item.replica.gem_enchantable:HasEnchantment("um_gemologybluegem2") then
+    if ICEBOX_TWEAKS and cooking.IsCookingIngredient(item.prefab) and not item:HasTag("smallcreature") or item:HasTag("um_chilled") then
         return true
     end
 
