@@ -1,12 +1,9 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
-
-
+-----------------------------------------------------------------
 -------------------------------------------------------------------------------------
 --- [ Lab and Minotaur Chests should have enchanted tools with high probability ] ---
 -------------------------------------------------------------------------------------
-
 local spear_enchants = { "um_gemologyredgem1", "um_gemologybluegem1", "um_gemologypurplegem1" }
 local bat_bat_enchants = { "um_gemologygreengem1", "um_gemologyyellowgem1", "um_gemologyorangegem1" }
 local staff_pickaxeaxe_enchants = { "um_gemologybluegem2", "um_gemologypalegem2" }

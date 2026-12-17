@@ -1,10 +1,9 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local GEM_DEFS = UMGemologyFns.GEM_DEFS
 local UMUpvalueHacker = require("tools/um_upvaluehacker")
 local UIAnim = require "widgets/uianim"
-
 --------------------------------------------------------------------------
 --Common stuff for every gem.
 

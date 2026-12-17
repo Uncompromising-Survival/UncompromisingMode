@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 env.AddComponentPostInit("geyserfx", function(self)
     local _OnUpdate = self.OnUpdate
 

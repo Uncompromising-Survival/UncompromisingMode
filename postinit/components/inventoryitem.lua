@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 -- This is an attempt at manually fixing an issue when people are checked for insulation
 -- scrimbles
 

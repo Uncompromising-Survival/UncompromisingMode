@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 -- Neurotic Peridot, increase the attack speed
 env.AddStategraphPostInit("wilson", function(inst) -- Plan on moving this to the other blue mushroomhat states, this is a way cleaner way of making a state play out faster
     local _onenter = inst.states["attack"].onenter
@@ -204,21 +204,5 @@ env.AddComponentPostInit("lootdropper", function(self)
         end
 
         return loot
-    end
-end)
-
---fix for chilled items dropping out of their containers
-env.AddComponentPostInit("container", function(self)
-    local _GiveItem = self.GiveItem
-    function self:GiveItem(item, slot, src_pos, drop_on_fail)
-        local ret = _GiveItem(self, item, slot, src_pos, drop_on_fail)
-
-        if item.components.gem_enchantable ~= nil and item.components.gem_enchantable:HasEnchantment("um_gemologybluegem2") and not self:IsHolding(item) then
-            self.inst:DoTaskInTime(0, function()
-                self:GiveItem(item, slot, src_pos, drop_on_fail)
-            end)
-        end
-
-        return ret
     end
 end)

@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 -- This postinit exists to support the Walter Veterans Skull Curse -- not anymore, yoink.
 env.AddComponentPostInit("healer", function(self)
 	local _Heal = self.Heal

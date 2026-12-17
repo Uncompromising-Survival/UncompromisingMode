@@ -1,7 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
 -----------------------------------------------------------------
-
 local function RetargetSnaildrakeFn(inst)
     if inst.components.combat:HasTarget() then
         return

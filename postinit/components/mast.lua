@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 env.AddComponentPostInit("mast", function(self)
     local _OnRemoveEntity = self.OnRemoveEntity
     function self:OnRemoveEntity(...)

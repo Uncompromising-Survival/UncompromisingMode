@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 env.AddPrefabPostInit("world", function(inst)
 	local Map = getmetatable(inst.Map).__index
 
