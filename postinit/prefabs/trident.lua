@@ -109,7 +109,6 @@ end
 local _OnAttack
 local function OnAttack(inst, attacker, target, ...)
     inst.charge = inst.charge + 1
-
     if inst.charge > 3 then
         local x, y, z = target.Transform:GetWorldPosition()
 
