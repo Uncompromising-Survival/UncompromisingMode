@@ -101,11 +101,16 @@ local function DoLineAttack(inst, target, position)
 	end
 end
 
-local function OnAttack(inst, attacker, target)
+local _trident_damage_calculation
+local function trident_damage_calculation(inst, attacker, target, ...)
+    return _trident_damage_calculation and FunctionOrValue(_trident_damage_calculation, inst, attacker, target, ...) + (inst.charge >= 3 and 27.21 or 0)
+end
+
+local _OnAttack
+local function OnAttack(inst, attacker, target, ...)
     inst.charge = inst.charge + 1
 
     if inst.charge > 3 then
-        target.components.combat:GetAttacked(attacker, 27.21)
         local x, y, z = target.Transform:GetWorldPosition()
 
         local fx = TheWorld.Map:IsOceanTileAtPoint(x, y, z) and not TheWorld.Map:IsVisualGroundAtPoint(x, y, z) and
@@ -120,32 +125,46 @@ local function OnAttack(inst, attacker, target)
         ring.Transform:SetScale(0.33, 0.33, 0.33)
         inst.charge = inst.charge - math.random(inst.charge)
     end
+    return _OnAttack and _OnAttack(inst, attacker, target, ...)
+end
+
+local _DoWaterExplosionEffect
+local function DoWaterExplosionEffect(inst, affected_entity, owner, position, ...)
+    if affected_entity.components.complexprojectile ~= nil then
+        return
+    else
+        affected_entity:AddTag("spelled")
+        affected_entity:DoTaskInTime(1, function(inst) inst:RemoveTag("spelled") end)
+        return _DoWaterExplosionEffect and _DoWaterExplosionEffect(inst, affected_entity, owner, position, ...)
+    end
 end
 
 env.AddPrefabPostInit("trident", function(inst)
     inst:AddTag("castontargets")
 
-    if not TheWorld.ismastersim then
-        return
-    end
+    if not TheWorld.ismastersim then return end
 
     inst.charge = 0
 
-    if inst.components.spellcaster ~= nil then
-        inst.components.spellcaster:SetSpellFn(DoLineAttack)
+    local spellcaster = inst.components.spellcaster
+    if spellcaster then
+        spellcaster:SetSpellFn(DoLineAttack)
     end
 
-    inst.components.weapon:SetOnAttack(OnAttack)
-
-    local _DoWaterExplosionEffect = inst.DoWaterExplosionEffect
-
-    inst.DoWaterExplosionEffect = function(inst, affected_entity, owner, position)
-        if affected_entity.components.complexprojectile ~= nil then
-            return
-        else
-            affected_entity:AddTag("spelled")
-            affected_entity:DoTaskInTime(1, function(inst) inst:RemoveTag("spelled") end)
-            _DoWaterExplosionEffect(inst, affected_entity, owner, position)
+    local weapon = inst.components.weapon
+    if weapon then
+        if not _trident_damage_calculation then
+            _trident_damage_calculation = weapon.damage
         end
+        weapon:SetDamage(trident_damage_calculation)
+        if not _OnAttack then
+            _OnAttack = weapon.onattack
+        end
+        weapon:SetOnAttack(OnAttack)
     end
+
+    if not _DoWaterExplosionEffect then
+        _DoWaterExplosionEffect = inst.DoWaterExplosionEffect
+    end
+    inst.DoWaterExplosionEffect = DoWaterExplosionEffect
 end)
