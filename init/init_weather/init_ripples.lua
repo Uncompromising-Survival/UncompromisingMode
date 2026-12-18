@@ -15,7 +15,7 @@ local function RobustFloodCheck(inst) -- For players, check to see if they're on
     end
 end
 
-env.AddReplicableComponent("umripples")
+env.AddReplicableComponent("um_ripples")
 
 env.AddComponentPostInit("floater", function(self)
     local _ShouldShowEffect = self.ShouldShowEffect
@@ -40,9 +40,9 @@ env.AddPrefabPostInitAny(function(inst)
     end
 
     if (inst:HasAnyTag("structure", "boulder", "plant") or inst.components.inventoryitem) and not inst.components.floater and not inst.um_ripple_blacklist then
-        local umripples = inst.components.umripples or inst:AddComponent("umripples")
+        local um_ripples = inst.components.um_ripples or inst:AddComponent("um_ripples")
         if inst.components.inventoryitem and not inst.components.floater then
-            umripples.vert_offset = .1
+            um_ripples.vert_offset = .1
         end
     end
 end)
@@ -50,11 +50,11 @@ end)
 local function AddRipples(prefab, xscale, yscale, zscale, vert_offset) --AXE These calls need to be both on client and server
     env.AddPrefabPostInit(prefab, function(inst)
         if not TheWorld.ismastersim then return end
-        local umripples = inst.components.umripples or inst:AddComponent("umripples")
-        umripples.xscale = xscale or 1
-        umripples.yscale = yscale or 1
-        umripples.zscale = zscale or 1
-        umripples.vert_offset = vert_offset or 0
+        local um_ripples = inst.components.um_ripples or inst:AddComponent("um_ripples")
+        um_ripples.xscale = xscale or 1
+        um_ripples.yscale = yscale or 1
+        um_ripples.zscale = zscale or 1
+        um_ripples.vert_offset = vert_offset or 0
     end)
 end
 
@@ -94,32 +94,32 @@ end
 
 env.AddPlayerPostInit(function(inst)
     if not TheWorld.ismastersim then return end
-    local umripples = inst.components.umripples or inst:AddComponent("umripples")
-    umripples.xscale = .75
-    umripples.zscale = .75
-    umripples.vert_offset = .2
+    local um_ripples = inst.components.um_ripples or inst:AddComponent("um_ripples")
+    um_ripples.xscale = .75
+    um_ripples.zscale = .75
+    um_ripples.vert_offset = .2
 end)
 
 --AXE Mobs
 env.AddPrefabPostInitAny(function(inst)
     if not TheWorld.ismastersim then return end
     if inst:HasAnyTag("_health", "animal", "epic", "monster") and not inst:HasAnyTag("shadow", "flying", "gestalt", "ghost") and not inst.prefab == "webbedcreature" then
-        local umripples = inst.components.umripples or inst:AddComponent("umripples")
-        umripples.vert_offset = .2
+        local um_ripples = inst.components.um_ripples or inst:AddComponent("um_ripples")
+        um_ripples.vert_offset = .2
     end
     if inst:HasTag("spider") and not inst:HasTag("player") then
-        local umripples = inst.components.umripples or inst:AddComponent("umripples")
-        umripples.xscale = 2
-        umripples.yscale = 1.4
-        umripples.zscale = 2
-        umripples.vert_offset = .35
+        local um_ripples = inst.components.um_ripples or inst:AddComponent("um_ripples")
+        um_ripples.xscale = 2
+        um_ripples.yscale = 1.4
+        um_ripples.zscale = 2
+        um_ripples.vert_offset = .35
     end
     if inst:HasTag("largecreature") and not inst:HasTag("flying") then
-        local umripples = inst.components.umripples or inst:AddComponent("umripples")
-        umripples.xscale = 3
-        umripples.yscale = 3
-        umripples.zscale = 3
-        umripples.vert_offset = .5
+        local um_ripples = inst.components.um_ripples or inst:AddComponent("um_ripples")
+        um_ripples.xscale = 3
+        um_ripples.yscale = 3
+        um_ripples.zscale = 3
+        um_ripples.vert_offset = .5
     end
 end)
 
@@ -134,7 +134,7 @@ env.AddStategraphPostInit("wilson", function(inst)
         state.onenter = function(inst, ...)
             inst:DoTaskInTime(state_time_ent[iname], function(inst)
                 if RobustFloodCheck(inst) and inst.sg.currentstate.name == statenames[iname] then
-                    inst.components.umripples:ResizeTarget({250, 250, 250})
+                    inst.components.um_ripples:ResizeTarget({250, 250, 250})
                 end
             end)
             _onenter(inst, ...)
@@ -144,7 +144,7 @@ env.AddStategraphPostInit("wilson", function(inst)
         state.onexit = function(inst, ...)
             inst:DoTaskInTime(state_time_ext[iname], function(inst)
                 if RobustFloodCheck(inst) then
-                    inst.components.umripples:ResizeTarget({75, 100, 75})
+                    inst.components.um_ripples:ResizeTarget({75, 100, 75})
                 end
             end)
             _onexit(inst, ...)
@@ -157,7 +157,7 @@ local um_flood_speed_immune = {"frog", "molebat", "lunarfrog"}
 for i, v in ipairs(um_flood_speed_immune) do
     env.AddPrefabPostInit(v, function(inst)
         if not TheWorld.ismastersim then return end
-        inst.components.umripples.speed_immune = true
+        inst.components.um_ripples.speed_immune = true
     end)
 end
 
@@ -175,21 +175,21 @@ env.AddStategraphPostInit("frog", function(inst)
         local state = inst.states[statenames[iname]]
         local state_timeline1_fn = state.timeline[1].fn
         state.timeline[1].fn = function(inst, ...)
-            if inst.components.umripples then
-                inst.components.umripples:OnNoLongerLandedServer()
+            if inst.components.um_ripples then
+                inst.components.um_ripples:OnNoLongerLandedServer()
             end
             state_timeline1_fn(inst, ...)
         end
         local state_timeline2_fn = state.timeline[2].fn
         state.timeline[2].fn = function(inst, ...)
-            if inst.components.umripples and RobustFloodCheck(inst) then
-                inst.components.umripples:OnLandedServer(true)
+            if inst.components.um_ripples and RobustFloodCheck(inst) then
+                inst.components.um_ripples:OnLandedServer(true)
             end
             state_timeline2_fn(inst, ...)
         end
         state.onexit = function(inst)
-            if inst.components.umripples and RobustFloodCheck(inst) then
-                inst.components.umripples:OnLandedServer(true)
+            if inst.components.um_ripples and RobustFloodCheck(inst) then
+                inst.components.um_ripples:OnLandedServer(true)
             end
         end
     end
@@ -199,52 +199,52 @@ env.AddStategraphPostInit("molebat", function(inst)
     local walkstate = inst.states["walk"]
     local walkstate_timeline2_fn = walkstate.timeline[2].fn
     walkstate.timeline[2].fn = function(inst, ...)
-        if inst.components.umripples then
-            inst.components.umripples:OnNoLongerLandedServer()
+        if inst.components.um_ripples then
+            inst.components.um_ripples:OnNoLongerLandedServer()
         end
         walkstate_timeline2_fn(inst, ...)
     end
     local walkstate_timeline3_fn = walkstate.timeline[3].fn
     walkstate.timeline[3].fn = function(inst, ...)
-        if inst.components.umripples and RobustFloodCheck(inst) then
-            inst.components.umripples:OnLandedServer(true)
+        if inst.components.um_ripples and RobustFloodCheck(inst) then
+            inst.components.um_ripples:OnLandedServer(true)
         end
         walkstate_timeline3_fn(inst, ...)
     end
     walkstate.onexit = function(inst)
-        if inst.components.umripples and RobustFloodCheck(inst) then
-            inst.components.umripples:OnLandedServer(true)
+        if inst.components.um_ripples and RobustFloodCheck(inst) then
+            inst.components.um_ripples:OnLandedServer(true)
         end
     end
 
     local attackstate = inst.states["attack"]
     local attackstate_timeline1_fn = attackstate.timeline[1].fn
     attackstate.timeline[1].fn = function(inst, ...)
-        if inst.components.umripples then
-            inst.components.umripples:OnNoLongerLandedServer()
+        if inst.components.um_ripples then
+            inst.components.um_ripples:OnNoLongerLandedServer()
         end
         attackstate_timeline1_fn(inst, ...)
     end
     local attackstate_timeline3_fn = attackstate.timeline[3].fn
     attackstate.timeline[3].fn = function(inst, ...)
-        if inst.components.umripples and RobustFloodCheck(inst) then
-            inst.components.umripples:OnLandedServer(true)
+        if inst.components.um_ripples and RobustFloodCheck(inst) then
+            inst.components.um_ripples:OnLandedServer(true)
         end
         attackstate_timeline3_fn(inst, ...)
     end
     attackstate.onexit = function(inst)
-        if inst.components.umripples and RobustFloodCheck(inst) then
-            inst.components.umripples:OnLandedServer(true)
+        if inst.components.um_ripples and RobustFloodCheck(inst) then
+            inst.components.um_ripples:OnLandedServer(true)
         end
     end
 
     local fallstate = inst.states["fall"]
     local fallstate_onenter = fallstate.onenter
     fallstate.onenter = function(inst, ...)
-        if inst.components.umripples and RobustFloodCheck(inst) then
-            inst.components.umripples:OnNoLongerLandedServer()
+        if inst.components.um_ripples and RobustFloodCheck(inst) then
+            inst.components.um_ripples:OnNoLongerLandedServer()
             inst:DoTaskInTime(30 * FRAMES, function(inst)
-                inst.components.umripples:OnLandedServer(true)
+                inst.components.um_ripples:OnLandedServer(true)
             end)
         end
         fallstate_onenter(inst, ...)
@@ -255,8 +255,8 @@ env.AddStategraphPostInit("bird", function(inst)
     local flyawaystate = inst.states["flyaway"]
     local flyawaystate_onenter = flyawaystate.onenter
     flyawaystate.onenter = function(inst, ...)
-        if inst.components.umripples then
-            inst.components.umripples:OnNoLongerLandedServer()
+        if inst.components.um_ripples then
+            inst.components.um_ripples:OnNoLongerLandedServer()
         end
         flyawaystate_onenter(inst, ...)
     end
@@ -281,8 +281,8 @@ env.AddStategraphPostInit("worm", function(inst)
     local attackprestate = inst.states["attack_pre"]
     local attackprestate_onenter = attackprestate.onenter
     attackprestate.onenter = function(inst, ...)
-        if inst.components.umripples and RobustFloodCheck(inst) then
-            inst.components.umripples:OnLandedServer(true)
+        if inst.components.um_ripples and RobustFloodCheck(inst) then
+            inst.components.um_ripples:OnLandedServer(true)
             inst:Show()
         end
         attackprestate_onenter(inst, ...)
@@ -291,16 +291,16 @@ env.AddStategraphPostInit("worm", function(inst)
     local attackstate = inst.states["attack"]
     local attackstate_onenter = attackstate.onenter
     attackstate.onenter = function(inst, ...)
-        if inst.components.umripples and RobustFloodCheck(inst) then
-            inst.components.umripples:OnLandedServer(true)
+        if inst.components.um_ripples and RobustFloodCheck(inst) then
+            inst.components.um_ripples:OnLandedServer(true)
             inst:Show()
             ToggleWormMoveSymbols(inst, false)
         end
         attackstate_onenter(inst, ...)
     end
     attackstate.onexit = function(inst)
-        if inst.components.umripples and RobustFloodCheck(inst) then
-            inst.components.umripples:OnNoLongerLandedServer()
+        if inst.components.um_ripples and RobustFloodCheck(inst) then
+            inst.components.um_ripples:OnNoLongerLandedServer()
             inst:Hide()
             ToggleWormMoveSymbols(inst, true)
         end
@@ -311,15 +311,15 @@ end)
 local _RaiseFlyingCreature = RaiseFlyingCreature
 function RaiseFlyingCreature(inst, ...)
     _RaiseFlyingCreature(inst, ...)
-    if inst.components.umripples then
-        inst.components.umripples:OnNoLongerLandedServer()
+    if inst.components.um_ripples then
+        inst.components.um_ripples:OnNoLongerLandedServer()
     end
 end
 
 local _LandFlyingCreature = LandFlyingCreature
 function LandFlyingCreature(inst, ...)
     _LandFlyingCreature(inst, ...)
-    if inst.components.umripples and RobustFloodCheck(inst) then
-        inst.components.umripples:OnLandedServer(true)
+    if inst.components.um_ripples and RobustFloodCheck(inst) then
+        inst.components.um_ripples:OnLandedServer(true)
     end
 end

@@ -77,24 +77,23 @@ local function fn()
 
     inst.Transform:SetRotation(math.random() * 360)
 
-    inst:AddComponent("umripples")
-    inst.components.umripples.xscale = 0.5
-    inst.components.umripples.yscale = 0.5
-    inst.components.umripples.zscale = 0.5
-    --inst.components.um_ripples.horiz_offset = 0.1
-    --inst.components.um_ripples.should_parent_effect = true
+    inst:AddComponent("inspectable")
 
-    inst:AddComponent("pickable")
-    inst.components.pickable.picksound = "dontstarve/wilson/pickup_reeds"
+    local um_ripples = inst:AddComponent("um_ripples")
+    um_ripples.xscale = 0.5
+    um_ripples.yscale = 0.5
+    um_ripples.zscale = 0.5
+    --um_ripples.horiz_offset = 0.1
+    --um_ripples.should_parent_effect = true
 
-    inst.components.pickable:SetUp("zaspberry_lesser", TUNING.WORMLIGHT_PLANT_REGROW_TIME)
-    inst.components.pickable.onregenfn = onregenfn
-    inst.components.pickable.onpickedfn = onpickedfn
-    inst.components.pickable.makeemptyfn = makeemptyfn
+    local pickable = inst:AddComponent("pickable")
+    pickable.picksound = "dontstarve/wilson/pickup_reeds"
+    pickable:SetUp("zaspberry_lesser", TUNING.WORMLIGHT_PLANT_REGROW_TIME)
+    pickable.onregenfn = onregenfn
+    pickable.onpickedfn = onpickedfn
+    pickable.makeemptyfn = makeemptyfn
 
     inst:AddComponent("lootdropper")
-
-    inst:AddComponent("inspectable")
 
     inst.OnSave = onsave
     inst.OnLoad = onload
@@ -104,6 +103,7 @@ local function fn()
             inst:Remove()
         end
     end)
+
     MakeSmallPropagator(inst)
     MakeHauntableIgnite(inst)
     ---------------------

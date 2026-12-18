@@ -81,34 +81,34 @@ local function fn()
 
     inst.AnimState:SetBank("um_reeds_lunar")
     inst.AnimState:SetBuild("um_reeds_lunar")
-    
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
         return inst
     end
 
-    inst:AddComponent("umripples")
-    inst.components.umripples.xscale = 1.2
-    inst.components.umripples.yscale = 1.2
-    inst.components.umripples.zscale = 1.2
-    --inst.components.um_ripples.vert_offset = 0.1
-    --inst.components.um_ripples.should_parent_effect = true
+    inst:AddComponent("inspectable")
 
-    MakeMediumBurnable(inst)
-    inst.components.burnable:SetOnBurntFn(on_burnt)
+    local um_ripples = inst:AddComponent("um_ripples")
+    um_ripples.xscale = 1.2
+    um_ripples.yscale = 1.2
+    um_ripples.zscale = 1.2
+    --um_ripples.vert_offset = 0.1
+    --um_ripples.should_parent_effect = true
+
+    local burnable = MakeMediumBurnable(inst)
+    burnable:SetOnBurntFn(on_burnt)
     MakeMediumPropagator(inst)
 
-    inst:AddComponent("lootdropper")
-    inst.components.lootdropper:SetChanceLootTable("um_reeds_lunar")
+    local lootdropper = inst:AddComponent("lootdropper")
+    lootdropper:SetChanceLootTable("um_reeds_lunar")
 
     MakeHauntableWorkAndIgnite(inst)
 
     local color = 0.7 + math.random() * 0.3
     inst.AnimState:SetMultColour(color, color, color, 1)
 
-    inst:AddComponent("inspectable")
-    
     inst:DoTaskInTime(0,function(inst)
         if inst.components.timer:TimerExists("regrow") then
             RemoveWorkable(inst)

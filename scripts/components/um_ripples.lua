@@ -1,39 +1,39 @@
 local function onxscale(self, scale)
-    self.inst.replica.umripples:SetXScale(scale)
+    self.inst.replica.um_ripples:SetXScale(scale)
 end
 
 local function onyscale(self, scale)
-    self.inst.replica.umripples:SetYScale(scale)
+    self.inst.replica.um_ripples:SetYScale(scale)
 end
 
 local function onzscale(self, scale)
-    self.inst.replica.umripples:SetZScale(scale)
+    self.inst.replica.um_ripples:SetZScale(scale)
 end
 
 local function onvertoffset(self, offset)
     if offset then
-        self.inst.replica.umripples:SetVerticalOffset(offset)
+        self.inst.replica.um_ripples:SetVerticalOffset(offset)
     end
 end
 
 local function onbobpercent(self, bobpercent)
-    self.inst.replica.umripples.bob_percent:set(bobpercent)
+    self.inst.replica.um_ripples.bob_percent:set(bobpercent)
 end
 
 local function onsize(self, sizetype)
-    self.inst.replica.umripples.size:set(sizetype)
+    self.inst.replica.um_ripples.size:set(sizetype)
 end
 
 local function onshouldparenteffect(self, parenteffect)
-    self.inst.replica.umripples.should_parent_effect:set(parenteffect)
+    self.inst.replica.um_ripples.should_parent_effect:set(parenteffect)
 end
 
 local function onlanded(self, landed)
-    self.inst.replica.umripples:IsLanded(landed)
+    self.inst.replica.um_ripples:IsLanded(landed)
 end
 
 local function OnMountedDismounted(inst, data)
-    inst.components.umripples:ShouldChangeToRiding(inst.components.rider:IsRiding())
+    inst.components.um_ripples:ShouldChangeToRiding(inst.components.rider:IsRiding())
 end
 
 ---------------------------
@@ -58,7 +58,7 @@ local um_flood_speed_immune_TAGS = ConcatArrays({"turfrunner_279", "turfrunner_2
 
 local function IsSpeedImmune(inst, noturfrunner)
     return inst:HasAnyTag(noturfrunner and um_flood_speed_immune_no_turfrunner_TAGS or um_flood_speed_immune_TAGS) or inst:HasTag("merm") and not inst:HasTag("mermdisguise")
-        or inst.components.moistureimmunity ~= nil or inst.components.umripples.speed_immune ~= nil
+        or inst.components.moistureimmunity ~= nil or inst.components.um_ripples.speed_immune ~= nil
 end
 
 local function RobustFloodCheck(inst) -- For players, check to see if they're on the edge of a tile, you can walk on the "Void" to avoid the effects of the tile you're standing on, similar to spider webbings
@@ -164,8 +164,8 @@ local function ToggleFloodCheck(inst, toggle)
     local wormormole = inst:HasTag("worm") or inst.prefab == "mole"
     if toggle then
         if not inst.um_floodchecked then
-            if inst.components.umripples and not wormormole then --AXE check if should update ripples
-                inst.components.umripples:OnLandedServer(true)
+            if inst.components.um_ripples and not wormormole then --AXE check if should update ripples
+                inst.components.um_ripples:OnLandedServer(true)
             elseif wormormole then
                 inst:Hide()
                 SpawnPrefab("splash_green").Transform:SetPosition(inst.Transform:GetWorldPosition())
@@ -182,8 +182,8 @@ local function ToggleFloodCheck(inst, toggle)
                 inst.um_flood_moisture_ramp:Cancel()
                 inst.um_flood_moisture_ramp = nil
             end
-            if inst.components.umripples and not wormormole then --AXE check if should update ripples
-                inst.components.umripples:OnNoLongerLandedServer()
+            if inst.components.um_ripples and not wormormole then --AXE check if should update ripples
+                inst.components.um_ripples:OnNoLongerLandedServer()
             elseif wormormole then
                 inst:Show()
                 if inst.um_worm_bubble_task then
@@ -198,11 +198,11 @@ local function ToggleFloodCheck(inst, toggle)
 end
 
 local function ToggleFloodCheckUpdating(inst, toggle)
-    local umripples = inst.components.umripples
+    local um_ripples = inst.components.um_ripples
     if toggle then
-        inst:StartUpdatingComponent(umripples)
+        inst:StartUpdatingComponent(um_ripples)
     else
-        inst:StopUpdatingComponent(umripples)
+        inst:StopUpdatingComponent(um_ripples)
         ToggleFloodCheck(inst)
     end
 end
@@ -215,7 +215,7 @@ local function OnRespawnedFromGhost(inst)
     ToggleFloodCheckUpdating(inst, true)
 end
 
-local Umripples = Class(function(self, inst)
+local Ripples = Class(function(self, inst)
     self.inst = inst
 
     self.ismastersim = TheNet:GetIsMasterSimulation()
@@ -270,7 +270,7 @@ nil,
     is_landed = onlanded,
 })
 
-function Umripples:ShouldChangeToRiding(riding)
+function Ripples:ShouldChangeToRiding(riding)
     if riding == true then --AXE Player gets beefalo FX
         self.xscale = 3
         self.yscale = 3
@@ -284,7 +284,7 @@ function Umripples:ShouldChangeToRiding(riding)
     end
 end
 
-function Umripples:ResizeTarget(resize_target)
+function Ripples:ResizeTarget(resize_target)
     local resize = resize_target
     if not (resize[1] and resize[2] and resize[3]) then return end
     self.xscale = resize[1]/100
@@ -295,20 +295,20 @@ function Umripples:ResizeTarget(resize_target)
     end
 end
 
-function Umripples:SetIsObstacle(bool)
+function Ripples:SetIsObstacle(bool)
     self.is_obstable = bool ~= false
 end
 
 --small/med/large
-function Umripples:SetSize(size)
+function Ripples:SetSize(size)
     self.size = size
 end
 
-function Umripples:SetVerticalOffset(offset)
+function Ripples:SetVerticalOffset(offset)
     self.vert_offset = offset
 end
 
-function Umripples:SetScale(scale)
+function Ripples:SetScale(scale)
     if scale then
         if type(scale) == "table" then
             self.xscale = scale[1]
@@ -322,41 +322,41 @@ function Umripples:SetScale(scale)
     end
 end
 
-function Umripples:SetBankSwapOnFloat(should_bank_swap, float_index, swap_data)
+function Ripples:SetBankSwapOnFloat(should_bank_swap, float_index, swap_data)
     self.do_bank_swap = should_bank_swap
     self.float_index = float_index or 1
     self.swap_data = swap_data
 end
 
-function Umripples:SetSwapData(swap_data)
+function Ripples:SetSwapData(swap_data)
     self.swap_data = swap_data
 end
 
 --[[local function CheckForY0(inst)
     local x,y,z = inst.Transform:GetWorldPosition()
-    if y < 0.6 and inst.components.umripples then
+    if y < 0.6 and inst.components.um_ripples then
         inst.Transform:SetPosition(x, 0, z)
         if inst.Physics then
             inst.Physics:Stop()
         end
-        inst.components.umripples:OnLandedServer()
+        inst.components.um_ripples:OnLandedServer()
         if inst.falling then
             inst.falling:Cancel()
             inst.falling = nil
         end
-        if inst.umripples_falling then
-            inst.umripples_falling:Cancel()
-            inst.umripples_falling = nil
+        if inst.um_ripples_falling then
+            inst.um_ripples_falling:Cancel()
+            inst.um_ripples_falling = nil
         end
     end
 end]]
 
-function Umripples:ShouldShowEffect()
+function Ripples:ShouldShowEffect()
     local x,y,z = self.inst.Transform:GetWorldPosition()
     if TheWorld.Map:GetTileAtPoint(x, 0, z) == WORLD_TILES.UM_FLOODWATER_GROTTO and not (self.inst.sg and self.inst.sg:HasStateTag("flying")) then
         --[[if y > 0 and self.inst.components.inventoryitem then
-            if not self.inst.umripples_falling then
-                self.inst.umripples_falling = self.inst:DoPeriodicTask(FRAMES, CheckForY0)
+            if not self.inst.um_ripples_falling then
+                self.inst.um_ripples_falling = self.inst:DoPeriodicTask(FRAMES, CheckForY0)
             end
             return false
         else]]
@@ -365,11 +365,11 @@ function Umripples:ShouldShowEffect()
     end
 end
 
-function Umripples:IsFloating()
+function Ripples:IsFloating()
     return self.showing_effect
 end
 
-function Umripples:SwitchToFloatAnim()
+function Ripples:SwitchToFloatAnim()
     if self.do_bank_swap then
         if self.float_index < 0 then
             self.inst.AnimState:SetBankAndPlayAnimation("floating_item", "left")
@@ -391,7 +391,7 @@ function Umripples:SwitchToFloatAnim()
     end
 end
 
-function Umripples:OnLandedServer(forced)
+function Ripples:OnLandedServer(forced)
     if not self.showing_effect and (self:ShouldShowEffect() or forced) then
         -- If something lands in a place where the water effect should be shown, and it has an inventory component,
         -- update the inventory component to represent the associated wetness.
@@ -415,7 +415,7 @@ function Umripples:OnLandedServer(forced)
             splash.Transform:SetPosition(pos.x, splash ~= "splash_green" and pos.y or 0, pos.z)
         end
 
-        self.inst:PushEvent("umripples_startfloating")
+        self.inst:PushEvent("um_ripples_startfloating")
         self.is_landed = true
         self.showing_effect = true
 
@@ -423,7 +423,7 @@ function Umripples:OnLandedServer(forced)
     end
 end
 
-function Umripples:SwitchToDefaultAnim(force_switch)
+function Ripples:SwitchToDefaultAnim(force_switch)
     if self.do_bank_swap or force_switch then
         local bank = self.swap_data ~= nil and self.swap_data.bank or self.inst.prefab
         local anim = self.swap_data ~= nil and self.swap_data.anim or "idle"
@@ -435,10 +435,10 @@ function Umripples:SwitchToDefaultAnim(force_switch)
     end
 end
 
-function Umripples:OnNoLongerLandedServer()
-    --[[if self.inst.umripples_falling then
-        self.inst.umripples_falling:Cancel()
-        self.inst.umripples_falling = nil
+function Ripples:OnNoLongerLandedServer()
+    --[[if self.inst.um_ripples_falling then
+        self.inst.um_ripples_falling:Cancel()
+        self.inst.um_ripples_falling = nil
     end]]
     if self.showing_effect then
         self.is_landed = false
@@ -448,16 +448,16 @@ function Umripples:OnNoLongerLandedServer()
     end
 end
 
-function Umripples:OnEntitySleep()
+function Ripples:OnEntitySleep()
     if self.inst.components.locomotor then self.inst:StopUpdatingComponent(self) end
 end
 
-function Umripples:OnEntityWake()
+function Ripples:OnEntityWake()
     if self.inst.components.locomotor then self.inst:StartUpdatingComponent(self) end
 end
 
-function Umripples:OnUpdate(dt)
+function Ripples:OnUpdate(dt)
     ToggleFloodCheck(self.inst, not self.inst:IsInLimbo() and RobustFloodCheck(self.inst))
 end
 
-return Umripples
+return Ripples

@@ -170,7 +170,7 @@ local function OnExplode(inst, target)
         end
     end
     inst.SoundEmitter:PlaySound("dontstarve/common/together/infection_burst")
-    inst.components.umripples:OnNoLongerLandedServer()
+    inst.components.um_ripples:OnNoLongerLandedServer()
     inst.AnimState:PlayAnimation("explode")
     local poof = SpawnPrefab("air_conditioner_smoke")
     poof.AnimState:SetMultColour(1, 1, .2, 1)

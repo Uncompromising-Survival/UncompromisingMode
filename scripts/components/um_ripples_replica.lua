@@ -1,33 +1,41 @@
-local Umripples = Class(function(self, inst)
+local function OnLandedDirty(inst)
+    local self = inst.replica.um_ripples
+    if not self then return end
+    if self._is_landed:value() then
+        self:OnLandedClient()
+    else
+        self:OnNoLongerLandedClient()
+    end
+end
+
+local function UpdateRipples(inst)
+    local self = inst.replica.um_ripples
+    if not self then return end
+    self:UpdateRippleFXTransform()
+end
+
+local Ripples = Class(function(self, inst)
     self.inst = inst
 
-    self.xscale = net_string(inst.GUID, "umripples.xscale")
-    self.yscale = net_string(inst.GUID, "umripples.yscale")
-    self.zscale = net_string(inst.GUID, "umripples.zscale")
-    self.vert_offset = net_string(inst.GUID, "umripples.vert_offset")
-    self.bob_percent = net_string(inst.GUID, "umripples.bob_percent")
-    self.size = net_string(inst.GUID, "umripples.size")
-    self.should_parent_effect = net_bool(inst.GUID, "umripples.should_parent_effect")
-    self._is_landed = net_bool(inst.GUID, "umripples._is_landed", "landeddirty")
-    self.update_ripples = net_event(inst.GUID, "umripples.update_ripples")
+    self.xscale = net_string(inst.GUID, "um_ripples.xscale")
+    self.yscale = net_string(inst.GUID, "um_ripples.yscale")
+    self.zscale = net_string(inst.GUID, "um_ripples.zscale")
+    self.vert_offset = net_string(inst.GUID, "um_ripples.vert_offset")
+    self.bob_percent = net_string(inst.GUID, "um_ripples.bob_percent")
+    self.size = net_string(inst.GUID, "um_ripples.size")
+    self.should_parent_effect = net_bool(inst.GUID, "um_ripples.should_parent_effect")
+    self._is_landed = net_bool(inst.GUID, "um_ripples._is_landed", "landeddirty")
+    self.update_ripples = net_event(inst.GUID, "um_ripples.update_ripples")
 
     if not TheNet:IsDedicated() then
-        self.inst:ListenForEvent("landeddirty", function()
-            if self._is_landed:value() then
-                self:OnLandedClient()
-            else
-                self:OnNoLongerLandedClient()
-            end
-        end)
-        self.inst:ListenForEvent("umripples.update_ripples", function()
-            self:UpdateRippleFXTransform()
-        end)
+        self.inst:ListenForEvent("landeddirty", OnLandedDirty)
+        self.inst:ListenForEvent("um_ripples.update_ripples", UpdateRipples)
     end
 
     self.showing_effect = false
 end)
 
-function Umripples:UpdateRippleFXTransform()
+function Ripples:UpdateRippleFXTransform()
     local front_fx, back_fx = self.front_fx, self.back_fx
     local xscale, yscale, zscale = self.xscale and self.xscale:value() and tonumber(self.xscale:value()), self.yscale and self.yscale:value() and tonumber(self.yscale:value()), self.zscale and self.zscale:value() and tonumber(self.zscale:value())
     if front_fx then
@@ -47,40 +55,40 @@ function Umripples:UpdateRippleFXTransform()
     end
 end
 
-function Umripples:IsLanded(islanded)
+function Ripples:IsLanded(islanded)
     self._is_landed:set(islanded)
 end
 
-function Umripples:SetIsObstacle(bool)
+function Ripples:SetIsObstacle(bool)
     self.is_obstable = bool ~= false
 end
 
 --small/med/large
-function Umripples:SetSize(size)
+function Ripples:SetSize(size)
     self.size = size
 end
 
-function Umripples:SetVerticalOffset(offset)
+function Ripples:SetVerticalOffset(offset)
     self.vert_offset:set(offset)
     self.update_ripples:push()
 end
 
-function Umripples:SetXScale(scale)
+function Ripples:SetXScale(scale)
     self.xscale:set(scale)
     self.update_ripples:push()
 end
 
-function Umripples:SetYScale(scale)
+function Ripples:SetYScale(scale)
     self.yscale:set(scale)
     self.update_ripples:push()
 end
 
-function Umripples:SetZScale(scale)
+function Ripples:SetZScale(scale)
     self.zscale:set(scale)
     self.update_ripples:push()
 end
 
-function Umripples:AttachEffect(effect)
+function Ripples:AttachEffect(effect)
     if self.should_parent_effect and self.should_parent_effect:value() then
         effect.entity:SetParent(self.inst.entity)
         effect.Transform:SetPosition(0, self.vert_offset and self.vert_offset:value() and tonumber(self.vert_offset:value()) or 0, 0)
@@ -92,11 +100,11 @@ function Umripples:AttachEffect(effect)
     effect.Transform:SetScale(self.xscale and self.xscale:value(), self.yscale and self.yscale:value(), self.zscale and self.zscale:value())
 end
 
-function Umripples:IsFloating()
+function Ripples:IsFloating()
     return self.showing_effect
 end
 
-function Umripples:OnLandedClient()
+function Ripples:OnLandedClient()
     self.showing_effect = true
     if self.front_fx == nil then
         self.front_fx = SpawnPrefab("float_fx_front")
@@ -113,7 +121,7 @@ function Umripples:OnLandedClient()
     self.inst.AnimState:SetFloatParams(-.05, 1, self.bob_percent and self.bob_percent:value() and tonumber(self.bob_percent:value()) or 0)
 end
 
-function Umripples:OnNoLongerLandedClient()
+function Ripples:OnNoLongerLandedClient()
     self.showing_effect = false
     self.inst.AnimState:SetFloatParams(0, 0, 0)
 
@@ -127,4 +135,4 @@ function Umripples:OnNoLongerLandedClient()
     end
 end
 
-return Umripples
+return Ripples
