@@ -545,7 +545,7 @@ AddStategraphPostInit("wilson", function(inst)
             end,
 
             onexit = function(inst)
-                if not inst.components.playercontroller ~= nil then
+                if inst.components.playercontroller ~= nil then
                     inst.components.playercontroller:Enable(true)
                 end
             end,
@@ -598,7 +598,7 @@ AddStategraphPostInit("wilson", function(inst)
             end,
 
             onexit = function(inst)
-                if not inst.components.playercontroller ~= nil then
+                if inst.components.playercontroller ~= nil then
                     inst.components.playercontroller:Enable(true)
                 end
             end,
