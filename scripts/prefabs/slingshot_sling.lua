@@ -48,7 +48,7 @@ local function OnUnequip(inst, owner)
     if inst._owner ~= nil then
         inst._owner = nil
     end
-	
+
     owner.AnimState:Hide("ARM_carry")
     owner.AnimState:Show("ARM_normal")
 
@@ -101,11 +101,11 @@ local function ReticuleMouseTargetFn(inst, mousepos)
         local dx = mousepos.x - x
         local dz = mousepos.z - z
         local l = dx * dx + dz * dz
-		
+
 		local dist = inst:GetDistanceSqToPoint(mousepos.x, 0, mousepos.z)
-		
+
 		inst.components.reticule.fadealpha = dist / 100
-		
+
         if l <= 0 then
             return inst.components.reticule.targetpos
         end
@@ -129,8 +129,8 @@ end
 local function LaunchSpit(inst, caster, target, shadow)
 	if caster ~= nil then
 		local x, y, z = caster.Transform:GetWorldPosition()
-		local ammo = shadow ~= nil and "slingshotammo_shadow_proj_secondary" or inst.components.weapon.projectile.."_secondary"
-		
+		local ammo = shadow ~= nil and "um_slingshotammo_shadow_proj" or UMCommonFns.GetWixieSlingshotAmmo(inst.components.weapon.projectile)
+
 		if ammo ~= nil then
 			local targetpos = target:GetPosition()
 			targetpos.y = 0.5
@@ -138,14 +138,14 @@ local function LaunchSpit(inst, caster, target, shadow)
 			local projectile = SpawnPrefab(ammo)
 			projectile.Transform:SetPosition(x, y, z)
 			projectile.powerlevel = inst.powerlevel
-				
+
 			if projectile.components.complexprojectile ~= nil then
 				local theta = caster.Transform:GetRotation()
 				theta = theta*DEGREES
-		
+
 				local dx = targetpos.x - x
 				local dz = targetpos.z - z
-					
+
 				--local rangesq = (dx * dx + dz * dz) / 1.2
 				local rangesq = dx * dx + dz * dz
 				local maxrange = TUNING.FIRE_DETECTOR_RANGE * 2
@@ -158,12 +158,12 @@ local function LaunchSpit(inst, caster, target, shadow)
 				projectile.components.complexprojectile:Launch(targetpos, caster, caster)
 				projectile.components.complexprojectile:SetLaunchOffset(Vector3(1.5, 1.5, 0))
 			else
-				if ammo == "slingshotammo_moonglass_proj_secondary" then
+				if ammo == "um_slingshotammo_moonglass_proj" then
 					projectile.components.projectile:SetSpeed(10 + 10 * projectile.powerlevel)
 				else
 					projectile.components.projectile:SetSpeed(10 + 10 * projectile.powerlevel)
 				end
-					
+
 				projectile.components.projectile:Throw(caster, target, caster)
 			end
 		end
@@ -231,7 +231,7 @@ local function createlight(inst, user)
 		user.SoundEmitter:KillSound("twirl")
 		inst._wheel:SetSpinning(false)
 		
-		local ammo = inst.components.weapon.projectile and inst.components.weapon.projectile.."_secondary"
+		local ammo = inst.components.weapon.projectile and inst.components.weapon.projectile..""
 		local owner = inst.components.inventoryitem.owner
 
 		if owner ~= nil and owner.wixiepointx ~= nil then
@@ -239,7 +239,7 @@ local function createlight(inst, user)
 				inst.SoundEmitter:PlaySound("rifts/lunarthrall/attack")
 				inst.SoundEmitter:PlaySound("dontstarve/common/whip_small")
 				
-				if ammo == "slingshotammo_shadow_proj_secondary" then
+				if ammo == "um_slingshotammo_shadow_proj" then
 					local xmod = owner.wixiepointx
 					local zmod = owner.wixiepointz
 				

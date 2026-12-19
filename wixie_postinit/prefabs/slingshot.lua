@@ -45,7 +45,7 @@ end
 
 --[[
 local function createlight(staff, target, pos)
-    local ammo = staff.components.weapon.projectile.."_secondary"
+    local ammo = staff.components.weapon.projectile..""
     local spittarget = SpawnPrefab("lavaspit_target")
     
     if ammo ~= nil then
@@ -68,17 +68,17 @@ end]]
 local function LaunchSpit(inst, caster, target, shadow)
     if caster ~= nil then
         local x, y, z = caster.Transform:GetWorldPosition()
-        local ammo = shadow ~= nil and "slingshotammo_shadow_proj_secondary" or inst.components.weapon.projectile .. "_secondary"
+        local ammo = shadow ~= nil and "um_slingshotammo_shadow_proj" or UMCommonFns.GetWixieSlingshotAmmo(inst.components.weapon.projectile)
 
         if ammo ~= nil then
-            if ammo == "slingshotammo_spread_proj_secondary" and inst.powerlevel >= 2 then --spread ammo is not a thing, im just removing the spread from rock ammo
+            if ammo == "um_slingshotammo_spread_proj" and inst.powerlevel >= 2 then --spread ammo is not a thing, im just removing the spread from rock ammo
                 for i = 1, 5 do
                     local targetpos = target:GetPosition()
                     targetpos.x = targetpos.x + math.random(-2.2, 2.2)
                     targetpos.y = 0.5
                     targetpos.z = targetpos.z + math.random(-2.2, 2.2)
 
-                    local projectile = SpawnPrefab("slingshotammo_spread_proj_secondary")
+                    local projectile = SpawnPrefab("um_slingshotammo_spread_proj")
                     projectile.Transform:SetPosition(x, y, z)
                     projectile.powerlevel = inst.powerlevel / 4
                     projectile.Transform:SetScale(0.7, 0.7, 0.7)
@@ -117,7 +117,7 @@ local function LaunchSpit(inst, caster, target, shadow)
                     projectile.components.complexprojectile:Launch(targetpos, caster, caster)
                     projectile.components.complexprojectile:SetLaunchOffset(Vector3(1.5, 1.5, 0))
                 else
-                    if ammo == "slingshotammo_moonglass_proj_secondary" then
+                    if ammo == "um_slingshotammo_moonglass_proj" then
                         projectile.components.projectile:SetSpeed(20)
                     else
                         projectile.components.projectile:SetSpeed(10 + 10 * projectile.powerlevel)
@@ -152,12 +152,12 @@ end
 
 local function createlight(inst, target, pos)
     --if caster.sg.currentstate.name == "slingshot_cast" then
-    local ammo = inst.components.weapon.projectile and inst.components.weapon.projectile .. "_secondary"
+    local ammo = inst.components.weapon.projectile and inst.components.weapon.projectile .. ""
     local owner = inst.components.inventoryitem.owner
 
     if owner ~= nil and owner.wixiepointx ~= nil then
         if ammo ~= nil then
-            if ammo == "slingshotammo_shadow_proj_secondary" then
+            if ammo == "um_slingshotammo_shadow_proj" then
                 local xmod = owner.wixiepointx
                 local zmod = owner.wixiepointz
 

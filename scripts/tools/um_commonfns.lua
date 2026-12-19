@@ -272,4 +272,8 @@ function UMCommonFns.MegaFlareTimerReduction(time)
     end
 end
 
+function UMCommonFns.GetWixieSlingshotAmmo(ammo)
+    return ammo and not string.find(ammo, "um_") and "um_"..ammo or ammo
+end
+
 return UMCommonFns

@@ -659,7 +659,7 @@ local states =
                             player.components.builder:UnlockRecipe("the_real_charles_t_horse")
                             
                             if player:HasTag("troublemaker") then
-                                player.components.builder:UnlockRecipe("slingshotammo_shadow")
+                                player.components.builder:UnlockRecipe("um_slingshotammo_shadow")
                             end
 
                             if player.components.talker then

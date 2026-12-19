@@ -1107,7 +1107,7 @@ for _, v in ipairs(ammo) do
 
     local prefabs = { "shatter" }
     table.insert(prefabs, v.impactfx)
-    table.insert(ammo_prefabs, Prefab(v.name .. "_proj_secondary", function() return projectile_fn(v) end, assets, prefabs))
+    table.insert(ammo_prefabs, Prefab("um_"..v.name .. "_proj", function() return projectile_fn(v) end, assets, prefabs))
 end
 
 return unpack(ammo_prefabs)

@@ -403,7 +403,7 @@ local function OnHit_Flare(inst, attacker, target)
 	
 	local x, y, z = target.Transform:GetWorldPosition()
 	
-    local flare = SpawnPrefab("slingshotammo_flare_projectile")
+    local flare = SpawnPrefab("um_slingshotammo_flare_projectile")
     flare.Transform:SetPosition(x, y, z)
 	flare.igniteradius = inst.powerlevel + 1
     flare.planar_ammo = inst.planar_ammo
@@ -1112,22 +1112,22 @@ local function flareprojectilefn()
     return inst
 end
 
-return Prefab("slingshotammo_limestone", limestone_fn, assets, prefabs),
-    Prefab("slingshotammo_limestone_proj_secondary", limestoneproj_fn, assets, prefabs),
-    Prefab("slingshotammo_limestone_impact", impactlimestonefn, assets, prefabs),
-    Prefab("slingshotammo_tar", tar_fn, assets, prefabs),
-    Prefab("slingshotammo_tar_proj_secondary", tarproj_fn, assets, prefabs),
-    Prefab("slingshotammo_tar_impact", impacttarfn, assets, prefabs),
-    Prefab("slingshotammo_obsidian", obsidian_fn, assets, prefabs),
-    Prefab("slingshotammo_obsidian_proj_secondary", obsidianproj_fn, assets, prefabs),
-    Prefab("slingshotammo_obsidian_impact", impactobsidianfn, assets, prefabs),
-    Prefab("coconut_proj_secondary", coconutproj_fn, assets, prefabs),
-    Prefab("slingshotammo_coconut_impact", impactcoconutfn, assets, prefabs),
-    Prefab("slingshotammo_insanity", insanity_fn, assets, prefabs),
-    Prefab("slingshotammo_insanity_proj_secondary", insanityproj_fn, assets, prefabs),
-    Prefab("slingshotammo_lunarvine", lunarvine_fn, assets, prefabs),
-    Prefab("slingshotammo_lunarvine_proj_secondary", lunarvineproj_fn, assets, prefabs),
-    Prefab("slingshotammo_flare", flare_fn, assets, prefabs),
-    Prefab("slingshotammo_flare_proj_secondary", flareproj_fn, assets, prefabs),
-    Prefab("slingshotammo_flare_projectile", flareprojectilefn, assets, prefabs),
-    Prefab("slingshotammo_cherrift_proj_secondary", cherryproj_fn, assets, prefabs)
+return Prefab("um_slingshotammo_limestone", limestone_fn, assets, prefabs),
+    Prefab("um_slingshotammo_limestone_proj", limestoneproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_limestone_impact", impactlimestonefn, assets, prefabs),
+    Prefab("um_slingshotammo_tar", tar_fn, assets, prefabs),
+    Prefab("um_slingshotammo_tar_proj", tarproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_tar_impact", impacttarfn, assets, prefabs),
+    Prefab("um_slingshotammo_obsidian", obsidian_fn, assets, prefabs),
+    Prefab("um_slingshotammo_obsidian_proj", obsidianproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_obsidian_impact", impactobsidianfn, assets, prefabs),
+    Prefab("um_coconut_proj", coconutproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_coconut_impact", impactcoconutfn, assets, prefabs),
+    Prefab("um_slingshotammo_insanity", insanity_fn, assets, prefabs),
+    Prefab("um_slingshotammo_insanity_proj", insanityproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_lunarvine", lunarvine_fn, assets, prefabs),
+    Prefab("um_slingshotammo_lunarvine_proj", lunarvineproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_flare", flare_fn, assets, prefabs),
+    Prefab("um_slingshotammo_flare_proj", flareproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_flare_projectile", flareprojectilefn, assets, prefabs),
+    Prefab("um_slingshotammo_cherrift_proj", cherryproj_fn, assets, prefabs)

@@ -575,7 +575,7 @@ local function OnHit_Rubber(inst, attacker, target)
         for i, v in ipairs(ents) do
             if v ~= target and (v:HasTag("bird_mutant") or not v:HasTag("bird")) then
                 if not (v.components.follower ~= nil and v.components.follower:GetLeader() ~= nil and v.components.follower:GetLeader():HasTag("player")) then
-                    local rubberband = SpawnPrefab("slingshotammo_rubber_rebound")
+                    local rubberband = SpawnPrefab("um_slingshotammo_rubber_rebound")
                     rubberband.Transform:SetPosition(target.Transform:GetWorldPosition())
                     rubberband.components.projectile:Throw(inst, v, attacker)
                     rubberband.components.projectile:SetHoming(true)
@@ -668,7 +668,7 @@ local function OnHit_Goop(inst, attacker, target)
 
         local x, y, z = target.Transform:GetWorldPosition()
         local playerdetected = false
-        local goop = SpawnPrefab("slingshotammo_goop_proj_secondary")
+        local goop = SpawnPrefab("um_slingshotammo_goop_proj")
 
         local players = TheSim:FindEntities(x, y, z, 10, { "_combat" }, { "noclaustrophobia", "playerghost", "webbedcreature", "bee" }, { "companion", "player" })
         local ents = TheSim:FindEntities(x, y, z, 10, { "_combat" }, GOOP_EXCLUDE_TAGS)
@@ -730,7 +730,7 @@ local function OnHit_Slime(inst, attacker, target)
         ImpactFx(inst, attacker, target)
 
         local x, y, z = target.Transform:GetWorldPosition()
-        local hitfx = SpawnPrefab("slingshotammo_slime_impact")
+        local hitfx = SpawnPrefab("um_slingshotammo_slime_impact")
 
         if target.slingshot_slime ~= nil then
             target.slingshot_slime:Advance()
@@ -989,7 +989,7 @@ local function rubberproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Rubber)
 
-    inst.impactfx = "slingshotammo_rubber_impact"
+    inst.impactfx = "um_slingshotammo_rubber_impact"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_SLOW
 
@@ -1040,7 +1040,7 @@ local function moonrockproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_MoonRock)
 
-    inst.impactfx = "slingshotammo_moonrock_impact"
+    inst.impactfx = "um_slingshotammo_moonrock_impact"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_MARBLE
 
@@ -1220,7 +1220,7 @@ local function saltproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Salt)
 
-    inst.impactfx = "slingshotammo_salt_impact"
+    inst.impactfx = "um_slingshotammo_salt_impact"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_GOLD
 
@@ -1244,7 +1244,7 @@ local function goopproj_fn()
 
     inst.healinggoop = true
 
-    inst.impactfx = "slingshotammo_goop_impact"
+    inst.impactfx = "um_slingshotammo_goop_impact"
 
     inst.damage = 0
     inst.rebound = false
@@ -1264,7 +1264,7 @@ local function slimeproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Slime)
 
-    -- inst.impactfx = "slingshotammo_goop_impact"
+    -- inst.impactfx = "um_slingshotammo_goop_impact"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_ROCKS
 
@@ -1321,7 +1321,7 @@ local function OnHitLazy(inst, attacker, target)
     local x, y, z = inst.Transform:GetWorldPosition()
 
     SpawnPrefab("sand_puff_large_back").Transform:SetPosition(x, y - .1, z)
-    SpawnPrefab("slingshotammo_lazy_impact").Transform:SetPosition(x, y - .05, z)
+    SpawnPrefab("um_slingshotammo_lazy_impact").Transform:SetPosition(x, y - .05, z)
     SpawnPrefab("sand_puff_large_front").Transform:SetPosition(x, y, z)
 
     inst:Remove()
@@ -1765,7 +1765,7 @@ local function Rebound(inst, attacker, target)
                             end)
                         end
 
-                        local rubberband = SpawnPrefab("slingshotammo_rubber_rebound")
+                        local rubberband = SpawnPrefab("um_slingshotammo_rubber_rebound")
                         rubberband.Transform:SetPosition(target.Transform:GetWorldPosition())
 
                         rubberband.components.projectile:Throw(inst, v, attacker)
@@ -1822,7 +1822,7 @@ local function rebound()
 
     inst.maxbounces = 30
     inst.bouncecount = 0
-    inst.impactfx = "slingshotammo_rubber_impact"
+    inst.impactfx = "um_slingshotammo_rubber_impact"
 
     inst.persists = false
     inst:DoTaskInTime(2, inst.Remove)
@@ -2210,40 +2210,40 @@ local function shockscrap_rebound()
     return inst
 end
 
-return Prefab("slingshotammo_firecrackers", cracker_fn, assets, prefabs),
-    Prefab("slingshotammo_firecrackers_proj_secondary", crackerproj_fn, assets, prefabs),
+return Prefab("um_slingshotammo_firecrackers", cracker_fn, assets, prefabs),
+    Prefab("um_slingshotammo_firecrackers_proj", crackerproj_fn, assets, prefabs),
     Prefab("firecrackers_slingshot", fn, assets_firecrackers, prefabs_firecrackers),
     Prefab("slingshot_explode_firecrackers", crackerexplosion_fn, assets, prefabs),
-    Prefab(UM_CONFIG.WIXIE_WALTER and "um_slingshotammo_honey" or "um_slingshotammo_honey_null", honey_fn, assets, prefabs),
-    Prefab("um_slingshotammo_honey_proj_secondary", honeyproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_honey", honey_fn, assets, prefabs),
+    Prefab("um_slingshotammo_honey_proj", honeyproj_fn, assets, prefabs),
     Prefab("um_slingshotammo_honey_impact", impacthoneyfn, assets, prefabs),
-    Prefab("slingshotammo_goldshatter", impactgoldfn, assets, prefabs),
-    Prefab("slingshotammo_rubber", rubber_fn, assets, prefabs),
-    Prefab("slingshotammo_rubber_proj_secondary", rubberproj_fn, assets, prefabs),
-    Prefab("slingshotammo_rubber_impact", impactrubberfn, assets, prefabs),
-    Prefab("slingshotammo_rubber_rebound", rebound, assets, prefabs),
+    Prefab("um_slingshotammo_goldshatter", impactgoldfn, assets, prefabs),
+    Prefab("um_slingshotammo_rubber", rubber_fn, assets, prefabs),
+    Prefab("um_slingshotammo_rubber_proj", rubberproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_rubber_impact", impactrubberfn, assets, prefabs),
+    Prefab("um_slingshotammo_rubber_rebound", rebound, assets, prefabs),
     Prefab("slingshot_vortex", vortexfn, assets, prefabs),
-    Prefab("slingshotammo_tremor", tremor_fn, assets, prefabs),
-    Prefab("slingshotammo_tremor_proj_secondary", tremorproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_tremor", tremor_fn, assets, prefabs),
+    Prefab("um_slingshotammo_tremor_proj", tremorproj_fn, assets, prefabs),
     Prefab("slingshot_tremors", tremmorfn, assets, prefabs),
-    Prefab("slingshotammo_moonrock", moonrock_fn, assets, prefabs),
-    Prefab("slingshotammo_moonrock_proj_secondary", moonrockproj_fn, assets, prefabs),
-    Prefab("slingshotammo_moonrock_impact", impactmoonrockfn, assets, prefabs),
-    Prefab(UM_CONFIG.WIXIE_WALTER and "slingshotammo_moonglass" or "slingshotammo_moonglass_null", moonglass_fn, assets, prefabs),
-    Prefab("slingshotammo_moonglass_proj_secondary", moonglassproj_fn, assets, prefabs),
-    Prefab("slingshotammo_salt", salt_fn, assets, prefabs),
-    Prefab("slingshotammo_salt_proj_secondary", saltproj_fn, assets, prefabs),
-    Prefab("slingshotammo_salt_impact", impactsaltfn, assets, prefabs),
-    Prefab("slingshotammo_goop", goop_fn, assets, prefabs),
-    Prefab("slingshotammo_goop_proj_secondary", goopproj_fn, assets, prefabs),
-    Prefab("slingshotammo_goop_impact", impactgoopfn, assets, prefabs),
-    Prefab("slingshotammo_slime", slime_fn, assets, prefabs),
-    Prefab("slingshotammo_slime_impact", impactslimefn, assets, prefabs),
-    Prefab("slingshotammo_slime_proj_secondary", slimeproj_fn, assets, prefabs),
-    Prefab("slingshotammo_lazy", lazy_fn, assets, prefabs),
-    Prefab("slingshotammo_lazy_proj_secondary", lazyproj_fn, assets, prefabs),
-    Prefab("slingshotammo_lazy_impact", impactlazyfn, assets, prefabs),
-    Prefab("slingshotammo_shadow", shadow_fn, assets, prefabs),
-    Prefab("slingshotammo_shadow_proj_secondary", shadowproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_moonrock", moonrock_fn, assets, prefabs),
+    Prefab("um_slingshotammo_moonrock_proj", moonrockproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_moonrock_impact", impactmoonrockfn, assets, prefabs),
+    Prefab("um_slingshotammo_moonglass", moonglass_fn, assets, prefabs),
+    Prefab("um_slingshotammo_moonglass_proj", moonglassproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_salt", salt_fn, assets, prefabs),
+    Prefab("um_slingshotammo_salt_proj", saltproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_salt_impact", impactsaltfn, assets, prefabs),
+    Prefab("um_slingshotammo_goop", goop_fn, assets, prefabs),
+    Prefab("um_slingshotammo_goop_proj", goopproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_goop_impact", impactgoopfn, assets, prefabs),
+    Prefab("um_slingshotammo_slime", slime_fn, assets, prefabs),
+    Prefab("um_slingshotammo_slime_impact", impactslimefn, assets, prefabs),
+    Prefab("um_slingshotammo_slime_proj", slimeproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_lazy", lazy_fn, assets, prefabs),
+    Prefab("um_slingshotammo_lazy_proj", lazyproj_fn, assets, prefabs),
+    Prefab("um_slingshotammo_lazy_impact", impactlazyfn, assets, prefabs),
+    Prefab("um_slingshotammo_shadow", shadow_fn, assets, prefabs),
+    Prefab("um_slingshotammo_shadow_proj", shadowproj_fn, assets, prefabs),
     Prefab("wixie_shadowclone", shadowclone_fn, assets, prefabs),
-	Prefab("slingshotammo_scrapfeather_rebound", shockscrap_rebound)
+	Prefab("um_slingshotammo_scrapfeather_rebound", shockscrap_rebound)

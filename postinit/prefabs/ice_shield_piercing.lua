@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 --Putting UM prefabs here just for organization's sake so we know all of them.
 local pierces_iceshield = {
     "torch",
@@ -16,12 +16,10 @@ local pierces_iceshield = {
 
 local TOOLTIP = STRINGS.UNCOMP_TOOLTIP
 
-
 for k, v in ipairs(pierces_iceshield) do
     env.AddPrefabPostInit(v, function(inst)
         inst:AddTag("um_pierces_iceshield")
     end)
-
 
     if AllRecipes[v] ~= nil then
         if TOOLTIP[string.upper(v)] ~= nil then

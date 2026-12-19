@@ -208,7 +208,7 @@ local function LaunchSpit(inst, caster, target, fixedpowerlevel, ammo)
                 projectile.components.complexprojectile:Launch(targetpos, caster, caster)
                 projectile.components.complexprojectile:SetLaunchOffset(Vector3(1.5, 1.5, 0))
             else
-                if ammo == "slingshotammo_moonglass_proj_secondary" then
+                if ammo == "um_slingshotammo_moonglass_proj" then
                     projectile.components.projectile:SetSpeed(20)
                 else
                     projectile.components.projectile:SetSpeed(10 + 10 * projectile.powerlevel)
@@ -276,12 +276,12 @@ end
 local function Proxy_Shoot(inst, owner, fixedpowerlevel, shotcount)
     --if caster.sg.currentstate.name == "slingshot_cast" then
     if inst.gun_is_full then
-        local ammo = inst.shot_count == 1 and inst.loaded_projectile1 and inst.loaded_projectile1.."_secondary"
-                    or inst.shot_count == 2 and inst.loaded_projectile2 and inst.loaded_projectile2.."_secondary"
-                    or inst.shot_count == 3 and inst.loaded_projectile3 and inst.loaded_projectile3.."_secondary"
-                    or inst.shot_count == 4 and inst.loaded_projectile4 and inst.loaded_projectile4.."_secondary"
-                    or inst.shot_count == 5 and inst.loaded_projectile5 and inst.loaded_projectile5.."_secondary"
-                    or inst.shot_count == 6 and inst.loaded_projectile6 and inst.loaded_projectile6.."_secondary"
+        local ammo = inst.shot_count == 1 and UMCommonFns.GetWixieSlingshotAmmo(inst.loaded_projectile1)
+                    or inst.shot_count == 2 and UMCommonFns.GetWixieSlingshotAmmo(inst.loaded_projectile2)
+                    or inst.shot_count == 3 and UMCommonFns.GetWixieSlingshotAmmo(inst.loaded_projectile3)
+                    or inst.shot_count == 4 and UMCommonFns.GetWixieSlingshotAmmo(inst.loaded_projectile4)
+                    or inst.shot_count == 5 and UMCommonFns.GetWixieSlingshotAmmo(inst.loaded_projectile5)
+                    or inst.shot_count == 6 and UMCommonFns.GetWixieSlingshotAmmo(inst.loaded_projectile6)
                     or nil
         
         if ammo == nil then
@@ -309,7 +309,7 @@ local function Proxy_Shoot(inst, owner, fixedpowerlevel, shotcount)
             if ammo ~= nil then
                 inst.SoundEmitter:PlaySound("wixie/characters/wixie/jessie_shoot")
 
-                if ammo == "slingshotammo_shadow_proj_secondary" then
+                if ammo == "um_slingshotammo_shadow_proj" then
                     local xmod = owner.wixiepointx
                     local zmod = owner.wixiepointz
                 

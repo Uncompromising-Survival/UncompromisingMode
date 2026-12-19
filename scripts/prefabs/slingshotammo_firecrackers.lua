@@ -317,6 +317,6 @@ local function fn()
 end
 
 
-return Prefab("slingshotammo_firecrackers", inv_fn, assets, prefabs),
-		Prefab("slingshotammo_firecrackers_proj", projectile_fn, assets, prefabs),
+return Prefab("um_slingshotammo_firecrackers", inv_fn, assets, prefabs),
+		Prefab("um_slingshotammo_firecrackers_proj", projectile_fn, assets, prefabs),
 		Prefab("firecrackers_slingshot", fn, assets_firecrackers, prefabs_firecrackers)

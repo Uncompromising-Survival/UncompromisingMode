@@ -48,9 +48,9 @@ if GLOBAL.NAUGHTY_VALUE["ballphin"] ~= nil then
         "floral_bandage",
         "diseasecurebomb",
 
-        "slingshotammo_goop",
-        "slingshotammo_slime",
-        "slingshotammo_tremor",
+        "um_slingshotammo_goop",
+        "um_slingshotammo_slime",
+        "um_slingshotammo_tremor",
 
         -- Shadow Rifts
         "wathgrithr_shield_dreadstone",
@@ -99,10 +99,10 @@ if GLOBAL.NAUGHTY_VALUE["ballphin"] ~= nil then
     if UM_CONFIG.WIXIE_WALTER then
         SetRecipeIngredientsForGameTypes("slingshot_gnasher", RECIPE_GAME_TYPE.SW, { Ingredient("livinglog", 1), Ingredient("nightmarefuel", 2), Ingredient("mosquitosack_yellow", 2) }) --TODO: replace sacks with shark fins.
         SetRecipeIngredientsForGameTypes("slingshot_matilda", RECIPE_GAME_TYPE.SW, { Ingredient("ox_horn", 1), Ingredient("vine", 2), Ingredient("mosquitosack_yellow", 3) }) --TODO: replace sacks with shark fins.
-        SetRecipeIngredientsForGameTypes("slingshotammo_rubber", RECIPE_GAME_TYPE.SW, { Ingredient("mosquitosack_yellow", 1) }) --TODO: replace sacks with shark fins.
-        SetRecipeIngredientsForGameTypes("slingshotammo_tar", RECIPE_GAME_TYPE.SW, { Ingredient("tar", 1) })
-        SetRecipeIngredientsForGameTypes("slingshotammo_tar", RECIPE_GAME_TYPE.ROG, { Ingredient("sludge", 1) })
-        SetRecipeValidForGameTypes("slingshotammo_obsidian", { RECIPE_GAME_TYPE.SW })
+        SetRecipeIngredientsForGameTypes("um_slingshotammo_rubber", RECIPE_GAME_TYPE.SW, { Ingredient("mosquitosack_yellow", 1) }) --TODO: replace sacks with shark fins.
+        SetRecipeIngredientsForGameTypes("um_slingshotammo_tar", RECIPE_GAME_TYPE.SW, { Ingredient("tar", 1) })
+        SetRecipeIngredientsForGameTypes("um_slingshotammo_tar", RECIPE_GAME_TYPE.ROG, { Ingredient("sludge", 1) })
+        SetRecipeValidForGameTypes("um_slingshotammo_obsidian", { RECIPE_GAME_TYPE.SW })
     end
 
     SetRecipeIngredientsForGameTypes("portableboat_item", RECIPE_GAME_TYPE.SW, { Ingredient("mosquitosack_yellow", 2), Ingredient("rope", 2) }) --TODO: replace sacks with shark fins.

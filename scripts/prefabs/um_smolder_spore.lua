@@ -616,6 +616,6 @@ end
 return Prefab("um_smolder_spore", fn, nil, prefabs),
     MakePlacer("um_smolder_spore_placer", "um_pyre_nettles", "um_pyre_nettles", "pn1_idle"),
     Prefab("um_smolder_spore_pop", pop_fn, nil, prefabs),
-    Prefab("um_smolder_spore_proj_secondary", projectile_fn) -- Wixie slingshot projectile
+    Prefab("um_smolder_spore_proj", projectile_fn) -- Wixie slingshot projectile
 
 -- https://i.postimg.cc/CKQXJTLh/Live-Wilson-Reaction.png

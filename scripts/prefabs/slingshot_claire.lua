@@ -87,7 +87,7 @@ end
 local function LaunchSpit(inst, caster, target, shadow)
     if caster ~= nil then
         local x, y, z = caster.Transform:GetWorldPosition()
-        local ammo = shadow ~= nil and "slingshotammo_shadow_proj_secondary" or inst.components.weapon.projectile.."_secondary"
+        local ammo = shadow ~= nil and "um_slingshotammo_shadow_proj" or inst.components.weapon.projectile
         if ammo ~= nil then
             local targetpos = target:GetPosition()
             targetpos.y = 0.5
@@ -113,7 +113,7 @@ local function LaunchSpit(inst, caster, target, shadow)
                 complexprojectile:SetLaunchOffset(Vector3(1.5, 1.5, 0))
             else
                 local projectile_comp = projectile.components.projectile
-                if ammo == "slingshotammo_moonglass_proj_secondary" then
+                if ammo == "um_slingshotammo_moonglass_proj" then
                     projectile_comp:SetSpeed(10 + 10 * projectile.powerlevel)
                 else
                     projectile_comp:SetSpeed(10 + 10 * projectile.powerlevel)
@@ -187,13 +187,13 @@ local function createlight(inst, user)
     if inst.components.equippable.isequipped then
         user.SoundEmitter:KillSound("twirl")
         inst._wheel:SetSpinning(false)
-        local ammo = inst.components.weapon.projectile and inst.components.weapon.projectile.."_secondary"
+        local ammo = UMCommonFns.GetWixieSlingshotAmmo(inst.components.weapon.projectile)
         local owner = inst.components.inventoryitem.owner
         if owner ~= nil and owner.wixiepointx ~= nil then
             if ammo ~= nil then
                 inst.SoundEmitter:PlaySound("rifts/lunarthrall/attack")
                 inst.SoundEmitter:PlaySound("dontstarve/common/whip_small")
-                if ammo == "slingshotammo_shadow_proj_secondary" then
+                if ammo == "um_slingshotammo_shadow_proj" then
                     local xmod = owner.wixiepointx
                     local zmod = owner.wixiepointz
                     local pattern = false

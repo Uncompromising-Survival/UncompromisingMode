@@ -58,7 +58,7 @@ end
 
 local function LaunchSpit(inst, caster, target)
     local x, y, z = caster.Transform:GetWorldPosition()
-	local ammo = "slingshotammo_marble_proj_secondary"
+	local ammo = "slingshotammo_marble_proj"
 
 	local projectile = SpawnPrefab(ammo)
 	projectile.Transform:SetPosition(x, y, z)

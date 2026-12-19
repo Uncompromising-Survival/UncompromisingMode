@@ -118,7 +118,7 @@ end
 local function LaunchSpit(inst, caster, target, shadow)
     if caster ~= nil then
         local x, y, z = caster.Transform:GetWorldPosition()
-        local ammo = shadow ~= nil and "slingshotammo_shadow_proj_secondary" or inst.components.weapon.projectile.."_secondary"
+        local ammo = shadow ~= nil and "um_slingshotammo_shadow_proj" or inst.components.weapon.projectile
         
         if ammo ~= nil then
             local targetpos = target:GetPosition()
@@ -147,7 +147,7 @@ local function LaunchSpit(inst, caster, target, shadow)
                 projectile.components.complexprojectile:Launch(targetpos, caster, caster)
                 projectile.components.complexprojectile:SetLaunchOffset(Vector3(1.5, 1.5, 0))
             else
-                if ammo == "slingshotammo_moonglass_proj_secondary" then
+                if ammo == "um_slingshotammo_moonglass_proj" then
                     projectile.components.projectile:SetSpeed(20)
                 else
                     projectile.components.projectile:SetSpeed(10 + 10 * projectile.powerlevel)
@@ -181,12 +181,12 @@ end
 
 local function createlight(inst, target, pos)
     --if caster.sg.currentstate.name == "slingshot_cast" then
-        local ammo = inst.components.weapon.projectile and inst.components.weapon.projectile.."_secondary"
+        local ammo = inst.components.weapon.projectile and inst.components.weapon.projectile..""
         local owner = inst.components.inventoryitem.owner
 
         if owner ~= nil and owner.wixiepointx ~= nil then
             if ammo ~= nil then
-                if ammo == "slingshotammo_shadow_proj_secondary" then
+                if ammo == "um_slingshotammo_shadow_proj" then
                     local xmod = owner.wixiepointx
                     local zmod = owner.wixiepointz
                 
