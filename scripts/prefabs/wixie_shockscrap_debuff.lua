@@ -18,7 +18,7 @@ local function OnTick(inst, target, data)
 		for i, v in ipairs(ents) do
 			if v ~= target and (v:HasTag("bird_mutant") or not v:HasTag("bird")) then
 				if not (v.components.follower ~= nil and v.components.follower:GetLeader() ~= nil and v.components.follower:GetLeader():HasTag("player")) then
-					local rubberband = SpawnPrefab("slingshotammo_scrapfeather_rebound")
+					local rubberband = SpawnPrefab("um_slingshotammo_scrapfeather_rebound")
 					rubberband.Transform:SetPosition(target.Transform:GetWorldPosition())
 					rubberband.components.projectile:Throw(inst, v, inst)
 					rubberband.components.projectile:SetHoming(true)
