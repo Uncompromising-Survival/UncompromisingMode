@@ -552,7 +552,7 @@ local function limestoneproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Limestone)
 
-    inst.impactfx = "slingshotammo_limestone_impact"
+    inst.impactfx = "um_slingshotammo_limestone_impact"
 
     inst.damage = 34 * 1.25
 
@@ -571,7 +571,7 @@ local function tarproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Tar)
 
-    inst.impactfx = "slingshotammo_tar_impact"
+    inst.impactfx = "um_slingshotammo_tar_impact"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_SLOW
 
@@ -590,7 +590,7 @@ local function obsidianproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Obsidian)
 
-    inst.impactfx = "slingshotammo_obsidian_impact"
+    inst.impactfx = "um_slingshotammo_obsidian_impact"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_GOLD
 
@@ -609,7 +609,7 @@ local function insanityproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Insanity)
 
-    inst.impactfx = "slingshotammo_obsidian_impact"
+    inst.impactfx = "um_slingshotammo_obsidian_impact"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_GOLD
 
@@ -628,7 +628,7 @@ local function lunarvineproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_LunarVine)
 
-    inst.impactfx = "slingshotammo_obsidian_impact"
+    inst.impactfx = "um_slingshotammo_obsidian_impact"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_GOLD
 
@@ -691,7 +691,7 @@ local function coconutproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Coconut)
 
-    inst.impactfx = "slingshotammo_coconut_impact"
+    inst.impactfx = "um_slingshotammo_coconut_impact"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_GOLD
 
