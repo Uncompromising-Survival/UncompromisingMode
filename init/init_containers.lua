@@ -461,6 +461,8 @@ modparams.um_beegun =
     type = "hand_inv",
 }
 
+modparams.um_beegun_cherry = modparams.um_beegun
+
 modparams.um_flamethrower =
 {
     widget =
@@ -482,6 +484,8 @@ modparams.um_flamethrower =
     acceptsstacks = true,
     type = "hand_inv",
 }
+
+modparams.um_scrappylaser = modparams.um_flamethrower
 
 modparams.frigginbirdpail =
 {
@@ -688,6 +692,7 @@ modparams.um_sacred_chest = GLOBAL.deepcopy(containers.params.sacred_chest)
 modparams.um_sacred_chest.itemtestfn = NoIreplaceables
 
 modparams.sludge_sack = containers.params.piggyback
+modparams.sporepack = containers.params.piggyback
 
 local old_wsetup = containers.widgetsetup
 
@@ -829,8 +834,6 @@ end
 containers.params.um_cookpot_wagstaff.widget.buttoninfo.validfn = function(inst)
     return inst.replica.container ~= nil and inst.replica.container:IsFull()
 end
-
-
 
 containers.params.winona_toolbox =
 {

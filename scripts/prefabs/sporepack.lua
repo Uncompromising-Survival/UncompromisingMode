@@ -93,9 +93,6 @@ local function fn()
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("piggyback")
-        end
         return inst
     end
 
@@ -113,7 +110,7 @@ local function fn()
     waterproofer:SetEffectiveness(0)
 
     local container = inst:AddComponent("container")
-    container:WidgetSetup("piggyback")
+    container:WidgetSetup("sporepack")
 
     local preserver = inst:AddComponent("preserver")
     preserver:SetPerishRateMultiplier(PreserverRateFn)

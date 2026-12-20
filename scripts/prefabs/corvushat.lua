@@ -216,9 +216,6 @@ end
         inst.components.floater:SetScale(0.63)
 
         if not TheWorld.ismastersim then
-			inst.OnEntityReplicated = function(inst) 
-				inst.replica.container:WidgetSetup("corvushat") 
-			end
             return inst
         end
 

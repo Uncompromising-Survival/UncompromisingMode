@@ -337,7 +337,7 @@ local function fn()
 
     if not TheWorld.ismastersim then
 		inst.OnEntityReplicated = function(inst) 
-			inst.replica.container:WidgetSetup("matilda") 
+			inst.replica.container:WidgetSetup("matilda")
 		end
         return inst
     end

@@ -222,9 +222,6 @@ local function fn()
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("um_backpack_amuletuse")
-        end
         return inst
     end
 

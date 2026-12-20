@@ -11,7 +11,6 @@ local scrappylaserassets =
 
 local easing = require("easing") -- keep it for later?
 
-
 local function OnProjectileLaunched(inst, attacker, target)
     if inst.components.container ~= nil then
         local ammo_stack = inst.components.container:GetItemInSlot(1)
@@ -152,7 +151,6 @@ local function light_reticuletargetfn()
     return pos
 end
 
-
 local function onequip(inst, owner)
     owner.AnimState:OverrideSymbol("swap_object", inst.anims, inst.anims)
     owner.AnimState:Show("ARM_carry")
@@ -205,9 +203,6 @@ local function generalfn(anim, container_widget)
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup(container_widget)
-        end
         return inst
     end
 

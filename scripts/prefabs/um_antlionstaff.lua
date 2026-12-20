@@ -304,10 +304,6 @@ local function StaffFn()
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("um_antlionstaff")
-        end
-
         return inst
     end
 

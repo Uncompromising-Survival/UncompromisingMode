@@ -310,11 +310,6 @@ local function fn()
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst.OnEntityReplicated = function(inst)
-            if inst.replica.container ~= nil then
-                inst.replica.container:WidgetSetup("air_conditioner")
-            end
-        end
         return inst
     end
 

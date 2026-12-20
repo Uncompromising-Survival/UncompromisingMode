@@ -340,7 +340,7 @@ local function fn()
     if not TheWorld.ismastersim then
         inst.OnEntityReplicated = function(inst) 
             if inst.replica.container ~= nil then
-                inst.replica.container:WidgetSetup("slingshot") 
+                inst.replica.container:WidgetSetup("slingshot")
             end
         end
         return inst

@@ -180,9 +180,6 @@ local function fn(anim, name, swap, beetype)
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("um_beegun")
-        end
         return inst
     end
 
@@ -210,7 +207,7 @@ local function fn(anim, name, swap, beetype)
     weapon:SetProjectileOffset(1)
 
     local container = inst:AddComponent("container")
-    container:WidgetSetup("um_beegun")
+    container:WidgetSetup(name)
     container.canbeopened = false
     inst:ListenForEvent("itemget", OnAmmoLoaded)
     inst:ListenForEvent("itemlose", OnAmmoUnloaded)
