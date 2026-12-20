@@ -103,7 +103,7 @@ end)
 --AXE Mobs
 env.AddPrefabPostInitAny(function(inst)
     if not TheWorld.ismastersim then return end
-    if inst:HasAnyTag("_health", "animal", "epic", "monster") and not inst:HasAnyTag("shadow", "flying", "gestalt", "ghost") and not inst.prefab == "webbedcreature" then
+    if inst:HasAnyTag("_health", "animal", "epic", "monster") and not inst:HasAnyTag("shadow", "flying", "gestalt", "ghost") and inst.prefab ~= "webbedcreature" then
         local um_ripples = inst.components.um_ripples or inst:AddComponent("um_ripples")
         um_ripples.vert_offset = .2
     end
