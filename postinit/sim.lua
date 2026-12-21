@@ -187,6 +187,5 @@ function ErodeAway(inst, erode_time, ...)
     if inst.components.um_ripples then
         inst.components.um_ripples:Erode(erode_time or 1)
     end
-    local ret = _ErodeAway(inst, erode_time, ...)
-    return ret
+    return _ErodeAway(inst, erode_time, ...)
 end
