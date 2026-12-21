@@ -252,11 +252,6 @@ DESCRIBE.CRABCLAW = "Turns gems into power, just like it's predecessor."
 DESCRIBE.HAT_RATMASK = "Ha! A rat mask? How could I resist NOT wearing it?"
 
 DESCRIBE.WALRUS_CAMP_EMPTY = DESCRIBE.WALRUS_CAMP.EMPTY
-DESCRIBE.PIGKING_PIGGUARD = {
-    GUARD = DESCRIBE.PIGMAN.GUARD,
-    WEREPIG = DESCRIBE.PIGMAN.WEREPIG
-}
-DESCRIBE.PIGKING_PIGTORCH = DESCRIBE.PIGTORCH
 
 DESCRIBE.BIGHT = "Oooh, that's quite the horrifying display!"
 DESCRIBE.KNOOK = "It's far beyond salvaging and hungry for blood!"

@@ -245,10 +245,6 @@ DESCRIBE.CRABCLAW = "Big clampy claw!"
 DESCRIBE.HAT_RATMASK = "So many smells!"
 
 DESCRIBE.WALRUS_CAMP_EMPTY = DESCRIBE.WALRUS_CAMP.EMPTY
-DESCRIBE.PIGKING_PIGGUARD = {
-    GUARD = "Pigfolk stole royal guard idea! Not fair!!",
-    WEREPIG = DESCRIBE.PIGMAN.WEREPIG
-}
 
 DESCRIBE.BIGHT = "Glorp! Not broken enough!"
 DESCRIBE.KNOOK = "What wrong with them?!"
@@ -260,9 +256,6 @@ DESCRIBE.UM_PAWN_NIGHTMARE = "Don't like Ironfolk's noises."
 DESCRIBE.CAVE_ENTRANCE_SUNKDECID = DESCRIBE.CAVE_ENTRANCE
 DESCRIBE.CAVE_ENTRANCE_OPEN_SUNKDECID = DESCRIBE.CAVE_ENTRANCE_OPEN
 DESCRIBE.CAVE_EXIT_SUNKDECID = DESCRIBE.CAVE_EXIT
-
-DESCRIBE.PIGKING_PIGTORCH =
-"Flurmph, gonna make better fire sticks around better king!"
 
 DESCRIBE.ANCIENT_AMULET_RED = "Impy say it help my soul..?"
 DESCRIBE.UM_BEAR_TRAP = "\"Keep looking down\"? ...Glorp! Almost stepped on it!"

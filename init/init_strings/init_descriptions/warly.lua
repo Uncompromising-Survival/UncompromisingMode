@@ -245,11 +245,6 @@ DESCRIBE.CRABCLAW = "Theres not a whole lot of meat on this claw."
 DESCRIBE.HAT_RATMASK = "Goodness gracious, what an awful smell!"
 
 DESCRIBE.WALRUS_CAMP_EMPTY = DESCRIBE.WALRUS_CAMP.EMPTY
-DESCRIBE.PIGKING_PIGGUARD = {
-    GUARD = DESCRIBE.PIGMAN.GUARD,
-    WEREPIG = DESCRIBE.PIGMAN.WEREPIG
-}
-DESCRIBE.PIGKING_PIGTORCH = DESCRIBE.PIGTORCH
 
 DESCRIBE.BIGHT = "What a monstrous concoction!"
 DESCRIBE.KNOOK = "The horse is baked to it's core."

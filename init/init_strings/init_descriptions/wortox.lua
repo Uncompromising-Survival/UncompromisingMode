@@ -238,10 +238,6 @@ DESCRIBE.CRABCLAW = "Magic can be as intuitive as cramming gems into things."
 DESCRIBE.HAT_RATMASK = "A snout to place over your snout."
 
 DESCRIBE.WALRUS_CAMP_EMPTY = DESCRIBE.WALRUS_CAMP.EMPTY
-DESCRIBE.PIGKING_PIGGUARD = {
-    GUARD = DESCRIBE.PIGMAN.GUARD,
-    WEREPIG = DESCRIBE.PIGMAN.WEREPIG
-}
 
 DESCRIBE.BIGHT = "We should put it out of its misery."
 DESCRIBE.KNOOK = "A fellow hopper, assembled improper!"
@@ -253,8 +249,6 @@ DESCRIBE.UM_PAWN_NIGHTMARE = "It's meant to be a lure, I'm sure." -- rewrite thi
 DESCRIBE.CAVE_ENTRANCE_SUNKDECID = DESCRIBE.CAVE_ENTRANCE
 DESCRIBE.CAVE_ENTRANCE_OPEN_SUNKDECID = DESCRIBE.CAVE_ENTRANCE_OPEN
 DESCRIBE.CAVE_EXIT_SUNKDECID = DESCRIBE.CAVE_EXIT
-
-DESCRIBE.PIGKING_PIGTORCH = DESCRIBE.PIGTORCH
 
 DESCRIBE.ANCIENT_AMULET_RED = "The 'souls' in this are manmade. They're not souls at all!"
 DESCRIBE.UM_BEAR_TRAP = "A trap, left out in the open."
