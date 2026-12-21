@@ -84,7 +84,6 @@ local function fn()
     um_ripples.yscale = 0.5
     um_ripples.zscale = 0.5
     --um_ripples.horiz_offset = 0.1
-    --um_ripples.should_parent_effect = true
 
     local pickable = inst:AddComponent("pickable")
     pickable.picksound = "dontstarve/wilson/pickup_reeds"

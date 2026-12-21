@@ -41,7 +41,8 @@ env.AddPrefabPostInitAny(function(inst)
 
     if (inst:HasAnyTag("structure", "boulder", "plant") or inst.components.inventoryitem) and not inst.components.floater and not inst.um_ripple_blacklist then
         local um_ripples = inst.components.um_ripples or inst:AddComponent("um_ripples")
-        if inst.components.inventoryitem and not inst.components.floater then
+        if inst.components.inventoryitem then
+            um_ripples.bob_percent = 1
             um_ripples.vert_offset = .1
         end
     end
@@ -134,7 +135,7 @@ env.AddStategraphPostInit("wilson", function(inst)
         state.onenter = function(inst, ...)
             inst:DoTaskInTime(state_time_ent[iname], function(inst)
                 if RobustFloodCheck(inst) and inst.sg.currentstate.name == statenames[iname] then
-                    inst.components.um_ripples:ResizeTarget({250, 250, 250})
+                    inst.components.um_ripples:ResizeTarget({2.5, 2.5, 2.5})
                 end
             end)
             _onenter(inst, ...)
@@ -144,7 +145,7 @@ env.AddStategraphPostInit("wilson", function(inst)
         state.onexit = function(inst, ...)
             inst:DoTaskInTime(state_time_ext[iname], function(inst)
                 if RobustFloodCheck(inst) then
-                    inst.components.um_ripples:ResizeTarget({75, 100, 75})
+                    inst.components.um_ripples:ResizeTarget({.75, 1, .75})
                 end
             end)
             _onexit(inst, ...)

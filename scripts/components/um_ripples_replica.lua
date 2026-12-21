@@ -23,7 +23,6 @@ local Ripples = Class(function(self, inst)
     self.vert_offset = net_string(inst.GUID, "um_ripples.vert_offset")
     self.bob_percent = net_string(inst.GUID, "um_ripples.bob_percent")
     self.size = net_string(inst.GUID, "um_ripples.size")
-    self.should_parent_effect = net_bool(inst.GUID, "um_ripples.should_parent_effect")
     self._is_landed = net_bool(inst.GUID, "um_ripples._is_landed", "landeddirty")
     self.update_ripples = net_event(inst.GUID, "um_ripples.update_ripples")
 
@@ -89,14 +88,8 @@ function Ripples:SetZScale(scale)
 end
 
 function Ripples:AttachEffect(effect)
-    if self.should_parent_effect and self.should_parent_effect:value() then
-        effect.entity:SetParent(self.inst.entity)
-        effect.Transform:SetPosition(0, self.vert_offset and self.vert_offset:value() and tonumber(self.vert_offset:value()) or 0, 0)
-    else
-        local my_x, my_y, my_z = self.inst.Transform:GetWorldPosition()
-        effect.Transform:SetPosition(my_x, my_y + (self.vert_offset and self.vert_offset:value() and tonumber(self.vert_offset:value()) or 0), my_z)
-    end
-
+    effect.entity:SetParent(self.inst.entity)
+    effect.Transform:SetPosition(0, self.vert_offset and self.vert_offset:value() and tonumber(self.vert_offset:value()) or 0, 0)
     effect.Transform:SetScale(self.xscale and self.xscale:value(), self.yscale and self.yscale:value(), self.zscale and self.zscale:value())
 end
 
@@ -125,12 +118,16 @@ function Ripples:OnNoLongerLandedClient()
     self.showing_effect = false
     self.inst.AnimState:SetFloatParams(0, 0, 0)
 
-    if self.front_fx ~= nil and self.front_fx:IsValid() then
-        self.front_fx:Remove()
+    if self.front_fx then
+        if self.front_fx:IsValid() then
+            self.front_fx:Remove()
+        end
         self.front_fx = nil
     end
-    if self.back_fx ~= nil and self.back_fx:IsValid() then
-        self.back_fx:Remove()
+    if self.back_fx then
+        if self.back_fx:IsValid() then
+            self.back_fx:Remove()
+        end
         self.back_fx = nil
     end
 end

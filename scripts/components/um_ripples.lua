@@ -24,16 +24,20 @@ local function onsize(self, sizetype)
     self.inst.replica.um_ripples.size:set(sizetype)
 end
 
-local function onshouldparenteffect(self, parenteffect)
-    self.inst.replica.um_ripples.should_parent_effect:set(parenteffect)
-end
-
 local function onlanded(self, landed)
     self.inst.replica.um_ripples:IsLanded(landed)
 end
 
 local function OnMountedDismounted(inst, data)
     inst.components.um_ripples:ShouldChangeToRiding(inst.components.rider:IsRiding())
+end
+
+local function OnLandedServer(inst)
+    inst.components.um_ripples:OnLandedServer()
+end
+
+local function OnNoLongerLandedServer(inst)
+    inst.components.um_ripples:OnNoLongerLandedServer()
 end
 
 ---------------------------
@@ -92,7 +96,7 @@ local function AdjustSpeed(inst)
         inst.components.locomotor:SetExternalSpeedMultiplier(inst, "um_floodedwater", 1.2)
         return
     end
-    
+
     local waterproofness = GetBodyWetnessProtection(inst)
 
     local mod = .5
@@ -103,7 +107,7 @@ local function AdjustSpeed(inst)
     elseif waterproofness > 0 then
         mod = .6
     end
-    
+
     if inst.components.rider and inst.components.rider:IsRiding() and mod < 1 then
         mod = (mod + 1) / 2
     end
@@ -220,8 +224,6 @@ local Ripples = Class(function(self, inst)
 
     self.ismastersim = TheNet:GetIsMasterSimulation()
     if self.ismastersim then
-        -- Calls from elsewhere
-        self.inst:ListenForEvent("onremove", function() self:OnNoLongerLandedServer() end)
         if self.inst:HasTag("player") then
             self.inst:ListenForEvent("mounted", OnMountedDismounted)
             self.inst:ListenForEvent("dismounted", OnMountedDismounted)
@@ -233,11 +235,11 @@ local Ripples = Class(function(self, inst)
         if not locomotor then
             if not self.inst.components.inventoryitem then
                 -- On server load, check to see if I should be showing effect
-                self.inst:DoTaskInTime(0, function() if self:ShouldShowEffect() then self:OnLandedServer() end end)
+                self.inst:DoTaskInTime(0, OnLandedServer)
             else
-                self.inst:ListenForEvent("on_landed", function() self:OnLandedServer() end)
-                self.inst:ListenForEvent("on_no_longer_landed", function() self:OnNoLongerLandedServer() end)
-                --self.inst:ListenForEvent("ondropped", function() self:OnLandedServer() end)
+                self.inst:ListenForEvent("on_landed", OnLandedServer)
+                self.inst:ListenForEvent("on_no_longer_landed", OnNoLongerLandedServer)
+                --self.inst:ListenForEvent("ondropped", OnLandedServer)
             end
         else
             self.inst:StartUpdatingComponent(self)
@@ -249,7 +251,6 @@ local Ripples = Class(function(self, inst)
     self.xscale = 1
     self.yscale = 1
     self.zscale = 1
-    self.should_parent_effect = true
     self.do_bank_swap = false
     self.float_index = 1
     self.swap_data = nil
@@ -266,37 +267,42 @@ nil,
     vert_offset = onvertoffset,
     bob_percent = onbobpercent,
     size = onsize,
-    should_parent_effect = onshouldparenteffect,
     is_landed = onlanded,
 })
 
 function Ripples:ShouldChangeToRiding(riding)
-    if riding == true then --AXE Player gets beefalo FX
+    if riding then --AXE Player gets beefalo FX
         self.xscale = 3
         self.yscale = 3
         self.zscale = 3
         self.vert_offset = .5
     else -- Player gets player FX
-        self.vert_offset = .2
         self.xscale = .75
-        self.zscale = .75
         self.yscale = 1
+        self.zscale = .75
+        self.vert_offset = .2
     end
 end
 
 function Ripples:ResizeTarget(resize_target)
     local resize = resize_target
     if not (resize[1] and resize[2] and resize[3]) then return end
-    self.xscale = resize[1]/100
-    self.yscale = resize[2]/100
-    self.zscale = resize[3]/100
-    if self.vert_offset and resize[4] then
+    self.xscale = resize[1]
+    self.yscale = resize[2]
+    self.zscale = resize[3]
+    if resize[4] then
         self.vert_offset = resize[4]
     end
 end
 
-function Ripples:SetIsObstacle(bool)
-    self.is_obstable = bool ~= false
+function Ripples:SetIsObstacle()
+	self.is_obstable = true
+    self.splash = false
+    self.bob_percent = 0
+    if self.ismastersim then
+        self.inst:RemoveEventCallback("on_landed", OnLandedServer)
+        self.inst:RemoveEventCallback("on_no_longer_landed", OnNoLongerLandedServer)
+    end
 end
 
 --small/med/large
@@ -441,6 +447,7 @@ function Ripples:OnNoLongerLandedServer()
         self.inst.um_ripples_falling = nil
     end]]
     if self.showing_effect then
+        self.inst:PushEvent("um_ripples_stopfloating")
         self.is_landed = false
         self.showing_effect = false
 

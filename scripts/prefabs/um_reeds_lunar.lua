@@ -95,7 +95,6 @@ local function fn()
     um_ripples.yscale = 1.2
     um_ripples.zscale = 1.2
     --um_ripples.vert_offset = 0.1
-    --um_ripples.should_parent_effect = true
 
     local burnable = MakeMediumBurnable(inst)
     burnable:SetOnBurntFn(on_burnt)
