@@ -181,3 +181,12 @@ function TheSimMetaTable:FindEntities(x, y, z, radius, musttags, canttags, oneof
     end
     return ret
 end
+
+local _ErodeAway = ErodeAway
+function ErodeAway(inst, erode_time, ...)
+    if inst.components.um_ripples then
+        inst.components.um_ripples:Erode(erode_time or 1)
+    end
+    local ret = _ErodeAway(inst, erode_time, ...)
+    return ret
+end

@@ -1,3 +1,5 @@
+require("util/pool")
+
 local function OnLandedDirty(inst)
     local self = inst.replica.um_ripples
     if not self then return end
@@ -5,6 +7,19 @@ local function OnLandedDirty(inst)
         self:OnLandedClient()
     else
         self:OnNoLongerLandedClient()
+    end
+end
+
+local function OnErodeTimeDirty(inst)
+    local self = inst.replica.um_ripples
+    if not self then return end
+    self._eroding = true
+    local erode_time = self._erode_time:value()
+    if self.front_fx then
+        ErodeAway(self.front_fx, erode_time)
+    end
+    if self.back_fx then
+        ErodeAway(self.back_fx, erode_time)
     end
 end
 
@@ -24,10 +39,12 @@ local Ripples = Class(function(self, inst)
     self.bob_percent = net_string(inst.GUID, "um_ripples.bob_percent")
     self.size = net_string(inst.GUID, "um_ripples.size")
     self._is_landed = net_bool(inst.GUID, "um_ripples._is_landed", "landeddirty")
+    self._erode_time = net_float(inst.GUID, "um_ripples._erode_time", "erodetimedirty")
     self.update_ripples = net_event(inst.GUID, "um_ripples.update_ripples")
 
     if not TheNet:IsDedicated() then
         self.inst:ListenForEvent("landeddirty", OnLandedDirty)
+        self.inst:ListenForEvent("erodetimedirty", OnErodeTimeDirty)
         self.inst:ListenForEvent("um_ripples.update_ripples", UpdateRipples)
     end
 
@@ -58,8 +75,10 @@ function Ripples:IsLanded(islanded)
     self._is_landed:set(islanded)
 end
 
-function Ripples:SetIsObstacle(bool)
-    self.is_obstable = bool ~= false
+function Ripples:OnRemoveEntity()
+    if not self._eroding then
+        self:RecycleFloatFx()
+    end
 end
 
 --small/med/large
@@ -100,13 +119,13 @@ end
 function Ripples:OnLandedClient()
     self.showing_effect = true
     if self.front_fx == nil then
-        self.front_fx = SpawnPrefab("float_fx_front")
+        self.front_fx = Ripples.sSpawnPooledFloatFxFront()
         self:AttachEffect(self.front_fx)
         self.front_fx.AnimState:PlayAnimation("idle_front_"..(self.size and self.size:value() or "small"), true)
     end
 
     if self.back_fx == nil then
-        self.back_fx = SpawnPrefab("float_fx_back")
+        self.back_fx = Ripples.sSpawnPooledFloatFxBack()
         self:AttachEffect(self.back_fx)
         self.back_fx.AnimState:PlayAnimation("idle_back_"..(self.size and self.size:value() or "small"), true)
     end
@@ -114,22 +133,106 @@ function Ripples:OnLandedClient()
     self.inst.AnimState:SetFloatParams(-.05, 1, self.bob_percent and self.bob_percent:value() and tonumber(self.bob_percent:value()) or 0)
 end
 
+function Ripples:Erode(erode_time)
+    self._erode_time:set(erode_time)
+end
+
 function Ripples:OnNoLongerLandedClient()
     self.showing_effect = false
     self.inst.AnimState:SetFloatParams(0, 0, 0)
 
+    if not self._eroding then
+        self:RecycleFloatFx()
+    else
+        if self.front_fx then
+            if self.front_fx:IsValid() then
+                self.front_fx:Remove()
+            end
+            self.front_fx = nil
+        end
+        if self.back_fx then
+            if self.back_fx:IsValid() then
+                self.back_fx:Remove()
+            end
+            self.back_fx = nil
+        end
+    end
+end
+
+function Ripples:RecycleFloatFx()
     if self.front_fx then
         if self.front_fx:IsValid() then
-            self.front_fx:Remove()
+            Ripples.sRecycleFloatFx(self.front_fx)
         end
         self.front_fx = nil
     end
     if self.back_fx then
         if self.back_fx:IsValid() then
-            self.back_fx:Remove()
+            Ripples.sRecycleFloatFx(self.back_fx)
         end
         self.back_fx = nil
     end
 end
+
+--------------------------------------------------------------------------
+--Using EntityPool instead of ClientSleepableEntityPool.
+--Server FX should sleep when pooled or off-screen.
+--Client FX should sleep when pooled.
+
+local _frontpool, _backpool
+
+local function _create_floatfxfront()
+    local fx = SpawnPrefab("float_fx_front")
+    if TheNet:GetIsClient() then
+        fx.entity:AddClientSleepable() --need to sleep when pooled
+    end
+    return fx
+end
+
+local function _create_floatfxback()
+    local fx = SpawnPrefab("float_fx_back")
+    if TheNet:GetIsClient() then
+        fx.entity:AddClientSleepable() --need to sleep when pooled
+    end
+    return fx
+end
+
+local function _floatfx_getfn(fx)
+    fx.Transform:SetScale(1, 1, 1)
+end
+
+Ripples.sSpawnPooledFloatFxFront = function()
+    if _frontpool == nil then
+        _frontpool = EntityPool(
+            _create_floatfxfront,
+            nil, --restartfn
+            _floatfx_getfn
+        )
+    end
+    return _frontpool:Get()
+end
+
+Ripples.sSpawnPooledFloatFxBack = function()
+    if _backpool == nil then
+        _backpool = EntityPool(
+            _create_floatfxback,
+            nil, --restartfn
+            _floatfx_getfn
+        )
+    end
+    return _backpool:Get()
+end
+
+Ripples.sRecycleFloatFx = function(fx)
+    if fx.prefab == "float_fx_front" then
+        _frontpool:Recycle(fx)
+    elseif fx.prefab == "float_fx_back" then
+        _backpool:Recycle(fx)
+    else
+        fx:Remove()
+    end
+end
+
+--------------------------------------------------------------------------
 
 return Ripples

@@ -1,45 +1,3 @@
-local function onxscale(self, scale)
-    self.inst.replica.um_ripples:SetXScale(scale)
-end
-
-local function onyscale(self, scale)
-    self.inst.replica.um_ripples:SetYScale(scale)
-end
-
-local function onzscale(self, scale)
-    self.inst.replica.um_ripples:SetZScale(scale)
-end
-
-local function onvertoffset(self, offset)
-    if offset then
-        self.inst.replica.um_ripples:SetVerticalOffset(offset)
-    end
-end
-
-local function onbobpercent(self, bobpercent)
-    self.inst.replica.um_ripples.bob_percent:set(bobpercent)
-end
-
-local function onsize(self, sizetype)
-    self.inst.replica.um_ripples.size:set(sizetype)
-end
-
-local function onlanded(self, landed)
-    self.inst.replica.um_ripples:IsLanded(landed)
-end
-
-local function OnMountedDismounted(inst, data)
-    inst.components.um_ripples:ShouldChangeToRiding(inst.components.rider:IsRiding())
-end
-
-local function OnLandedServer(inst)
-    inst.components.um_ripples:OnLandedServer()
-end
-
-local function OnNoLongerLandedServer(inst)
-    inst.components.um_ripples:OnNoLongerLandedServer()
-end
-
 ---------------------------
 -- [ Flooded Tile Handling] -- AXE
 ---------------------------
@@ -219,16 +177,64 @@ local function OnRespawnedFromGhost(inst)
     ToggleFloodCheckUpdating(inst, true)
 end
 
+local function onxscale(self, scale)
+    self.inst.replica.um_ripples:SetXScale(scale)
+end
+
+local function onyscale(self, scale)
+    self.inst.replica.um_ripples:SetYScale(scale)
+end
+
+local function onzscale(self, scale)
+    self.inst.replica.um_ripples:SetZScale(scale)
+end
+
+local function onvertoffset(self, offset)
+    if offset then
+        self.inst.replica.um_ripples:SetVerticalOffset(offset)
+    end
+end
+
+local function onbobpercent(self, bobpercent)
+    self.inst.replica.um_ripples.bob_percent:set(bobpercent)
+end
+
+local function onsize(self, sizetype)
+    self.inst.replica.um_ripples.size:set(sizetype)
+end
+
+local function onlanded(self, landed)
+    self.inst.replica.um_ripples:IsLanded(landed)
+end
+
+local function onerodetime(self, erodetime)
+    if erodetime then
+        self.inst.replica.um_ripples:Erode(erodetime)
+    end
+end
+
+local function OnMountedDismounted(inst, data)
+    inst.components.um_ripples:ShouldChangeToRiding(inst.components.rider:IsRiding())
+end
+
+local function OnLandedServer(inst)
+    inst.components.um_ripples:OnLandedServer()
+end
+
+local function OnNoLongerLandedServer(inst)
+    inst.components.um_ripples:OnNoLongerLandedServer()
+end
+
 local Ripples = Class(function(self, inst)
     self.inst = inst
 
-    self.ismastersim = TheNet:GetIsMasterSimulation()
-    if self.ismastersim then
+    --[[self.ismastersim = TheNet:GetIsMasterSimulation()
+    if self.ismastersim then]]
         if self.inst:HasTag("player") then
-            self.inst:ListenForEvent("mounted", OnMountedDismounted)
-            self.inst:ListenForEvent("dismounted", OnMountedDismounted)
             self.inst:ListenForEvent("ms_becameghost", RemoveFloodCheck)
             self.inst:ListenForEvent("ms_respawnedfromghost", OnRespawnedFromGhost)
+            self.inst:ListenForEvent("mounted", OnMountedDismounted)
+            self.inst:ListenForEvent("dismounted", OnMountedDismounted)
         end
 
         local locomotor = self.inst.components.locomotor
@@ -244,7 +250,7 @@ local Ripples = Class(function(self, inst)
         else
             self.inst:StartUpdatingComponent(self)
         end
-    end
+    --end
 
     self.size = "small"
     self.vert_offset = nil
@@ -258,6 +264,7 @@ local Ripples = Class(function(self, inst)
     self.bob_percent = 0
     self.splash = true
     self.is_landed = false
+    self.erode_time = nil
 end,
 nil,
 {
@@ -268,6 +275,7 @@ nil,
     bob_percent = onbobpercent,
     size = onsize,
     is_landed = onlanded,
+    erode_time = onerodetime
 })
 
 function Ripples:ShouldChangeToRiding(riding)
@@ -295,14 +303,20 @@ function Ripples:ResizeTarget(resize_target)
     end
 end
 
+function Ripples:OnRemoveEntity()
+    --if self.ismastersim then
+        self:OnNoLongerLandedServer()
+    --end
+end
+
 function Ripples:SetIsObstacle()
 	self.is_obstable = true
     self.splash = false
     self.bob_percent = 0
-    if self.ismastersim then
+    --if self.ismastersim then
         self.inst:RemoveEventCallback("on_landed", OnLandedServer)
         self.inst:RemoveEventCallback("on_no_longer_landed", OnNoLongerLandedServer)
-    end
+    --end
 end
 
 --small/med/large
@@ -415,7 +429,7 @@ function Ripples:OnLandedServer(forced)
             end
         end
 
-        if self.splash and (not self.inst.components.inventoryitem or not self.inst.components.inventoryitem:IsHeld()) then
+        if self.splash and (not self.inst.components.inventoryitem or not self.inst.components.inventoryitem:IsHeld()) and not self.inst:IsAsleep() then
             local splash = SpawnPrefab(self.inst.components.inventoryitem and (hotsplash and "hot_splash" or "splash") or "splash_green")
             local pos = self.inst:GetPosition()
             splash.Transform:SetPosition(pos.x, splash ~= "splash_green" and pos.y or 0, pos.z)
@@ -438,6 +452,12 @@ function Ripples:SwitchToDefaultAnim(force_switch)
         if self.swap_data ~= nil then
             self.inst.AnimState:ClearOverrideSymbol("swap_spear")
         end
+    end
+end
+
+function Ripples:Erode(erode_time)
+    if --[[self.ismastersim and]] self.showing_effect then
+        self.erode_time = erode_time
     end
 end
 
