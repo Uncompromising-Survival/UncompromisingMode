@@ -33,8 +33,12 @@ local function DealDamage(inst, attacker, target, salty)
         if no_aggro(attacker, target) then
             target.components.combat:SetShouldAvoidAggro(attacker)
         end
-		
+
         local weapon = attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
+        local restorepiercesiceshield = weapon and inst:HasTag("um_pierces_iceshield") and not weapon:HasTag("um_pierces_iceshield") or nil
+        if restorepiercesiceshield then
+            weapon:AddTag("um_pierces_iceshield")
+        end
 
         if target:HasTag("shadowcreature") or target.sg == nil or target.wixieammo_hitstuncd == nil and not (target.sg:HasStateTag("busy") or target.sg:HasStateTag("caninterrupt")) or target.sg:HasStateTag("frozen") then
             target.wixieammo_hitstuncd = target:DoTaskInTime(8, function()
@@ -44,7 +48,7 @@ local function DealDamage(inst, attacker, target, salty)
 
                 target.wixieammo_hitstuncd = nil
             end)
-			
+
 			target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or inst.finaldamage, weapon, nil, {planar = inst.planar_ammo and inst.finaldamage or 0})
         else
 			target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
@@ -57,8 +61,12 @@ local function DealDamage(inst, attacker, target, salty)
 					target.components.planarentity:OnPlanarAttackUndefended(target)
 				end
 			end
-		
+
             target.components.health:DoDelta(-inst.finaldamage, false, attacker, false, attacker, false)
+        end
+
+        if restorepiercesiceshield and weapon:IsValid() then
+            weapon:RemoveTag("um_pierces_iceshield")
         end
 
         if target.components.sleeper ~= nil and target.components.sleeper:IsAsleep() then
@@ -73,7 +81,7 @@ local function DealDamage(inst, attacker, target, salty)
         if attacker.components.combat ~= nil then
             attacker.components.combat:SetTarget(target)
         end
-					
+
 		if target.components.health ~= nil and target.components.health:IsDead() then
 			attacker:PushEvent("killed", { victim = target, attacker = attacker })
 		end
@@ -314,7 +322,7 @@ local function FindNearestInsanityTarget(inst)
 	if inst.components.combat ~= nil then
 		local x, y, z = inst.Transform:GetWorldPosition()
 		local combat_target = TheSim:FindEntities(x, y, z, 20, { "_combat" }, { "INLIMBO" })
-		
+
 		for i, v in ipairs(combat_targets) do
 			if v.components.combat ~= nil then
 				inst.components.combat:SuggestTarget(v)
@@ -396,13 +404,13 @@ local function OnHit_Flare(inst, attacker, target)
 
     DealDamage(inst, attacker, target)
     ImpactFx(inst, attacker, target)
-	
+
 	if target.components.burnable ~= nil then
 		target.components.burnable:Ignite()
 	end
-	
+
 	local x, y, z = target.Transform:GetWorldPosition()
-	
+
     local flare = SpawnPrefab("um_slingshotammo_flare_projectile")
     flare.Transform:SetPosition(x, y, z)
 	flare.igniteradius = inst.powerlevel + 1
@@ -432,7 +440,7 @@ local function OnHit_Alter(inst, attacker, target)
 			attacker.components.sanity:DoDelta(-1, true)
 		end
 	end
-	
+
 	DealDamage(inst, attacker, target)
 	ImpactFx(inst, attacker, target)
 	inst:Remove()
@@ -525,7 +533,6 @@ local function secondaryproj_fn(symbol, special)
     inst:AddComponent("locomotor")
 
     inst:AddComponent("weapon")
-    inst:AddComponent("projectile")
 
     inst:AddComponent("projectile")
     inst.components.projectile:SetSpeed(20)
@@ -705,7 +712,7 @@ local function CherryHit(inst, attacker, target)
         inst.powerlevel = inst.powerlevel + 1
         target:PushEvent("wixiebite")
     end
-	
+
 	inst.planar_ammo = true
 
     DealDamage(inst, attacker, target)
@@ -742,7 +749,7 @@ local function alterproj_fn()
 
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Alter)
-	
+
 	inst.planar_ammo = true
 
 	inst.impactfx = "slingshotammo_hitfx_alter"
@@ -809,15 +816,18 @@ end
 local function limestone_fn()
     local inst = fncommon("marble", "slingshotammo_limestone", false)
 
+    inst:AddTag("molebait")
+
     if not TheWorld.ismastersim then
         return inst
     end
-    inst:AddTag("molebait")
+
     inst:AddComponent("edible")
     inst.components.edible.foodtype = FOODTYPE.ELEMENTAL
     inst.components.edible.hungervalue = 0.1
-	
+
     inst:AddComponent("bait")
+
     return inst
 end
 
@@ -827,25 +837,30 @@ local function tar_fn()
     if not TheWorld.ismastersim then
         return inst
     end
+
     inst:AddComponent("fuel")
     inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL / 15
     inst.components.fuel.fueltype = FUELTYPE.SLUDGE
     inst.components.fuel:SetOnTakenFn(ontaken) --Just like Sludge, it applies a buff that makes campfires last longer. -CB
+
     return inst
 end
 
 local function obsidian_fn()
     local inst = fncommon("thulecite", "slingshotammo_obsidian", true)
 
+    inst:AddTag("molebait")
+
     if not TheWorld.ismastersim then
         return inst
     end
-    inst:AddTag("molebait")
+
     inst:AddComponent("edible")
     inst.components.edible.foodtype = FOODTYPE.ELEMENTAL
     inst.components.edible.hungervalue = 1
-	
+
     inst:AddComponent("bait")
+
     return inst
 end
 
@@ -861,7 +876,7 @@ end
 
 local function lunarvine_fn()
     local inst = fncommon("thulecite", "slingshotammo_obsidian", true)
-	
+
     if not TheWorld.ismastersim then
         return inst
     end
@@ -872,17 +887,20 @@ end
 local function flare_fn()
     local inst = fncommon("trinket_1", "slingshotammo_flare", true)
 
+    inst:AddTag("molebait")
+
     if not TheWorld.ismastersim then
         return inst
     end
-    inst:AddTag("molebait")
+
     inst:AddComponent("edible")
     inst.components.edible.foodtype = FOODTYPE.ELEMENTAL
     inst.components.edible.hungervalue = 1
     inst.components.edible.healthvalue = 3
     inst.components.inventoryitem:SetSinks(true)
-	
+
     inst:AddComponent("bait")
+
     return inst
 end
 
@@ -1004,7 +1022,7 @@ local function impactcoconutfn()
     if not TheWorld.ismastersim then
         return inst
     end
-	
+
 	inst.SoundEmitter:PlaySound("wixie/characters/wixie/coconut_bonk")
 
     inst:ListenForEvent("animover", inst.Remove)
@@ -1020,26 +1038,26 @@ local function doflareprojectilehit(inst, other)
     local x, y, z = inst.Transform:GetWorldPosition()
 	local burnables = TheSim:FindEntities(x, y, z, inst.igniteradius ~= nil and inst.igniteradius or 1, nil, cant_tags)
 	local exscale = inst.igniteradius / 2
-	
+
     local explosive = SpawnPrefab("explode_small")
     explosive.Transform:SetPosition(x, y, z)
     explosive.Transform:SetScale(exscale, exscale, exscale)
-	
+
 	for i, v in ipairs(burnables) do
 		if v.components.fueled == nil and
 		v.components.burnable ~= nil and
 		not v:HasTag("burnt") then	
 			if not v.components.burnable:IsBurning() then
 				v.components.burnable:Ignite()
-				
+
 				local damage = 15
-				
+
 				if v.components.combat ~= nil and v.components.health ~= nil and not v.components.health:IsDead() then
 					v.components.combat:GetAttacked(inst.attacker ~= nil and inst.attacker or inst, inst.planar_ammo and 0 or damage, inst, nil, {planar = inst.planar_ammo and damage or 0})
 				end
 			else
 				local damage = 30
-					
+
 				if v.components.combat ~= nil and v.components.health ~= nil and not v.components.health:IsDead() then
 					v.components.combat:GetAttacked(inst.attacker ~= nil and inst.attacker or inst, inst.planar_ammo and 0 or damage, inst, nil, {planar = inst.planar_ammo and damage or 0})
 				end
@@ -1098,7 +1116,7 @@ local function flareprojectilefn()
     if not TheWorld.ismastersim then
         return inst
     end
-	
+
 	inst.igniteradius = nil
 
 	--inst.Physics:SetCollisionCallback(onflarecollide)

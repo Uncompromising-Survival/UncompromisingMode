@@ -7,9 +7,9 @@ local pierces_iceshield = {
     "firestaff",
     "blowdart_fire",
     "lighter",
-    "slingshotammo_flare_projectile",
-    "slingshotammo_flare_projectile_secondary",
-    "slingshotammo_obsidian",
+    "um_slingshotammo_flare_proj",
+    "um_slingshotammo_flare_projectile",
+    "um_slingshotammo_obsidian_proj",
     "flamethrower_fx",   --willow
     "willow_shadowflame" --willow
 }
