@@ -832,7 +832,6 @@ local function whip()
     inst.components.weapon:SetRange(TUNING.WHIP_RANGE)
     inst.components.weapon:SetOnAttack(onattackwhip)
 
-
     inst:AddComponent("finiteuses")
     inst.components.finiteuses:SetMaxUses(150)
     inst.components.finiteuses:SetUses(150)
@@ -851,7 +850,7 @@ local function whip()
     return inst
 end
 
-local function onperish(inst)
+local function OnPerish(inst)
     local owner = inst.components.inventoryitem.owner
     if owner ~= nil then
         local stacksize = inst.components.stackable:StackSize()
@@ -884,9 +883,9 @@ local function fnvine()
     inst.AnimState:SetBuild("um_rimeweed_itemvine")
     inst.AnimState:PlayAnimation("idle")
 
+    inst:AddTag("frozen")
     inst:AddTag("icebox_valid")
     inst:AddTag("show_spoilage")
-    inst:AddTag("frozen")
 
     MakeInventoryFloatable(inst, "small", .15)
 
@@ -896,24 +895,23 @@ local function fnvine()
         return inst
     end
 
-
-    inst:AddComponent("tradable")
-
-    inst:AddComponent("perishable")
-    inst.components.perishable:SetPerishTime(4 * TUNING.PERISH_TWO_DAY)
-    inst.components.perishable:StartPerishing()
-    inst.components.perishable.onperishreplacement = "twigs"
-    inst.components.perishable:SetOnPerishFn(onperish)
-
-    inst:AddComponent("stackable")
-    inst.components.stackable.maxsize = TUNING.STACK_SIZE_SMALLITEM
-
     inst:AddComponent("inspectable")
 
     inst:AddComponent("inventoryitem")
 
-    inst:AddComponent("forcecompostable")
-    inst.components.forcecompostable.brown = true
+    local stackable = inst:AddComponent("stackable")
+    stackable.maxsize = TUNING.STACK_SIZE_SMALLITEM
+
+    inst:AddComponent("tradable")
+
+    local perishable = inst:AddComponent("perishable")
+    perishable:SetPerishTime(TUNING.PERISH_TWO_DAY * 4)
+    perishable:StartPerishing()
+    perishable:SetOnPerishFn(OnPerish)
+    perishable.onperishreplacement = "twigs"
+
+    local forcecompostable = inst:AddComponent("forcecompostable")
+    forcecompostable.brown = true
 
     MakeHauntableLaunchAndIgnite(inst)
 
@@ -934,9 +932,9 @@ local function fnflower()
     inst.AnimState:SetBuild("um_rimeweed_itemflower")
     inst.AnimState:PlayAnimation("idle")
 
+    inst:AddTag("frozen")
     inst:AddTag("icebox_valid")
     inst:AddTag("show_spoilage")
-    inst:AddTag("frozen")
 
     MakeInventoryFloatable(inst, "small", .15)
 
@@ -946,28 +944,28 @@ local function fnflower()
         return inst
     end
 
-    inst:AddComponent("tradable")
-
-    inst:AddComponent("perishable")
-    inst.components.perishable:SetPerishTime(3 * TUNING.PERISH_TWO_DAY)
-    inst.components.perishable:StartPerishing()
-    inst.components.perishable.onperishreplacement = "spoiled_food"
-    inst.components.perishable:SetOnPerishFn(onperish)
-
-    inst:AddComponent("stackable")
-    inst.components.stackable.maxsize = TUNING.STACK_SIZE_SMALLITEM
-
     inst:AddComponent("inspectable")
 
     inst:AddComponent("inventoryitem")
 
-    inst:AddComponent("edible")
-    inst.components.edible.hungervalue = 25
-    inst.components.edible.healthvalue = 3
-    inst.components.edible.foodtype = FOODTYPE.VEGGIE
+    local stackable = inst:AddComponent("stackable")
+    stackable.maxsize = TUNING.STACK_SIZE_SMALLITEM
 
-    inst:AddComponent("forcecompostable")
-    inst.components.forcecompostable.brown = true
+    inst:AddComponent("tradable")
+
+    local edible = inst:AddComponent("edible")
+    edible.hungervalue = 25
+    edible.healthvalue = 3
+    edible.foodtype = FOODTYPE.VEGGIE
+
+    local perishable = inst:AddComponent("perishable")
+    perishable:SetPerishTime(TUNING.PERISH_TWO_DAY * 3)
+    perishable:StartPerishing()
+    perishable:SetOnPerishFn(OnPerish)
+    perishable.onperishreplacement = "spoiled_food"
+
+    local forcecompostable = inst:AddComponent("forcecompostable")
+    forcecompostable.brown = true
 
     MakeHauntableLaunchAndIgnite(inst)
 
@@ -1052,13 +1050,11 @@ local function bandage_fn()
     inst.AnimState:SetBuild("um_rimeweed_icepack")
     inst.AnimState:PlayAnimation("idle")
 
-
+    inst:AddTag("frozen")
     inst:AddTag("icebox_valid")
     inst:AddTag("show_spoilage")
-    inst:AddTag("frozen")
 
     MakeInventoryFloatable(inst, "small", .05, .95)
-
 
     inst.entity:SetPristine()
 
@@ -1066,24 +1062,27 @@ local function bandage_fn()
         return inst
     end
 
-    inst:AddComponent("stackable")
-    inst.components.stackable.maxsize = TUNING.STACK_SIZE_SMALLITEM
-
     inst:AddComponent("inspectable")
 
     inst:AddComponent("inventoryitem")
 
-    inst:AddComponent("healer")
-    inst.components.healer:SetHealthAmount(30)
-    inst.components.healer.onhealfn = OnUseBandage
+    local stackable = inst:AddComponent("stackable")
+    stackable.maxsize = TUNING.STACK_SIZE_SMALLITEM
+
+    local healer = inst:AddComponent("healer")
+    healer:SetHealthAmount(30)
+    healer:SetOnHealFn(OnUseBandage)
+
+    local perishable = inst:AddComponent("perishable")
+    perishable:SetPerishTime(TUNING.PERISH_TWO_DAY * 10)
+    perishable:StartPerishing()
+    perishable:SetOnPerishFn(OnPerish)
+    perishable.onperishreplacement = "papyrus"
+
+    local forcecompostable = inst:AddComponent("forcecompostable")
+    forcecompostable.brown = true
 
     MakeHauntableLaunch(inst)
-
-    inst:AddComponent("perishable")
-    inst.components.perishable:SetPerishTime(10 * TUNING.PERISH_TWO_DAY)
-    inst.components.perishable:StartPerishing()
-    inst.components.perishable.onperishreplacement = "papyrus"
-    inst.components.perishable:SetOnPerishFn(onperish)
 
     return inst
 end

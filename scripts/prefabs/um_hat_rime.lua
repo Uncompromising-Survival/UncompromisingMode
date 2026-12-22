@@ -98,6 +98,9 @@ local function fn()
 
     inst:AddComponent("inventoryitem")
 
+	local waterproofer = inst:AddComponent("waterproofer")
+	waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL)
+
 	local armor = inst:AddComponent("armor")
 	armor:InitIndestructible(.6)
 
@@ -111,8 +114,8 @@ local function fn()
     perishable:StartPerishing()
     perishable:SetOnPerishFn(OnPerish)
 
-	local waterproofer = inst:AddComponent("waterproofer")
-	waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL)
+    local forcecompostable = inst:AddComponent("forcecompostable")
+    forcecompostable.green = true
 
     MakeHauntableLaunch(inst)
 

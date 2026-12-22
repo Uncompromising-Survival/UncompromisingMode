@@ -304,15 +304,17 @@ local function fntail()
 
     MakeInventoryPhysics(inst)
 
+    inst.Transform:SetScale(1.5, 1.5, 1.5)
+
     inst.AnimState:SetBank("um_ice_tail")
     inst.AnimState:SetBuild("um_ice_tail")
     inst.AnimState:PlayAnimation("idle")
 
-    MakeInventoryFloatable(inst)
-
-    inst:AddTag("icebox_valid")
-    inst:AddTag("show_spoilage")
     inst:AddTag("frozen")
+    inst:AddTag("show_spoilage")
+    inst:AddTag("icebox_valid")
+
+    MakeInventoryFloatable(inst)
 
     inst.entity:SetPristine()
 
@@ -320,20 +322,22 @@ local function fntail()
         return inst
     end
 
-    inst:AddComponent("stackable")
-
-    inst:AddComponent("perishable")
-    inst.components.perishable:SetPerishTime(TUNING.PERISH_FAST)
-    inst.components.perishable:StartPerishing()
-    inst.components.perishable.onperishreplacement = "smallmeat"
-
-    inst:AddComponent("tradable")
-    inst.components.tradable.goldvalue = TUNING.GOLD_VALUES.MEAT
-
-    inst.Transform:SetScale(1.5,1.5,1.5)
     inst:AddComponent("inspectable")
 
     inst:AddComponent("inventoryitem")
+
+    inst:AddComponent("stackable")
+
+    local tradable = inst:AddComponent("tradable")
+    tradable.goldvalue = TUNING.GOLD_VALUES.MEAT
+
+    local perishable = inst:AddComponent("perishable")
+    perishable:SetPerishTime(TUNING.PERISH_FAST)
+    perishable:StartPerishing()
+    perishable.onperishreplacement = "smallmeat"
+
+    local forcecompostable = inst:AddComponent("forcecompostable")
+    forcecompostable.green = true
 
     MakeHauntableLaunchAndPerish(inst)
 
@@ -341,4 +345,4 @@ local function fntail()
 end
 
 return Prefab("snowmong", fn, assets),
-    Prefab("um_ice_tail",fntail)
+    Prefab("um_ice_tail", fntail)
