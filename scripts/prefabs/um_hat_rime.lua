@@ -3,7 +3,7 @@ local assets =
     Asset("ANIM", "anim/um_hat_rime.zip"),
 }
 
-local function onperish(inst)
+local function OnPerish(inst)
     local owner = inst.components.inventoryitem.owner
     if owner then
         if owner.components.moisture then
@@ -35,7 +35,7 @@ local function TemperatureChange(owner)
 	end
 end
 
-local function onequip(inst, owner)
+local function OnEquip(inst, owner)
     owner.AnimState:OverrideSymbol("swap_hat", "um_hat_rime", "swap_hat")
 
     owner.AnimState:Show("HAT")
@@ -53,7 +53,7 @@ local function onequip(inst, owner)
 	owner:ListenForEvent("temperaturedelta", TemperatureChange)
 end
 
-local function onunequip(inst, owner)
+local function OnUnequip(inst, owner)
     owner.AnimState:ClearOverrideSymbol("swap_hat")
     owner.AnimState:Hide("HAT")
     owner.AnimState:Hide("HAIR_HAT")
@@ -82,11 +82,11 @@ local function fn()
     inst.AnimState:PlayAnimation("anim")
 
     inst:AddTag("hat")
-    inst:AddTag("donotautopick")
     inst:AddTag("show_spoilage")
     inst:AddTag("icebox_valid")
 	inst:AddTag("hide_percentage")
-    MakeInventoryFloatable(inst, "small", 0.2, 0.80)
+
+    MakeInventoryFloatable(inst, "small", .2, .8)
 
     inst.entity:SetPristine()
 
@@ -94,28 +94,27 @@ local function fn()
         return inst
     end
 
-    inst:AddComponent("inventoryitem")
-
     inst:AddComponent("inspectable")
 
-    inst:AddComponent("equippable")
-    inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
-    inst.components.equippable:SetOnEquip(onequip)
-    inst.components.equippable:SetOnUnequip(onunequip)
+    inst:AddComponent("inventoryitem")
 
-    inst:AddComponent("perishable")
-    inst.components.perishable:SetPerishTime((3.5 * TUNING.PERISH_TWO_DAY))
-    inst.components.perishable:StartPerishing()
-    inst.components.perishable:SetOnPerishFn(onperish)
+	local armor = inst:AddComponent("armor")
+	armor:InitIndestructible(.6)
 
-	inst:AddComponent("waterproofer")
-	inst.components.waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL)
+    local equippable = inst:AddComponent("equippable")
+    equippable.equipslot = EQUIPSLOTS.HEAD
+    equippable:SetOnEquip(OnEquip)
+    equippable:SetOnUnequip(OnUnequip)
 
-	inst:AddComponent("armor")
-	inst.components.armor:InitIndestructible(0.6)
-		
+    local perishable = inst:AddComponent("perishable")
+    perishable:SetPerishTime(TUNING.PERISH_TWO_DAY * 3.5)
+    perishable:StartPerishing()
+    perishable:SetOnPerishFn(OnPerish)
+
+	local waterproofer = inst:AddComponent("waterproofer")
+	waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL)
+
     MakeHauntableLaunch(inst)
-    --------------------------------------------------------------
 
     return inst
 end

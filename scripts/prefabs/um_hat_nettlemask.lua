@@ -7,7 +7,7 @@ local assets =
 
 local DebuffDurationWearer = 10
 
-local function onequip(inst, owner)
+local function OnEquip(inst, owner)
     owner.AnimState:OverrideSymbol("swap_hat", "hat_nettlemask", "swap_hat")
 
     owner.AnimState:Show("HAT")
@@ -15,13 +15,12 @@ local function onequip(inst, owner)
     owner.AnimState:Show("HAIR_NOHAT")
     owner.AnimState:Show("HAIR")
     owner.AnimState:Show("HAIRFRONT")
-	
+
     if not owner:HasTag("scp049") then
         owner:AddTag("has_gasmask")
         owner:AddTag("tiddlevirusmask")
     end
 
-	
 	--AXE Nettle harming the Player... similar to mantle.
     owner:AddTag("PyreToxinImmune")
     owner:AddTag("SmolderSporeAvoid")
@@ -40,7 +39,7 @@ local function onequip(inst, owner)
 	end
 end
 
-local function onunequip(inst, owner)
+local function OnUnequip(inst, owner)
     owner.AnimState:ClearOverrideSymbol("swap_hat")
     owner.AnimState:ClearOverrideSymbol("swap_hat")
     owner.AnimState:ClearOverrideSymbol("face")
@@ -51,13 +50,10 @@ local function onunequip(inst, owner)
         owner:RemoveTag("tiddlevirusmask")
     end
 
-
-	
 	--AXE Removal of Nettle properties
     owner:RemoveTag("PyreToxinImmune")
     owner:RemoveTag("SmolderSporeAvoid")
     owner:RemoveTag("MagmaCaveFriend")
-	
 end
 
 local function fn()
@@ -72,10 +68,13 @@ local function fn()
     inst.AnimState:SetBuild("hat_nettlemask")
     inst.AnimState:PlayAnimation("anim")
 
-    inst:AddTag("has_gasmask")
-    inst:AddTag("goggles")
     inst:AddTag("hat")
-    MakeInventoryFloatable(inst, "small", 0.2, 0.80)
+    inst:AddTag("goggles")
+    inst:AddTag("has_gasmask")
+    inst:AddTag("show_spoilage")
+    inst:AddTag("icebox_valid")
+
+    MakeInventoryFloatable(inst, "small", .2, .8)
 
     inst.entity:SetPristine()
 
@@ -83,29 +82,28 @@ local function fn()
         return inst
     end
 
-    inst:AddComponent("inventoryitem")
-
     inst:AddComponent("inspectable")
 
-    inst:AddComponent("equippable")
-    inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
-    inst.components.equippable:SetOnEquip(onequip)
-    inst.components.equippable:SetOnUnequip(onunequip)
-    inst.components.equippable.dapperness = TUNING.CRAZINESS_SMALL -- It is not comfortable.
+    inst:AddComponent("inventoryitem")
 
-    inst:AddComponent("edible")
-    inst.components.edible.foodtype = FOODTYPE.HORRIBLE
+    local waterproofer = inst:AddComponent("waterproofer")
+    waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL / 2)
 
-    inst:AddComponent("perishable")
-    inst.components.perishable:SetPerishTime(4 * TUNING.PERISH_TWO_DAY)
-    inst.components.perishable:StartPerishing()
-    inst.components.perishable.onperishreplacement = "goldnugget"
+    local equippable = inst:AddComponent("equippable")
+    equippable.equipslot = EQUIPSLOTS.HEAD
+    equippable:SetOnEquip(OnEquip)
+    equippable:SetOnUnequip(OnUnequip)
+    equippable.dapperness = TUNING.CRAZINESS_SMALL -- It is not comfortable.
+
+    local edible = inst:AddComponent("edible")
+    edible.foodtype = FOODTYPE.HORRIBLE
+
+    local perishable = inst:AddComponent("perishable")
+    perishable:SetPerishTime(TUNING.PERISH_TWO_DAY * 4)
+    perishable:StartPerishing()
+    perishable.onperishreplacement = "goldnugget"
 
     MakeHauntableLaunch(inst)
-    --------------------------------------------------------------
-    inst:AddComponent("waterproofer")
-    inst.components.waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL / 2)
-
 
     return inst
 end

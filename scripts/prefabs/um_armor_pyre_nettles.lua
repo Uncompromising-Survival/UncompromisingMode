@@ -198,10 +198,9 @@ end
 
 
 local function OnPerish(inst)
-    if inst.components.inventoryitem.owner ~= nil then
-        local wearer = inst.components.inventoryitem.owner
-
-        wearer:PushEvent("armorbroke", { armor = inst })
+    local wearer = inst.components.inventoryitem.owner
+    if wearer then
+        wearer:PushEvent("armorbroke", {armor = inst})
         SpawnPrefab("spoiled_food").Transform:SetPosition(wearer.Transform:GetWorldPosition())
     else
         SpawnPrefab("spoiled_food").Transform:SetPosition(inst.Transform:GetWorldPosition())
@@ -213,6 +212,8 @@ end
 local function OnLoad(inst, data)
     inst._skip_equip_damage = true
 end
+
+local swap_data = {bank = "um_armor_pyre_nettles", anim = "anim"}
 
 local function fn()
     local inst = CreateEntity()
@@ -228,17 +229,15 @@ local function fn()
     inst.AnimState:PlayAnimation("anim")
 
     inst:AddTag("grass") -- Changes hitsound.
-    inst.foleysound = "dontstarve/movement/foley/grassarmour"
-
-    local swap_data = { bank = "um_armor_pyre_nettles", anim = "anim" }
-    MakeInventoryFloatable(inst, "small", 0.2, 0.80, nil, nil, swap_data)
-
     inst:AddTag("show_spoilage")
-    inst:AddTag("hide_percentage")
     inst:AddTag("icebox_valid")
-    inst:AddTag("donotautopick")
+    inst:AddTag("hide_percentage")
     inst:AddTag("waterproofer")
     inst:AddTag("pyre_toxin_immune")
+
+    inst.foleysound = "dontstarve/movement/foley/grassarmour"
+
+    MakeInventoryFloatable(inst, "small", .2, .8, nil, nil, swap_data)
 
     inst.entity:SetPristine()
 
@@ -252,35 +251,40 @@ local function fn()
 
     inst:AddComponent("inventoryitem")
 
-    inst:AddComponent("insulator")
-    inst.components.insulator:SetInsulation(TUNING.INSULATION_SMALL)
+    local insulator = inst:AddComponent("insulator")
+    insulator:SetInsulation(TUNING.INSULATION_SMALL)
 
-    inst:AddComponent("waterproofer")
-    inst.components.waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL)
+    local waterproofer = inst:AddComponent("waterproofer")
+    waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL)
 
-    inst:AddComponent("fuel")
-    inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL
+    local fuel = inst:AddComponent("fuel")
+    fuel.fuelvalue = TUNING.LARGE_FUEL
 
-    inst:AddComponent("burnable")
-    inst.components.burnable:AddBurnFX("character_fire", Vector3(0, 0, 0))
-    inst.components.burnable:SetFXLevel(1)
-    inst.components.burnable:SetBurnTime(3)
-    inst.components.burnable:SetOnBurntFn(nil)
+    local burnable = inst:AddComponent("burnable")
+    burnable:AddBurnFX("character_fire", Vector3(0, 0, 0))
+    burnable:SetFXLevel(1)
+    burnable:SetBurnTime(3)
+    burnable:SetOnBurntFn(nil)
+
     MakeSmallPropagator(inst)
 
-    inst:AddComponent("armor")
-    inst.components.armor:InitIndestructible(TUNING.ARMORGRASS_ABSORPTION)
-    inst.components.armor:AddWeakness("beaver", TUNING.BEAVER_WOOD_DAMAGE)
+    local armor = inst:AddComponent("armor")
+    armor:InitIndestructible(TUNING.ARMORGRASS_ABSORPTION)
+    armor:AddWeakness("beaver", TUNING.BEAVER_WOOD_DAMAGE)
 
-    inst:AddComponent("equippable")
-    inst.components.equippable.equipslot = EQUIPSLOTS.BODY
-    inst.components.equippable:SetOnEquip(OnEquip)
-    inst.components.equippable:SetOnUnequip(OnUnequip)
+    local equippable = inst:AddComponent("equippable")
+    equippable.equipslot = EQUIPSLOTS.BODY
+    equippable:SetOnEquip(OnEquip)
+    equippable:SetOnUnequip(OnUnequip)
 
-    inst:AddComponent("perishable")
-    inst.components.perishable:SetPerishTime(TUNING.TOTAL_DAY_TIME * 5)
-    inst.components.perishable:StartPerishing()
-    inst.components.perishable:SetOnPerishFn(OnPerish)
+    local perishable = inst:AddComponent("perishable")
+    perishable:SetPerishTime(TUNING.PERISH_TWO_DAY * 2.5)
+    perishable:StartPerishing()
+    perishable:SetOnPerishFn(OnPerish)
+    perishable.onperishreplacement = "ash"
+
+    local forcecompostable = inst:AddComponent("forcecompostable")
+    forcecompostable.green = true
 
     MakeHauntableLaunch(inst)
 

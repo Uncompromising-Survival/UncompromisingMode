@@ -34,7 +34,7 @@ local function AttackOther(inst, data)
     end
 end
 
-local function onequip(inst, owner)
+local function OnEquip(inst, owner)
     owner.AnimState:OverrideSymbol("swap_hat", "um_hat_bee_moon", "swap_hat")
 
     owner.AnimState:Show("HAT")
@@ -54,7 +54,7 @@ local function onequip(inst, owner)
     owner:ListenForEvent("onattackother", AttackOther)
 end
 
-local function onunequip(inst, owner)
+local function OnUnequip(inst, owner)
     owner.AnimState:ClearOverrideSymbol("swap_hat")
     owner.AnimState:Hide("HAT")
     owner.AnimState:Hide("HAIR_HAT")
@@ -87,11 +87,10 @@ local function fn()
     inst.AnimState:PlayAnimation("anim")
 
     inst:AddTag("hat")
-    inst:AddTag("donotautopick")
     inst:AddTag("show_spoilage")
     inst:AddTag("icebox_valid")
 
-    MakeInventoryFloatable(inst, "small", 0.2, 0.80)
+    MakeInventoryFloatable(inst, "small", .2, .8)
 
     inst.entity:SetPristine()
 
@@ -99,29 +98,31 @@ local function fn()
         return inst
     end
 
-    inst:AddComponent("inventoryitem")
-
     inst:AddComponent("inspectable")
 
-    inst:AddComponent("equippable")
-    inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
-    inst.components.equippable:SetOnEquip(onequip)
-    inst.components.equippable:SetOnUnequip(onunequip)
-    inst.components.equippable.dapperness = TUNING.CRAZINESS_SMALL
+    inst:AddComponent("inventoryitem")
 
-    inst:AddComponent("insulator")
-    inst.components.insulator:SetInsulation(TUNING.INSULATION_SMALL)
+    local insulator = inst:AddComponent("insulator")
+    insulator:SetInsulation(TUNING.INSULATION_SMALL)
 
-    inst:AddComponent("perishable")
-    inst.components.perishable:SetPerishTime((3 * TUNING.PERISH_TWO_DAY))
-    inst.components.perishable:StartPerishing()
-    inst.components.perishable.onperishreplacement = "spoiled_food"
+    local fuel = inst:AddComponent("fuel")
+    fuel.fuelvalue = TUNING.LARGE_FUEL
 
-    inst:AddComponent("fuel")
-    inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL
+    local equippable = inst:AddComponent("equippable")
+    equippable.equipslot = EQUIPSLOTS.HEAD
+    equippable:SetOnEquip(OnEquip)
+    equippable:SetOnUnequip(OnUnequip)
+    equippable.dapperness = TUNING.CRAZINESS_SMALL
+
+    local perishable = inst:AddComponent("perishable")
+    perishable:SetPerishTime(TUNING.PERISH_TWO_DAY * 3)
+    perishable:StartPerishing()
+    perishable.onperishreplacement = "spoiled_food"
+
+    local forcecompostable = inst:AddComponent("forcecompostable")
+    forcecompostable.green = true
 
     MakeHauntableLaunch(inst)
-    --------------------------------------------------------------
 
     return inst
 end
