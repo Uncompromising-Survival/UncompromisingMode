@@ -230,44 +230,42 @@ local function createlight(inst, user)
 	if inst.components.equippable.isequipped then
 		user.SoundEmitter:KillSound("twirl")
 		inst._wheel:SetSpinning(false)
-		
-		local ammo = inst.components.weapon.projectile and inst.components.weapon.projectile..""
+		local ammo = UMCommonFns.GetWixieSlingshotAmmo(inst.components.weapon.projectile)
 		local owner = inst.components.inventoryitem.owner
-
 		if owner ~= nil and owner.wixiepointx ~= nil then
 			if ammo ~= nil then
 				inst.SoundEmitter:PlaySound("rifts/lunarthrall/attack")
 				inst.SoundEmitter:PlaySound("dontstarve/common/whip_small")
-				
+
 				if ammo == "um_slingshotammo_shadow_proj" then
 					local xmod = owner.wixiepointx
 					local zmod = owner.wixiepointz
-				
+
 					local pattern = false
-						
-					if math.random() > 0.5 then
+
+					if math.random() > .5 then
 						pattern = true
 					end
-					
+
 					for i = 1, 2 * inst.powerlevel + 1 do
-						inst:DoTaskInTime(0.03 * i, function()
+						inst:DoTaskInTime(.03 * i, function()
 							local caster = inst.components.inventoryitem.owner
 							local spittarget = SpawnPrefab("slingshot_target")
-							
-							local multipl = (pattern and -100 or 100) / (inst.powerlevel * 2)
-							
-							local maxangle = multipl / 2
-							
-							local varangle = maxangle - multipl
-							
-							maxangle = maxangle - (varangle / 2)
-							
-							local theta = (inst:GetAngleToPoint(owner.wixiepointx, 0.5, owner.wixiepointz) + (maxangle + (varangle * (i-1)))) * DEGREES
-									
-							xmod = owner.wixiepointx + 15*math.cos(theta)
-							zmod = owner.wixiepointz - 15*math.sin(theta)
 
-							spittarget.Transform:SetPosition(xmod, 0.5, zmod)
+							local multipl = (pattern and -100 or 100) / (inst.powerlevel * 2)
+
+							local maxangle = multipl / 2
+
+							local varangle = maxangle - multipl
+
+							maxangle = maxangle - (varangle / 2)
+
+							local theta = (inst:GetAngleToPoint(owner.wixiepointx, .5, owner.wixiepointz) + (maxangle + (varangle * (i - 1)))) * DEGREES
+
+							xmod = owner.wixiepointx + 15 * math.cos(theta)
+							zmod = owner.wixiepointz - 15 * math.sin(theta)
+
+							spittarget.Transform:SetPosition(xmod, .5, zmod)
 							LaunchSpit(inst, caster, spittarget, true)
 							spittarget:DoTaskInTime(.1, spittarget.Remove)
 						end)
@@ -278,11 +276,11 @@ local function createlight(inst, user)
 
 					--local pos = TheInput:GetWorldPosition()
 
-					spittarget.Transform:SetPosition(owner.wixiepointx, 0.5, owner.wixiepointz)
+					spittarget.Transform:SetPosition(owner.wixiepointx, .5, owner.wixiepointz)
 					LaunchSpit(inst, caster, spittarget)
 					spittarget:DoTaskInTime(0, spittarget.Remove)
 				end
-				
+
 				UnloadAmmo(inst)
 			end
 		end

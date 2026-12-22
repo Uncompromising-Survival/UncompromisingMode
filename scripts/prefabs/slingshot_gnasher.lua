@@ -116,44 +116,45 @@ local function ReticuleUpdatePositionFn(inst, pos, reticule, ease, smoothing, dt
 end
 
 local function LaunchSpit(inst, caster, target, shadow)
-    if caster ~= nil then
+    if caster then
         local x, y, z = caster.Transform:GetWorldPosition()
-        local ammo = shadow ~= nil and "um_slingshotammo_shadow_proj" or inst.components.weapon.projectile
-        
+        local ammo = shadow and "um_slingshotammo_shadow_proj" or UMCommonFns.GetWixieSlingshotAmmo(inst.components.weapon.projectile)
         if ammo ~= nil then
             local targetpos = target:GetPosition()
             targetpos.y = 0.5
 
             local projectile = SpawnPrefab(ammo)
+            local complexprojectile = projectile.components.complexprojectile
             projectile.Transform:SetPosition(x, y, z)
             projectile.powerlevel = inst.powerlevel
-                
-            if projectile.components.complexprojectile ~= nil then
+
+            if complexprojectile then
                 local theta = caster.Transform:GetRotation()
                 theta = theta*DEGREES
-        
+
                 local dx = targetpos.x - x
                 local dz = targetpos.z - z
-                    
+
                 --local rangesq = (dx * dx + dz * dz) / 1.2
                 local rangesq = dx * dx + dz * dz
                 local maxrange = TUNING.FIRE_DETECTOR_RANGE * 2
                 --local speed = easing.linear(rangesq, 15, 3, maxrange * maxrange)
                 local speed = easing.linear(rangesq, maxrange, 1, maxrange * maxrange)
                 projectile.caster = caster
-                projectile.components.complexprojectile.usehigharc = true
-                projectile.components.complexprojectile:SetHorizontalSpeed(speed)
-                projectile.components.complexprojectile:SetGravity(-45)
-                projectile.components.complexprojectile:Launch(targetpos, caster, caster)
-                projectile.components.complexprojectile:SetLaunchOffset(Vector3(1.5, 1.5, 0))
+                complexprojectile.usehigharc = true
+                complexprojectile:SetHorizontalSpeed(speed)
+                complexprojectile:SetGravity(-45)
+                complexprojectile:Launch(targetpos, caster, caster)
+                complexprojectile:SetLaunchOffset(Vector3(1.5, 1.5, 0))
             else
+                local projectile_comp = projectile.components.projectile
                 if ammo == "um_slingshotammo_moonglass_proj" then
-                    projectile.components.projectile:SetSpeed(20)
+                    projectile_comp:SetSpeed(20)
                 else
-                    projectile.components.projectile:SetSpeed(10 + 10 * projectile.powerlevel)
+                    projectile_comp:SetSpeed(10 + 10 * projectile.powerlevel)
                 end
-                    
-                projectile.components.projectile:Throw(caster, target, caster)
+
+                projectile_comp:Throw(caster, target, caster)
             end
         end
     end
@@ -181,7 +182,7 @@ end
 
 local function createlight(inst, target, pos)
     --if caster.sg.currentstate.name == "slingshot_cast" then
-        local ammo = inst.components.weapon.projectile and inst.components.weapon.projectile..""
+        local ammo = UMCommonFns.GetWixieSlingshotAmmo(inst.components.weapon.projectile)
         local owner = inst.components.inventoryitem.owner
 
         if owner ~= nil and owner.wixiepointx ~= nil then
@@ -189,28 +190,28 @@ local function createlight(inst, target, pos)
                 if ammo == "um_slingshotammo_shadow_proj" then
                     local xmod = owner.wixiepointx
                     local zmod = owner.wixiepointz
-                
+
                     local pattern = false
-                        
+
                     if math.random() > 0.5 then
                         pattern = true
                     end
-                    
+
                     for i = 1, 2 * inst.powerlevel + 1 do
                         inst:DoTaskInTime(0.03 * i, function()
                             local caster = inst.components.inventoryitem.owner
                             local spittarget = SpawnPrefab("slingshot_target")
-                            
+
                             local multipl = (pattern and -100 or 100) / (inst.powerlevel * 2)
-                            
+
                             local maxangle = multipl / 2
-                            
+
                             local varangle = maxangle - multipl
-                            
+
                             maxangle = maxangle - (varangle / 2)
-                            
+
                             local theta = (inst:GetAngleToPoint(owner.wixiepointx, 0.5, owner.wixiepointz) + (maxangle + (varangle * (i-1)))) * DEGREES
-                                    
+
                             xmod = owner.wixiepointx + 15*math.cos(theta)
                             zmod = owner.wixiepointz - 15*math.sin(theta)
 
@@ -229,10 +230,11 @@ local function createlight(inst, target, pos)
                     LaunchSpit(inst, caster, spittarget)
                     spittarget:DoTaskInTime(0, spittarget.Remove)
                 end
-                
+
                 UnloadAmmo(inst)
             end
         end
+    --end
 end
 
 local function can_cast_fn(doer, target, pos)
