@@ -618,5 +618,4 @@ if UM_CONFIG.ARMORREWORK then
     modimport("postinit/armor_rework")
 end
 
-modimport("scripts/um_fxlist")
 modimport("scripts/um_corpse_defs")
