@@ -152,7 +152,7 @@ end
 --this table contains extra things, also used for stuff that the tooltip prefab ~= scrapbook. Additionally supports overwrites.
 --example:
 --REDAMULET = {"string", bool} --wherein bool can be ommited unless you're overwriting.
-local clockwork_str = "No longer flameable. Additionally, does not panic from fires."
+local clockwork_str = "Does not panic from fires."
 local um_specialinfo = {
     --TOOLTIPS - these are the stuff that have tooltips that either require overwrites or due to different key/prefab names need to be manually defined.
     REDAMULET = { ParseTooltip(TOOLTIP.AMULET), true },
