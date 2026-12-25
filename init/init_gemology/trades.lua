@@ -14,7 +14,7 @@ local function IfPlayerThenLoseFaithInHumanity(inst, data, override)
     if attacker then
         local follower = attacker.components.follower
         local leader = follower and follower:GetLeader()
-        if (attacker and attacker:HasTag("player") or leader and leader:HasTag("player")) or override then
+        if (attacker:HasTag("player") or leader and leader:HasTag("player")) or override then
             inst.traded_and_friendly = nil
         end
     end
