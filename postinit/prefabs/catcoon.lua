@@ -70,7 +70,7 @@ do
             if not _RetargetFn then
                 _RetargetFn = combat.targetfn
             end
-            combat:SetRetargetFunction(3, RetargetFn)
+            combat:SetRetargetFunction(combat.retargetperiod, RetargetFn)
         end
 
         inst:ListenForEvent("onattackother", OnAttackOther)

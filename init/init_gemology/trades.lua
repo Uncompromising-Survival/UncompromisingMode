@@ -2,45 +2,21 @@ local env = env
 GLOBAL.setfenv(1, GLOBAL)
 -----------------------------------------------------------------
 local function RetargetSnaildrakeFn(inst)
-    if inst.components.combat:HasTarget() then
-        return
-    end
-
-    local newtarget = FindEntity(inst, TUNING.SNAILDRAKE_AGGRO_DIST, function(ent)
-        return inst.components.combat:CanTarget(ent)
-    end, nil, { "snaildrake", "player" })                                                                    -- AXE They like people now
-
-    if newtarget then
-        local leader = newtarget.components.follower and newtarget.components.follower:GetLeader() -- AXE Make them not aggro on your followers
-        if not (leader and leader:HasTag("player")) then
-            inst.components.combat:SuggestTarget(newtarget)
-        end
-    end
-end
-
-local function BeFriendlyToPlayers(inst)
-    local self = inst.components.combat
-
-    -- Old Values
-    self._targetfn = self.targetfn
-    self._retargetperiod = self.retargetperiod
-    if inst.prefab == "snaildrake_slime" or inst.prefab == "snaildrake_magma" then
-        inst.components.combat:SetRetargetFunction(3, RetargetSnaildrakeFn)
-    end
-
-    local combat = inst.components.combat
-    if combat and combat.target then -- AXE Drop target if traded
-        combat:SetTarget(nil)
-    end
+    return not inst.components.combat:HasTarget() and FindEntity(inst, TUNING.SNAILDRAKE_AGGRO_DIST, function(ent) -- AXE They like people now
+            local follower = ent.components.follower
+            local leader = follower and follower:GetLeader()
+            return inst.components.combat:CanTarget(ent) and not (leader and leader:HasTag("player")) -- AXE Make them not aggro on your followers
+        end, nil, {"snaildrake", "player"}) or nil
 end
 
 local function IfPlayerThenLoseFaithInHumanity(inst, data, override)
-    local attacker = data and data.attacker or nil
-    local leader = attacker and attacker.components.follower and attacker.components.follower:GetLeader()
-
-    if (attacker and attacker:HasTag("player") or leader and leader:HasTag("player")) or override then
-        local self = inst.components.combat
-        inst.components.combat:SetRetargetFunction(self._retargetperiod, self._targetfn)
+    local attacker = inst.traded_and_friendly and data and data.attacker
+    if attacker then
+        local follower = attacker.components.follower
+        local leader = follower and follower:GetLeader()
+        if (attacker and attacker:HasTag("player") or leader and leader:HasTag("player")) or override then
+            inst.traded_and_friendly = nil
+        end
     end
 end
 
@@ -182,8 +158,9 @@ end
 local function OnAccept(inst, giver, item, count, name)
     if giver and giver:HasTag("player") then
         inst.components.trader.enabled = false
-        if inst.prefab == "snaildrake_slime" or inst.prefab == "snaildrake_magma" then
-            BeFriendlyToPlayers(inst)
+        local combat = inst.components.combat
+        if combat and combat.target then -- AXE Drop target if traded
+            combat:SetTarget(nil)
         end
         inst.traded_and_friendly = true
         --I eat food
@@ -202,38 +179,44 @@ local function OnAccept(inst, giver, item, count, name)
 end
 
 -- Snaildrakes and Slurtles
-local snaildrakes = { "snaildrake_magma", "snaildrake_slime", "slurtle", "snurtle" }
-for i, snaildrake in ipairs(snaildrakes) do
-    env.AddPrefabPostInit(snaildrake, function(inst)
+local snaillist = {"snaildrake_magma", "snaildrake_slime", "slurtle", "snurtle"}
+for _, prefab in ipairs(snaillist) do
+    env.AddPrefabPostInit(prefab, function(inst)
         if not TheWorld.ismastersim then return end
 
-        local _OnSave = inst.OnSave
-        local _OnLoad = inst.OnLoad
+        if prefab == "snaildrake_magma" or prefab == "snaildrake_slime" then
+            local combat = inst.components.combat
+            local _RetargetFn = combat and combat.targetfn
+            if _RetargetFn then
+                combat:SetRetargetFunction(combat.retargetperiod, function(_inst, ...)
+                    if _inst.traded_and_friendly then
+                        return RetargetSnaildrakeFn(_inst)
+                    end
+                    return _RetargetFn(_inst, ...)
+                end)
+            end
+        end
 
-        local function OnSave(inst, data)
-            local data = {}
-            if inst.traded_and_friendly then
-                data.traded_and_friendly = true
-            end
-            return _OnSave and _OnSave(inst, data) or data
+        local trader = inst.components.trader or inst:AddComponent("trader")
+        trader:SetAcceptTest(ShouldAcceptItem)
+        trader.onaccept = OnAccept
+        trader.deleteitemonaccept = true
+
+        local _OnSave = inst.OnSave
+        inst.OnSave = function(_inst, data, ...)
+            data.traded_and_friendly = _inst.traded_and_friendly
+            return _OnSave and _OnSave(_inst, data, ...)
         end
-        local function OnLoad(inst, data)
+
+        local _OnLoad = inst.OnLoad
+        inst.OnLoad = function(_inst, data, ...)
             if data and data.traded_and_friendly then
-                inst.traded_and_friendly = true
-                inst:DoTaskInTime(0, BeFriendlyToPlayers)
+                _inst.traded_and_friendly = true
             end
-            return _OnLoad and _OnLoad(inst, data) or nil
+            return _OnLoad and _OnLoad(_inst, data, ...)
         end
-        inst.OnSave = OnSave
-        inst.OnLoad = OnLoad
 
         inst:ListenForEvent("attacked", IfPlayerThenLoseFaithInHumanity)
-
-        inst:AddComponent("trader")
-
-        inst.components.trader:SetAcceptTest(ShouldAcceptItem)
-        inst.components.trader.onaccept = OnAccept
-        inst.components.trader.deleteitemonaccept = true
     end)
 end
 
@@ -250,6 +233,7 @@ local function FindStealNode(self)
         end
     end
 end
+
 env.AddBrainPostInit("slurtlebrain", function(self)
     FindStealNode(self)
 end)

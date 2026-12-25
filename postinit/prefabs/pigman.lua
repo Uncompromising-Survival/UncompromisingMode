@@ -161,12 +161,12 @@ do
             end
             return _KeepTargetFn(_inst, target, ...)
         end)
-        local _Retarget = combat.targetfn
+        local _RetargetFn = combat.targetfn
         combat:SetRetargetFunction(combat.retargetperiod, function(_inst, ...)
             if _inst.um_pkguard then
                 return PKGuardRetargetFn and PKGuardRetargetFn(_inst, ...)
             end
-            return _Retarget(_inst, ...)
+            return _RetargetFn(_inst, ...)
         end)
     end
 

@@ -127,7 +127,7 @@ if UM_CONFIG.BUTTERFLY_TWEAKS == "unique" then
     local function ReEnableButterfly(inst)
         if inst.spawned_butterfly then inst.spawned_butterfly = nil end
     end
-    
+
     local flower_types = {"flower", "flower_evil", "um_buttercup"}
     for _, flower in ipairs(flower_types) do
         env.AddPrefabPostInit(flower, function(inst)

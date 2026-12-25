@@ -23,7 +23,7 @@ end)
 
 local function GetFaceTargetFn(inst)
     local target = FindClosestPlayerToInst(inst, START_FACE_DIST, true)
-    return target ~= nil and not target:HasTag("notarget") and target or nil
+    return target and not target:HasTag("notarget") and target or nil
 end
 
 local function KeepFaceTargetFn(inst, target)
@@ -39,12 +39,12 @@ end
 
 local function EatFoodAction(inst)
     local target = FindEntity(inst, SEE_FOOD_DIST, IsFoodValid, nil, EATFOOD_CANT_TAGS, inst.components.eater:GetEdibleTags())
-    return target ~= nil and BufferedAction(inst, target, ACTIONS.EAT) or nil
+    return target and BufferedAction(inst, target, ACTIONS.EAT) or nil
 end
 
 --[[local function InvestigateAction(inst)
-    local investigatePos = inst.components.knownlocations ~= nil and inst.components.knownlocations:GetLocation("investigate") or nil
-    return investigatePos ~= nil and BufferedAction(inst, nil, ACTIONS.INVESTIGATE, nil, investigatePos, nil, 1) or nil
+    local investigatePos = inst.components.knownlocations and inst.components.knownlocations:GetLocation("investigate") or nil
+    return investigatePos and BufferedAction(inst, nil, ACTIONS.INVESTIGATE, nil, investigatePos, nil, 1) or nil
 end]]
 
 local function ShouldHideUnderRock(inst)
@@ -71,7 +71,7 @@ local function ShouldDigIntoGround(inst)
     if inst.sg:HasStateTag("busy") then return false end
     local rock = inst.myrock
     local combat = inst.components.combat
-    return GetTime() - inst.rockdestroyedtime > 10 and not (rock and rock:IsValid()) and combat and combat:HasTarget() and inst:GetDistanceSqToInst(combat.target) > 3^2
+    return GetTime() - inst.rockdestroyedtime > 10 and not (rock and rock:IsValid()) and combat and combat:HasTarget() and inst:GetDistanceSqToInst(combat.target) > 3 ^ 2
 end
 
 local function DigIntoGround(inst)
@@ -85,9 +85,8 @@ end
 
 function Boulder_crabBrain:OnStart()
     local pre_nodes = PriorityNode({
-        BrainCommon.PanicWhenScared(self.inst, .3),
+        BrainCommon.PanicTrigger(self.inst),
         WhileNode(function() return ShouldRunAway(self.inst) end, "Rockless", RunAway(self.inst, "scarytoprey", AVOID_PLAYER_DIST, AVOID_PLAYER_STOP)),
-        WhileNode(function() return self.inst.components.hauntable and self.inst.components.hauntable.panic end, "PanicHaunted", Panic(self.inst)),
         WhileNode(function() return ShouldHideUnderRock(self.inst) end, "ShouldHideUnderRock", ActionNode(function() HideUnderRock(self.inst) end)),
         WhileNode(function() return ShouldComeOutFromUnderRock(self.inst) end, "ShouldComeOutFromUnderRock", ActionNode(function() ComeOutFromUnderRock(self.inst) end)),
         WhileNode(function() return ShouldDigIntoGround(self.inst) end, "ShouldDigIntoGround", ActionNode(function() DigIntoGround(self.inst) end)),
@@ -103,7 +102,7 @@ function Boulder_crabBrain:OnStart()
 
 
     local attack_nodes = PriorityNode({
-        WhileNode(function() return (self.inst.myrock and self.inst.myrock:IsValid() and self.inst.myrock.components.workable) end, "Rockhard", ChaseAndAttack(self.inst, SpringCombatMod(TUNING.SPIDER_AGGRESSIVE_MAX_CHASE_TIME))),
+        WhileNode(function() return self.inst.myrock and self.inst.myrock:IsValid() end, "Rockhard", ChaseAndAttack(self.inst, SpringCombatMod(TUNING.SPIDER_AGGRESSIVE_MAX_CHASE_TIME))),
     })
 
     local root = PriorityNode({

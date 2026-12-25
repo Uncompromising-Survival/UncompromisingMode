@@ -366,8 +366,8 @@ local function SaveCorpseData(inst, corpse)
     end
 end
 
-local DIET = { FOODTYPE.MEAT }
-local BASE_PATHCAPS = { ignorecreep = true }
+local DIET = {FOODTYPE.MEAT, FOODTYPE.HORRIBLE}
+local BASE_PATHCAPS = {ignorecreep = true}
 local function create_common(build)
     local inst = CreateEntity()
 
@@ -465,7 +465,6 @@ local function create_common(build)
 
     inst:AddComponent("eater")
     inst.components.eater:SetDiet(DIET, DIET)
-    inst.components.eater:SetCanEatHorrible()
     inst.components.eater:SetStrongStomach(true) -- can eat monster meat!
     inst.components.eater:SetCanEatRawMeat(true)
 

@@ -52,6 +52,7 @@ env.AddSimPostInit(function()
 end)
 
 local DIET = {FOODGROUP.OMNI, FOODTYPE.HORRIBLE, FOODTYPE.RAW}
+
 local function FrogFunctions(inst)
     inst:AddTag("frogimmunity")
 

@@ -45,17 +45,9 @@ local snaildrake_brain = require("brains/snaildrakebrain")
 
 -- Snaildrakes are aggressive and will attack anything that gets too close.
 local function RetargetFn(inst)
-    if inst.components.combat:HasTarget() then
-        return
-    end
-
-    local new_target = FindEntity(inst, TUNING.SNAILDRAKE_AGGRO_DIST, function(ent)
-        return inst.components.combat:CanTarget(ent)
-    end, nil, {"snaildrake"})
-
-    if new_target then
-        inst.components.combat:SuggestTarget(new_target)
-    end
+    return not inst.components.combat:HasTarget() and FindEntity(inst, TUNING.SNAILDRAKE_AGGRO_DIST, function(ent)
+            return inst.components.combat:CanTarget(ent)
+        end, nil, {"snaildrake"}) or nil
 end
 
 -- Snaildrakes will not chase players too far away from their home.
@@ -89,17 +81,15 @@ end
 local function DoRangedAttack(inst, target)
     -- Attempt to find a target.
     if not target then
-        target = inst.components.combat:HasTarget() and inst.components.combat.target or nil
+        target = inst.components.combat.target
+        if not target then return end
     end
     -- Still no target; cancel the attack.
-    if not target then
-        return
-    end
 
     local x, y, z = inst.Transform:GetWorldPosition()
     local targetpos = target:GetPosition()
     inst:ForceFacePoint(targetpos)
-    
+
     local angle = math.rad(inst:GetAngleToPoint(targetpos))
     local offset_dist = 1
     local offset_x = offset_dist * math.cos(angle)

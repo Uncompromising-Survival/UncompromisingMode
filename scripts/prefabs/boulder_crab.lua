@@ -64,6 +64,7 @@ local function GetRock(inst, rock)
 
     inst.myrock._oldcallback = inst.myrock.components.workable.onwork
     inst.myrock.components.workable:SetOnWorkCallback(NewCallBack)
+
     AddHauntableCustomReaction(inst.myrock, OnHauntCrabsBoulder)
 
     if inst.components.health then -- Will leave this in incase it somehow bypasses.
@@ -219,6 +220,8 @@ local function OnCrabKilled(inst)
     inst:RemoveEventCallback("onremove", OnCrabRemoved)
 end
 
+local DIET = {FOODGROUP.OMNI, FOODTYPE.HORRIBLE}
+
 local function fn()
     local inst = CreateEntity()
 
@@ -277,8 +280,7 @@ local function fn()
     ------------------
 
     inst:AddComponent("eater")
-    inst.components.eater:SetDiet({ FOODGROUP.OMNI, FOODTYPE.OMNI })
-    inst.components.eater:SetCanEatHorrible()
+    inst.components.eater:SetDiet(DIET, DIET)
 
     inst:SetStateGraph("SGboulder_crab")
     inst:SetBrain(brain)
@@ -287,6 +289,8 @@ local function fn()
     inst:ListenForEvent("timerdone", RegenRockDone)
     inst.lasthidetime = 0
     inst.rockdestroyedtime = 0
+
+    MakeHauntablePanic(inst)
 
     --[[inst:WatchWorldState("startday", OnStartDay)
     inst:WatchWorldState("startdusk", OnStartDusk)]]
