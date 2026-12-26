@@ -282,16 +282,21 @@ local function DestroyStuff(inst, x, y, z, rot, dist, radius, arc, nofx)
 end
 -- From Bearger
 
+local AOE_TARGET_MUST_TAGS = {"_combat"}
+local AOE_TARGET_CANT_TAGS = {"INLIMBO", "flight", "invisible", "notarget", "noattack"}
+local CHARGE_ATTACK_CANT_TAGS = JoinArrays(AOE_TARGET_CANT_TAGS, {"webbedcreature", "ghost", "bear_trap"})
+
 local function ChargeAttacked(inst) -- Charge uses a slightly different attack, could probably be unified before going to live
     local x, y, z = inst.Transform:GetWorldPosition()
     local rot = inst.Transform:GetRotation()
     DestroyStuff(inst, x, y, z, rot, 3, 3, 90, false)
-    local targets = TheSim:FindEntities(x, y, z, inst.components.combat:GetHitRange(), { "_combat" }, { "webbedcreature", "ghost", "bear_trap" })
-    for i, target in ipairs(targets) do
-        local angle = inst:GetAngleToPoint(target:GetPosition())
-        if target and (math.abs(angle - rot) < 90 or inst:GetDistanceSqToInst(target) < 3 ^ 2) and target ~= inst then -- Relatively wide, but not completely to her side. (FUCKING SHE WAS KILLING HERSELF GODDAMN IT)
-            local dmg = inst.components.combat:CalcDamage(target)
-            target.components.combat:GetAttacked(inst, dmg)
+    for i, target in ipairs(TheSim:FindEntities(x, y, z, inst.components.combat:GetHitRange(), AOE_TARGET_MUST_TAGS, CHARGE_ATTACK_CANT_TAGS)) do
+        if target ~= inst and target:IsValid() and not (target.components.health and target.components.health:IsDead())
+            and inst.components.combat:CanTarget(target) then
+            local angle = inst:GetAngleToPoint(target:GetPosition())
+            if (math.abs(angle - rot) < 90 or inst:GetDistanceSqToInst(target) < 3 ^ 2) then -- Relatively wide, but not completely to her side.
+                inst.components.combat:DoAttack(target)
+            end
         end
     end
 end
@@ -299,13 +304,12 @@ end
 -- From Bearger...
 
 local ARC = 90 * DEGREES --degrees to each side
-local AOE_RANGE_PADDING = 0
-local AOE_TARGET_MUSTHAVE_TAGS = { "_combat" }
-local AOE_TARGET_CANT_TAGS = { "INLIMBO", "invisible", "notarget", "noattack" }
+local AOE_RANGE_PADDING = 3
 local MAX_SIDE_TOSS_STR = 0.8
 
-local function DoArcAttack(inst, dist, radius, heavymult, mult, forcelanded, targets, web)
+local function DoArcAttack(inst, dist, heavymult, mult, forcelanded, targets, web)
     inst.components.combat.ignorehitrange = true
+    local radius = inst.components.combat:GetHitRange()
     local x, y, z = inst.Transform:GetWorldPosition()
     local rot = inst.Transform:GetRotation() * DEGREES
     local x0, z0
@@ -317,7 +321,7 @@ local function DoArcAttack(inst, dist, radius, heavymult, mult, forcelanded, tar
         x = x + dist * math.cos(rot)
         z = z - dist * math.sin(rot)
     end
-    for i, v in ipairs(TheSim:FindEntities(x, y, z, radius + AOE_RANGE_PADDING, AOE_TARGET_MUSTHAVE_TAGS, AOE_TARGET_CANT_TAGS)) do
+    for i, v in ipairs(TheSim:FindEntities(x, y, z, radius + AOE_RANGE_PADDING, AOE_TARGET_MUST_TAGS, AOE_TARGET_CANT_TAGS)) do
         if v ~= inst and
             not (targets ~= nil and targets[v]) and
             v:IsValid() and not v:IsInLimbo()
@@ -416,7 +420,7 @@ local states =
                 inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/swipe")
             end),
             TimeEvent(30 * FRAMES, function(inst)
-                DoArcAttack(inst, 0, TUNING.SPIDERQUEEN_ATTACKRANGE, nil, nil, nil, inst.sg.statemem.targets)
+                DoArcAttack(inst, 0, nil, nil, nil, inst.sg.statemem.targets)
                 if not inst.hit_other then
                     inst:PushEvent("onmissother", { target = inst.sg.statemem.original_target })
                 end
@@ -629,7 +633,7 @@ local states =
         timeline =
         {
             TimeEvent(47 * FRAMES / 1.5, function(inst)
-                DoArcAttack(inst, 0, TUNING.SPIDERQUEEN_ATTACKRANGE, nil, nil, nil, inst.sg.statemem.targets, true)
+                DoArcAttack(inst, 0, nil, nil, nil, inst.sg.statemem.targets, true)
                 if not inst.hit_other then
                     inst:PushEvent("onmissother", { target = inst.sg.statemem.original_target })
                 end

@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local cant_thicket = JoinArrays(UMCommonFns.GHOSTLIKE_TAGS, {"smallcreature", "bird", "bat"})
 local function ThicketCheck(inst)
     if inst.components.health and not inst.components.health:IsDead()
