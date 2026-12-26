@@ -189,7 +189,7 @@ configuration_options = {
         "Makes a few food sources such as Kelp and Stone Fruit not grow in Winter.", true),
     BinaryConfig("beefalo_nerf", "Beefalo Nerf", "Players will take half of the damage that the Beefalo takes.", true),
     {
-        name = "_fireloot",
+        name = "fireloot_",
         label = "Burning Loot Drop Rework",
         hover = "Loot no longer gets destroyed when a mob is burnt to death. Mobs will explode on death, dealing damage and lighting things on fire, based on loot dropped.",
         options = {
@@ -226,10 +226,9 @@ configuration_options = {
     BinaryConfig("foodregen", "Over Time Food Stats", "Health and Sanity from foods is applied over time, each food acting as a seperate stackable health or sanity regen buff.", true),
     BinaryConfig("rat_raids", "Rat Raids", "Rats will gain or lose points toward raiding your base depending on spoiled food in it and Wild Burrows in your world, similar to Naughtiness.", true),
     {
-        name = "_vetcurse",
+        name = "vetcurse_",
         label = "Veteran's Curse",
-        hover =
-        "Veteran's curse is an optional difficulty mode, which increases risk & reward.",
+        hover = "Veteran's curse is an optional difficulty mode, which increases risk & reward.",
         options = {
             { description = "Default", data = "default" },
             { description = "Always On", data = "always" },
@@ -258,8 +257,7 @@ configuration_options = {
     {
         name = "wathom_ampvulnerability",
         label = "Wathom - Amped Vulnerability",
-        hover =
-        "Wathom takes more damage when amped.",
+        hover = "Wathom takes more damage when amped.",
         options = {
             { description = "5x (Default)", data = 5 },
             { description = "4x", data = 4 },
@@ -390,16 +388,14 @@ configuration_options = {
     --{
     --name = "wortox",
     --label = "Wortox",
-    --hover =
-    --"Wortox has different settings that change his characteristics.",
+    --hover = "Wortox has different settings that change his characteristics.",
     --options = {
     --{ description = "SHOT",    data = "SHOT",   hover = "Souls heal over time." },
     --{ description = "Classic", data = "UMNERF", hover = "Less soul sources, less max health." },
     --{
     --description = "Apollo\'s",
     --data = "APOLLO",
-    --hover =
-    --"Some buffs and nerfs to how Wortox's Souls and stats work. Birds and Butterflies are considered soulless."
+    --hover = "Some buffs and nerfs to how Wortox's Souls and stats work. Birds and Butterflies are considered soulless."
     --},
     --{ description = "Vanilla", data = "off" } },
     --default =
@@ -440,8 +436,7 @@ configuration_options = {
     {
         name = "weatherhazard_winter",
         label = "Start Date for Winter weather",
-        hover =
-        "New Winter weather occurs in the first year, by default.",
+        hover = "New Winter weather occurs in the first year, by default.",
         options = {
             { description = "First Year", data = 5 }, { description = "Second Year", data = 70 },
             { description = "Third Year", data = 120 } },
@@ -458,8 +453,7 @@ configuration_options = {
     {
         name = "weatherhazard_spring",
         label = "Start Date for Spring weather",
-        hover =
-        "New Spring weather occurs in the first year, by default.",
+        hover = "New Spring weather occurs in the first year, by default.",
         options = {
             { description = "First Year", data = 5 }, { description = "Second Year", data = 70 },
             { description = "Third Year", data = 120 } },
@@ -469,8 +463,7 @@ configuration_options = {
     {
         name = "um_storms_performance",
         label = "Tornadoes - Less Lag",
-        hover =
-        "Simplifies some of tornadoes' interactions with the world to help with performance for lower-end systems.",
+        hover = "Simplifies some of tornadoes' interactions with the world to help with performance for lower-end systems.",
         options = {
             { description = "Disabled",        data = "off",     hover = "Tornado does everything." },
             { description = "Reduced Effects", data = "reduced", hover = "Simplified interactions, doesn't work off-screen." },
@@ -531,8 +524,7 @@ configuration_options = {
     {
         name = "ghostwalrus",
         label = "Rusty Traps",
-        hover =
-        "The MacTusks forgot to pick up their traps and left them to rust.",
+        hover = "The MacTusks forgot to pick up their traps and left them to rust.",
         options = {
             { description = "Enabled",              data = "enabled" },
             { description = "Enabled (No Respawn)", data = "norespawn", hover = "Traps don't respawn over time." },
@@ -613,8 +605,7 @@ configuration_options = {
     {
         name = "electricalmishap",
         label = "Electrical Weapon Retune",
-        hover =
-        "Controls how electrical weapons (Bug Zapper and Morning Star) behave.",
+        hover = "Controls how electrical weapons (Bug Zapper and Morning Star) behave.",
         options = {
             {
                 description = "Electrical Mishap",
@@ -654,8 +645,7 @@ configuration_options = {
     {
         name = "gotobed",
         label = "Sleeping Buff",
-        hover =
-        "Sleeping can heal max health loss. Siesta Lean-to cost to craft and cost to use nerfed.",
+        hover = "Sleeping can heal max health loss. Siesta Lean-to cost to craft and cost to use nerfed.",
         options = {
             { description = "Default",  data = "default", hover = "Only heal max health loss if BELOW 25%." },
             { description = "Legacy",   data = "legacy",  hover = "Heal max health lost regardless of %." },
@@ -665,8 +655,7 @@ configuration_options = {
     {
         name = "sleepingbuff",
         label = "Sleeping Stat Speed",
-        hover =
-        "Increases the speed at which sleeping gives stats/drains hunger. Default 1.5x.",
+        hover = "Increases the speed at which sleeping gives stats/drains hunger. Default 1.5x.",
         options = {
             { description = "2x Faster", data = 2 }, { description = "1.5x Faster", data = 1.5 },
             { description = "Vanilla",   data = 1 } },
@@ -738,8 +727,7 @@ configuration_options = {
     {
         name = "monster_eggs",
         label = "Monster Eggs",
-        hover =
-        "Birds now give Monster Eggs when fed Monster Meat.\nMonster Eggs are like Eggs, but have configurable monster value.",
+        hover = "Birds now give Monster Eggs when fed Monster Meat.\nMonster Eggs are like Eggs, but have configurable monster value.",
         options = {
             { description = "Off",         data = 0 }, { description = "0.25 Monster", data = 0.25 },
             { description = "0.5 Monster", data = 0.5 }, { description = "1 Monster", data = 1 },
@@ -853,7 +841,7 @@ configuration_options = {
     SkipSpace(),
 
     Header("Misc Monsters"),
-    BinaryConfig("_bushcrabs", "Bush Crabs", "Bush Crabs ambush the player when digging up berry bushes.", false),
+    BinaryConfig("bushcrabs_", "Bush Crabs", "Bush Crabs ambush the player when digging up berry bushes.", false),
     BinaryConfig("harder_krampus", "Harder Krampus", "Krampii now have a new attack, with knockback.", true),
     --BinaryConfig("kramped_buff", "No Naughtiness Decay", "Prevents naughtiness decay.", true),
     BinaryConfig("pigking_guards", "Pig King Guards",
@@ -864,7 +852,7 @@ configuration_options = {
 
     Header("Standard Creatures"),
     {
-        name = "butterfly_tweaks",
+        name = "butterfly_tweaks_",
         label = "Adjusted Butterflies",
         hover = "Butterflies are changed to even the playing field with respect to early game healing.",
         options = {
@@ -959,8 +947,7 @@ configuration_options = {
     -- {
     -- name = "daywalker_spawn",
     -- label = "Daywalker Spawn Location",
-    -- hover =
-    -- "Daywalker can be customized to spawn on the surface or in the caves.",
+    -- hover = "Daywalker can be customized to spawn on the surface or in the caves.",
     -- options = {
     -- { description = "Random", data = "random" },
     -- { description = "Caves", data = "caves" },
@@ -1442,8 +1429,7 @@ configuration_options = {
     {
         name = "flingo_setting",
         label = "Flingomatic Nerf",
-        hover =
-        "Pick the Flingomatic nerf you would like to play around.",
+        hover = "Pick the Flingomatic nerf you would like to play around.",
         options = {
             { description = "Fuel loss in use",  data = "Fuelmuncher" },
             { description = "No longer freezes", data = "Waterballs" }, { description = "None", data = "Newb" } },
@@ -1603,7 +1589,7 @@ presets = {
             icehound =false,
             batspooking = false,
             alljumperspiders = false,
-            butterfly_tweaks = "nothing",
+            butterfly_tweaks_ = "nothing",
             angry_werepigs = false,
             cowardfrogs = false,
             harder_beefalo = false,
