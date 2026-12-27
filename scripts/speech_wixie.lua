@@ -4939,7 +4939,7 @@ return{
             CRIMSON = "That is one cool tree!",
             ENABLED = "And now it's glowing.",
 			WAITING_FOR_DARK = "Huh, it's floating. Neat.",
-			COOLDOWN = "Back to being a normal, boring little tree.",
+			COOLDOWN = "Anyone home? Hello?",
 			SPAWN_DISABLED = "Anyone home? Hello?",
         },
 
