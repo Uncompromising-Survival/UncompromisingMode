@@ -44,7 +44,7 @@ AddRoom("veteranshrine_ia",
             {
                 veteranshrine = 1,
                 magmarock = function() return 3 + math.random(2, 5) end,
-                magmarock_full = function() return 1 + math.random(1, 4) end,
+                magmarock_gold = function() return 1 + math.random(1, 4) end,
                 sapling = function() return 1 + math.random(0, 1) end,
 
             }
@@ -60,7 +60,7 @@ AddRoom("nearveteranshrine_ia",
             countprefabs =
             {
                 magmarock = function() return 3 + math.random(1, 2) end,
-                magmarock_full = function() return math.random(0, 1) end,
+                magmarock_gold = function() return math.random(0, 1) end,
                 sapling = function() return 1 + math.random(1, 3) end,
 
             }

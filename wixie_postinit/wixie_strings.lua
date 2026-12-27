@@ -9,19 +9,16 @@ ACTIONFAIL = STRINGS.CHARACTERS.WIXIE.ACTIONFAIL
 STRINGS.NAMES.WIXIE = "Wixie"
 STRINGS.CHARACTER_TITLES.wixie = "The Delinquent"
 STRINGS.CHARACTER_NAMES.wixie = "Wixie"
-STRINGS.CHARACTER_DESCRIPTIONS.wixie =
-"*Good with a slingshot\n*Has a mighty shove\n*Is Claustrophobic"
+STRINGS.CHARACTER_DESCRIPTIONS.wixie = "*Good with a slingshot\n*Has a mighty shove\n*Is Claustrophobic"
 STRINGS.CHARACTER_QUOTES.wixie = "\"It wasn't me!\""
 
 STRINGS.SKIN_NAMES.wixie_none = "Wixie"
 
 STRINGS.SKIN_QUOTES.wixie_none = "\"It wasn't me!\""
-STRINGS.SKIN_DESCRIPTIONS.wixie_none =
-"A troubled youth that gets up to trouble."
+STRINGS.SKIN_DESCRIPTIONS.wixie_none = "A troubled youth that gets up to trouble."
 
-if GetModConfigData("wixie_walter") then
-    STRINGS.CHARACTER_DESCRIPTIONS.walter =
-    "*Not afraid of anything, except getting hurt\n󰀕Is a master of survival tactics\n󰀕Is an expert dog trainer\n*Allergic to bees\n*Has no interest in fashion"
+if UM_CONFIG.WIXIE_WALTER then
+    STRINGS.CHARACTER_DESCRIPTIONS.walter = "*Not afraid of anything, except getting hurt\n󰀕Is a master of survival tactics\n󰀕Is an expert dog trainer\n*Allergic to bees\n*Has no interest in fashion"
 end
 
 --	[ 		Wixie Descriptions		]	--
@@ -50,36 +47,27 @@ ANNOUNCE.ANNOUNCE_ACIDRAIN = {
 }
 ANNOUNCE.ANNOUNCE_TOADSTOOLED = "Great horney toads!"
 -- FoodBuffs
-ANNOUNCE.ANNOUNCE_ATTACH_BUFF_LESSERELECTRICATTACK =
-    ANNOUNCE.ANNOUNCE_ATTACH_BUFF_ELECTRICATTACK
-ANNOUNCE.ANNOUNCE_ATTACH_BUFF_ELECTRICRETALIATION =
-    ANNOUNCE.ANNOUNCE_ATTACH_BUFF_ELECTRICATTACK
+ANNOUNCE.ANNOUNCE_ATTACH_BUFF_LESSERELECTRICATTACK = ANNOUNCE.ANNOUNCE_ATTACH_BUFF_ELECTRICATTACK
+ANNOUNCE.ANNOUNCE_ATTACH_BUFF_ELECTRICRETALIATION = ANNOUNCE.ANNOUNCE_ATTACH_BUFF_ELECTRICATTACK
 ANNOUNCE.ANNOUNCE_ATTACH_BUFF_FROZENFURY = "M-my skin feels icy..."
 ANNOUNCE.ANNOUNCE_ATTACH_BUFF_VETCURSE = "I... I'm not afraid!"
-ANNOUNCE.ANNOUNCE_DETACH_BUFF_LESSERELECTRICATTACK =
-    ANNOUNCE.ANNOUNCE_DETACH_BUFF_ELECTRICATTACK
-ANNOUNCE.ANNOUNCE_DETACH_BUFF_ELECTRICRETALIATION =
-    ANNOUNCE.ANNOUNCE_DETACH_BUFF_ELECTRICATTACK
+ANNOUNCE.ANNOUNCE_DETACH_BUFF_LESSERELECTRICATTACK = ANNOUNCE.ANNOUNCE_DETACH_BUFF_ELECTRICATTACK
+ANNOUNCE.ANNOUNCE_DETACH_BUFF_ELECTRICRETALIATION = ANNOUNCE.ANNOUNCE_DETACH_BUFF_ELECTRICATTACK
 ANNOUNCE.ANNOUNCE_DETACH_BUFF_FROZENFURY = "I think I've thawed out."
 -- FoodBuffs
 
 -- CaliforniaKing
-ANNOUNCE.ANNOUNCE_ATTACH_BUFF_CALIFORNIAKING =
-"That hit my stomach like a truck..."
+ANNOUNCE.ANNOUNCE_ATTACH_BUFF_CALIFORNIAKING = "That hit my stomach like a truck..."
 ANNOUNCE.ANNOUNCE_DETACH_BUFF_CALIFORNIAKING = "Now I just have a headache..."
 DESCRIBE.CALIFORNIAKING = "I don't think I'm old enough to drink this."
 -- CaliforniaKing
 
 ANNOUNCE.ANNOUNCE_RNEFOG = "Whose out there? Show yourself!"
 DESCRIBE.UNCOMPROMISING_RAT = "Begone, you mangey thing!"
-DESCRIBE.UNCOMPROMISING_RATHERD =
-"Even if we fill it in, they will find another way."
-DESCRIBE.UNCOMPROMISING_RATBURROW =
-"Even if we fill it in, they will find another way."
-DESCRIBE.UNCOMPROMISING_WINKYBURROW =
-"What treasures lie within? We may never know..."
-DESCRIBE.UNCOMPROMISING_WINKYHOMEBURROW =
-"Not sure I want anything from a hole like that."
+DESCRIBE.UNCOMPROMISING_RATHERD = "Even if we fill it in, they will find another way."
+DESCRIBE.UNCOMPROMISING_RATBURROW = "Even if we fill it in, they will find another way."
+DESCRIBE.UNCOMPROMISING_WINKYBURROW = "What treasures lie within? We may never know..."
+DESCRIBE.UNCOMPROMISING_WINKYHOMEBURROW = "Not sure I want anything from a hole like that."
 
 DESCRIBE.WINKY = {
     GENERIC = "Go bother someone else, pea brain!",
@@ -100,12 +88,10 @@ DESCRIBE.WATHOM = {
 }
 
 DESCRIBE.RATPOISONBOTTLE = "Troubles a' brewing!"
-DESCRIBE.RATPOISON =
-"It seems a cruel, but those jerks need to be taken care of!"
+DESCRIBE.RATPOISON = "It seems a cruel, but those jerks need to be taken care of!"
 
 DESCRIBE.MONSTERSMALLMEAT = "It's more monster than meat."
-DESCRIBE.COOKEDMONSTERSMALLMEAT =
-"I've smoked out the monster. And most of the meat too..."
+DESCRIBE.COOKEDMONSTERSMALLMEAT = "I've smoked out the monster. And most of the meat too..."
 DESCRIBE.MONSTERSMALLMEAT_DRIED = "Maybe that helped?"
 
 DESCRIBE.UM_MONSTEREGG = "Just a bad egg, like me!"
@@ -120,10 +106,8 @@ DESCRIBE.MOTHERGOOSE = DESCRIBE.MOOSE
 DESCRIBE.UM_SPIDERQUEENCORPSE = "Ah, she caught the rigor mortis."
 ANNOUNCE.ANNOUNCE_SNEEZE = "aaaAAAGLSCHOO!!"
 ANNOUNCE.ANNOUNCE_HAYFEVER = "Ugh, I think my *nose* is getting claustrophobic..."
-ANNOUNCE.ANNOUNCE_HAYFEVER_OFF =
-"*sniff* *sniff* Aahhh, finally, my allergies are gone!"
-ANNOUNCE.ANNOUNCE_SNOWSTORM =
-"Board up the windows, there is definetly a storm coming!"
+ANNOUNCE.ANNOUNCE_HAYFEVER_OFF = "*sniff* *sniff* Aahhh, finally, my allergies are gone!"
+ANNOUNCE.ANNOUNCE_SNOWSTORM = "Board up the windows, there is definetly a storm coming!"
 ANNOUNCE.ANNOUNCE_FIREFALL = {
     "Hey, this shouldn't be a feature!", "Go tell a dev, you jerk!",
     "I thought we removed this!"
@@ -137,8 +121,7 @@ ANNOUNCE.SHADOWTALKER = {
 DESCRIBE.UM_BEAR_TRAP = "Just like grans dentures!"
 DESCRIBE.UM_BEAR_TRAP_OLD = "Old and flakey, just like gran."
 DESCRIBE.UM_BEAR_TRAP_EQUIPPABLE_TOOTH = "Get em, sharky!"
-DESCRIBE.UM_BEAR_TRAP_EQUIPPABLE_GOLD =
-"It's shiny bait and a trap, all in one!"
+DESCRIBE.UM_BEAR_TRAP_EQUIPPABLE_GOLD = "It's shiny bait and a trap, all in one!"
 ANNOUNCE.ANNOUNCE_OVER_EAT = {
     STUFFED = "I couldn't help myself, I was hungry!",
     OVERSTUFFED = "I shouldn't have treated my stomach as an extra pocket..."
@@ -154,10 +137,8 @@ DESCRIBE.ZASPBERRY = "People hate it when I make that noise!"
 DESCRIBE.ZASPBERRYPARFAIT = "Everything is better with electricity!"
 DESCRIBE.ICEBOOMERANG = "Not as good as my slingshot, but it sure is fun!"
 DESCRIBE.MINOTAUR_BOULDER = "How did THIS get here?"
-DESCRIBE.MINOTAUR_BOULDER_BIG =
-"Hey, Klei! Why'd you have to go and copy my rework, Huh? HUH?!"
-DESCRIBE.VETERANSHRINE =
-"Hey, you uh, have goop coming out of your eyes. And nose... and mouth..."
+DESCRIBE.MINOTAUR_BOULDER_BIG = "Hey, Klei! Why'd you have to go and copy my rework, Huh? HUH?!"
+DESCRIBE.VETERANSHRINE = "Hey, you uh, have goop coming out of your eyes. And nose... and mouth..."
 DESCRIBE.VET_SKULL = "Atleast it wasn't me!"
 DESCRIBE.UM_BOSS_SOUL = "Now I can taunt it from beyond the grave!"
 DESCRIBE.UM_DARK_VESTIGES = "Creepy."
@@ -169,8 +150,7 @@ DESCRIBE.UM_MOONFLY_LANTERN = "I hope no one follows my trail!"
 
 DESCRIBE.RAT_TAIL = "Definetly not candy."
 DESCRIBE.PLAGUEMASK = "Now I can look like a dumb bird. Yay."
-DESCRIBE.SPIDER_TRAPDOOR =
-"You MUST be living under a rock if you're facing ME!"
+DESCRIBE.SPIDER_TRAPDOOR = "You MUST be living under a rock if you're facing ME!"
 DESCRIBE.TRAPDOOR = "I bet I could skip this rock if I tried hard enough."
 DESCRIBE.HOODEDTRAPDOOR = DESCRIBE.TRAPDOOR
 DESCRIBE.WICKER_TENTACLE = "It's some kind of gross severed limb!"
@@ -178,16 +158,13 @@ DESCRIBE.HONEY_LOG = "You... TWIG HEAD! THAT WAS MY HONEY!!"
 
 DESCRIBE.BUSHCRAB = "My berries! Give them back!"
 DESCRIBE.LAVAE2 = DESCRIBE.LAVAE
-DESCRIBE.DISEASECUREBOMB =
-"Why fix what's broke, when you can break it even more?"
-DESCRIBE.SHROOM_SKIN_FRAGMENT =
-"I could stitch some of these together, I guess."
+DESCRIBE.DISEASECUREBOMB = "Why fix what's broke, when you can break it even more?"
+DESCRIBE.SHROOM_SKIN_FRAGMENT = "I could stitch some of these together, I guess."
 DESCRIBE.AIR_CONDITIONER = "It doesn't cool me off... and it smells!"
 DESCRIBE.SPOREPACK = "It better not give me a rash."
 DESCRIBE.SALTPACK = "Salt your sidewalks, or else!"
 
-DESCRIBE.SKELETONMEAT =
-"I've read enough horror stories to know this is a BAD idea."
+DESCRIBE.SKELETONMEAT = "I've read enough horror stories to know this is a BAD idea."
 DESCRIBE.CHIMP = DESCRIBE.MONKEY
 DESCRIBE.SWILSON = ""
 DESCRIBE.UM_VAMPIREBAT =
@@ -206,8 +183,7 @@ DESCRIBE.LICELOAF = "I could build a little house with a couple of these!"
 DESCRIBE.SUNGLASSES = "They make me look cool!"
 
 DESCRIBE.CRITTERLAB_REAL = DESCRIBE.CRITTERLAB
-DESCRIBE.CRITTERLAB_REAL_BROKEN =
-"It's better off broken, but I COULD repair it with some moon rocks."
+DESCRIBE.CRITTERLAB_REAL_BROKEN = "It's better off broken, but I COULD repair it with some moon rocks."
 DESCRIBE.WALRUS_CAMP_SUMMER = DESCRIBE.WALRUS_CAMP
 DESCRIBE.CHARLIEPHONOGRAPH_100 = DESCRIBE.MAXWELLPHONOGRAPH
 DESCRIBE.BUGZAPPER = "I won't be held accountable for any bugs that fly into it."
@@ -225,8 +201,7 @@ DESCRIBE.CURSED_ANTLER = "A trophy of my conquest!"
 DESCRIBE.CRYSTAL_CURSED_ANTLER = "Way shinier than my last trophy!"
 DESCRIBE.HOODED_FERN = "That's horse food, not people food!"
 DESCRIBE.HOODEDWIDOW = "Nope! Nope! Definetly not!"
-DESCRIBE.UM_GIANT_TREE =
-"It's tall. And imposing. And... I don't like looking at it."
+DESCRIBE.UM_GIANT_TREE = "It's tall. And imposing. And... I don't like looking at it."
 DESCRIBE.ANCIENTHOODEDTURF = DESCRIBE.TURF_FOREST
 DESCRIBE.HOODEDMOSS = DESCRIBE.TURF_FOREST
 DESCRIBE.WIDOWSGRASP = "Just seven more and I could pretend to be a spider!"
@@ -236,16 +211,14 @@ ANNOUNCE.WEBBEDCREATURE = "I could break it if I was trying!"
 DESCRIBE.FRUITBAT = "I'd like to take a bite out of it."
 DESCRIBE.PITCHERPLANT = "We want a pitcher, not a belly itcher!"
 DESCRIBE.APHID = "Don't go biting holes in my clothes, you dork!"
-DESCRIBE.UM_GIANT_TREE_INFESTED =
-"What kind of weirdo would live in a place like that?"
+DESCRIBE.UM_GIANT_TREE_INFESTED = "What kind of weirdo would live in a place like that?"
 DESCRIBE.GIANT_BLUEBERRY = "That'd make a mess for sure!"
 DESCRIBE.BLUEBERRYPANCAKES = "Mum taught me how to make them! They're my favorite!"
 DESCRIBE.DEVILSFRUITCAKE = "Hey! Who took the first slice!?"
 DESCRIBE.SIMPSALAD = "It's... leafy? And... purple?"
 DESCRIBE.BEEFALOWINGS = "Perfect for bulking up!"
 ANNOUNCE.ANNOUNCE_ATTACH_BUFF_KNOCKBACKIMMUNE = "No one can knock me over!"
-ANNOUNCE.ANNOUNCE_DETACH_BUFF_KNOCKBACKIMMUNE =
-"Ah, well... I still can't be pushed around!"
+ANNOUNCE.ANNOUNCE_DETACH_BUFF_KNOCKBACKIMMUNE = "Ah, well... I still can't be pushed around!"
 DESCRIBE.WIDOWSHEAD = "It's still fresh. And disgusting."
 DESCRIBE.HOODED_MUSHTREE_TALL = DESCRIBE.MUSHTREE_TALL
 DESCRIBE.HOODED_MUSHTREE_MEDIUM = DESCRIBE.MUSHTREE_MEDIUM
@@ -301,20 +274,13 @@ DESCRIBE.GORE_HORN_HAT = "Steer clear, jerk-wads!"
 DESCRIBE.BEARGERCLAW = "I'm diggin this!"
 DESCRIBE.FEATHER_FROCK = "No way I'm flying in this thing."
 
-DESCRIBE.REDGEM_CRACKED = DESCRIBE.REDGEM ..
-    "\nI didn't mean to- I mean, I didn't break it!"
-DESCRIBE.BLUEGEM_CRACKED = DESCRIBE.BLUEGEM ..
-    "\nI didn't mean to- I mean, I didn't break it!"
-DESCRIBE.ORANGEGEM_CRACKED = DESCRIBE.ORANGEGEM ..
-    "\nI didn't mean to- I mean, I didn't break it!"
-DESCRIBE.GREENGEM_CRACKED = DESCRIBE.GREENGEM ..
-    "\nI didn't mean to- I mean, I didn't break it!"
-DESCRIBE.YELLOWGEM_CRACKED = DESCRIBE.YELLOWGEM ..
-    "\nI didn't mean to- I mean, I didn't break it!"
-DESCRIBE.PURPLEGEM_CRACKED = DESCRIBE.PURPLEGEM ..
-    "\nI didn't mean to- I mean, I didn't break it!"
-DESCRIBE.OPALPRECIOUSGEM_CRACKED = DESCRIBE.OPALPRECIOUSGEM ..
-    "\nI didn't mean to- I mean, I didn't break it!"
+DESCRIBE.REDGEM_CRACKED = DESCRIBE.REDGEM.."\nI didn't mean to- I mean, I didn't break it!"
+DESCRIBE.BLUEGEM_CRACKED = DESCRIBE.BLUEGEM.."\nI didn't mean to- I mean, I didn't break it!"
+DESCRIBE.ORANGEGEM_CRACKED = DESCRIBE.ORANGEGEM.."\nI didn't mean to- I mean, I didn't break it!"
+DESCRIBE.GREENGEM_CRACKED = DESCRIBE.GREENGEM.."\nI didn't mean to- I mean, I didn't break it!"
+DESCRIBE.YELLOWGEM_CRACKED = DESCRIBE.YELLOWGEM.."\nI didn't mean to- I mean, I didn't break it!"
+DESCRIBE.PURPLEGEM_CRACKED = DESCRIBE.PURPLEGEM.."\nI didn't mean to- I mean, I didn't break it!"
+DESCRIBE.OPALPRECIOUSGEM_CRACKED = DESCRIBE.OPALPRECIOUSGEM.."\nI didn't mean to- I mean, I didn't break it!"
 
 DESCRIBE.RED_MUSHED_ROOM = "I crushed it!"
 DESCRIBE.GREEN_MUSHED_ROOM = "I crushed it!"
@@ -327,8 +293,7 @@ DESCRIBE.STANTON_SHADOW_TONIC = "Don't offer that stuff to kids, you creep!"
 DESCRIBE.STANTON_SHADOW_TONIC2 = DESCRIBE.STANTON_SHADOW_TONIC
 DESCRIBE.STANTON = "No thanks, creep."
 ANNOUNCE.ANNOUNCE_ATTACH_BUFF_HYPERCOURAGE = "Now I'm extra unafraid!"
-ANNOUNCE.ANNOUNCE_DETACH_BUFF_HYPERCOURAGE =
-"Back to normal levels of toughness."
+ANNOUNCE.ANNOUNCE_DETACH_BUFF_HYPERCOURAGE = "Back to normal levels of toughness."
 -- StantonStuff
 
 DESCRIBE.ARMORLAVAE = DESCRIBE.LAVAE
@@ -363,8 +328,7 @@ DESCRIBE.BOOK_RAIN_UM = "It's a prequel story."
 DESCRIBE.FLORAL_BANDAGE = "I don't want that goop in my wounds..."
 DESCRIBE.DORMANT_RAIN_HORN = "I hate the ocean."
 DESCRIBE.RAIN_HORN = "I hope it makes a loud, annoying noise."
-DESCRIBE.DRIFTWOODFISHINGROD =
-"It comes from the sea, so it will work better. Right?"
+DESCRIBE.DRIFTWOODFISHINGROD = "It comes from the sea, so it will work better. Right?"
 
 ANNOUNCE.ANNOUNCE_RATSNIFFER_ITEMS = {
     LEVEL_1 = "I hate cleaning my room, but I don't want rats, so..."
@@ -394,11 +358,9 @@ ANNOUNCE.ANNOUNCE_CHARGE_SUCCESS_ELECTROCUTED = "OW! Stupid electricity..."
 DESCRIBE.WINONA_TOOLBOX = "It belongs to the lug-head."
 ACTIONFAIL.WINONATOOLBOX = "What is she hiding?!"
 DESCRIBE.POWERCELL = "It's big, heavy, and dangerous. I like it!"
-DESCRIBE.WINONA_UPGRADEKIT_ELECTRICAL =
-"Neat. I don't know what it is, but it's neat!"
+DESCRIBE.WINONA_UPGRADEKIT_ELECTRICAL = "Neat. I don't know what it is, but it's neat!"
 DESCRIBE.MINERHAT_ELECTRICAL = "Electricity makes everything better!"
-DESCRIBE.OCEAN_SPEAKER =
-"Is it... making noise? I can't tell... my head hurts..."
+DESCRIBE.OCEAN_SPEAKER = "Is it... making noise? I can't tell... my head hurts..."
 -- DESCRIBE.UM_SIREN = "Oh yeah!? I can blow bubbles twice as big! Watch!"
 
 -- DESCRIBE.OCUPUS_BEAK = ""
@@ -464,8 +426,7 @@ DESCRIBE.LAVASPIT_SLUDGE = "Whole lotta hot goop."
 
 DESCRIBE.UM_BEEGUARD_SHOOTER = DESCRIBE.BEEGUARD
 DESCRIBE.UM_BEEGUARD_SEEKER = DESCRIBE.BEEGUARD
-DESCRIBE.UM_BEEGUARD_BLOCKER =
-"That's fine, I wasn't planning on getting too close anyway!"
+DESCRIBE.UM_BEEGUARD_BLOCKER = "That's fine, I wasn't planning on getting too close anyway!"
 
 DESCRIBE.PORTABLEBOAT_ITEM = "It's like a bouncy castle from the fair, but boring."
 DESCRIBE.MASTUPGRADE_WINDTURBINE_ITEM = "The wind does the work for me!"

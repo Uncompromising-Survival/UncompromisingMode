@@ -339,7 +339,7 @@ function GLOBAL.require(modulename, ...)
     return GLOBAL.unpack(rets)
 end
 
-if GetModConfigData("wixie_walter") then
+if UM_CONFIG.WIXIE_WALTER then
     local wixie_prefabs = {
         "extra_claustrophobia_checks", -- extra tag that wixie checks when registering claustrophobia, for stuff like jackolanterns and ruins relics
         "slingshot",                   -- stuff for new slingshot aiming and wixie exclusivity

@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
--------------------------
+-----------------------------------------------------------------
 local function VetCurseItem(inst, item)
     if not TheWorld.ismastersim then
         return

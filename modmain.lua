@@ -352,7 +352,7 @@ end
 
 AddModRPCHandler("AllMouseGags", "GetTheInput", TornadoHandlingFunction)
 
-if GetModConfigData("wixie_walter") then
+if UM_CONFIG.WIXIE_WALTER then
     -- WIXIE RELATED RPC'S
 
     local function HandlerFunction(player, mouseposx, mouseposy, mouseposz)

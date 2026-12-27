@@ -1,6 +1,6 @@
-local require = GLOBAL.require
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
+-----------------------------------------------------------------
 local UMVetCurse = require("tools/um_vetcurseutility")
 
 --[[Deprecated
