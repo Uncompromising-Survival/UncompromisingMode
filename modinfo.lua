@@ -9,7 +9,7 @@ end
 
 --MAJOR.MINOR.FIX
 --INCREASE THIS VERSION
-local _version = "6.2.0"
+local _version = "6.2.1"
 
 description = [[
     󰀔 ["On The Rocks!" v1.10  (Beta ver: v]] .. _version .. [[)]
