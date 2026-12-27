@@ -166,19 +166,18 @@ env.AddStategraphPostInit("minotaur", function(inst)
                 inst.AnimState:SetBuild("um_minotaur_actions")
                 inst.AnimState:PlayAnimation("jump_atk_pre_quick")
                 inst.sg.statemem.startpos = Vector3(inst.Transform:GetWorldPosition())
-                inst:DoTaskInTime(0.5,function()
-                    local target = inst.components.combat.target or nil
-                    if target then
-                        inst.sg.statemem.targetpos = Vector3(inst.components.combat.target.Transform:GetWorldPosition())
-                        inst:ForceFacePoint(inst.sg.statemem.targetpos)
-                    else
-                        local range = 6 -- overshoot range
-                        local theta = inst.Transform:GetRotation()*DEGREES
-                        local offset = Vector3(range * math.cos( theta ), 0, -range * math.sin( theta ))
-                        if inst.sg.statemem.startpos then
-                            inst.sg.statemem.targetpos = Vector3(inst.sg.statemem.startpos.x + offset.x, 0, inst.sg.statemem.startpos.z + offset.z)
+                inst:DoTaskInTime(.5, function()
+                    if not inst.components.health:IsDead() and inst.sg and inst.sg:HasStateTag("leapattack") then
+                        local target = inst.components.combat.target or nil
+                        if target then
+                            inst.sg.statemem.targetpos = Vector3(inst.components.combat.target.Transform:GetWorldPosition())
+                            inst:ForceFacePoint(inst.sg.statemem.targetpos)
                         else
-                            inst.sg.statemem.targetpos = Vector3(inst.Transform:GetWorldPosition())
+                            local range = 6 -- overshoot range
+                            local theta = inst.Transform:GetRotation()*DEGREES
+                            local offset = Vector3(range * math.cos( theta ), 0, -range * math.sin( theta ))
+                            inst.sg.statemem.targetpos = inst.sg.statemem.startpos and Vector3(inst.sg.statemem.startpos.x + offset.x, 0, inst.sg.statemem.startpos.z + offset.z)
+                                or Vector3(inst.Transform:GetWorldPosition())
                         end
                     end
                 end)
@@ -187,20 +186,12 @@ env.AddStategraphPostInit("minotaur", function(inst)
 
             onexit = function(inst)
                 inst.AnimState:SetBank("rook")
-                if inst.components.health:GetPercent() > 0.6 then
-                    inst.AnimState:SetBuild("rook_rhino")
-                else
-                    inst.AnimState:SetBuild("rook_rhino_damaged_build")
-                end
+                inst.AnimState:SetBuild(inst.components.health:GetPercent() > .6 and "rook_rhino" or "rook_rhino_damaged_build")
             end,
 
-            ontimeout = function(inst, target)
+            ontimeout = function(inst)
                 inst.components.groundpounder.numRings = 2 -- The quick combo jumps have a smaller groundpound than the first one, which gives a longer window for the player to move.
-                if inst.sg.statemem.targetpos then
-                    inst.sg:GoToState("leap_attack", {targetpos = inst.sg.statemem.targetpos}) 
-                else
-                    inst.sg:GoToState("leap_attack", {targetpos = Vector3(inst.Transform:GetWorldPosition())})
-                end
+                inst.sg:GoToState("leap_attack", {targetpos = inst.sg.statemem.targetpos or Vector3(inst.Transform:GetWorldPosition())})
             end,
         },
 
@@ -268,11 +259,7 @@ env.AddStategraphPostInit("minotaur", function(inst)
             onexit = function(inst)
                 inst.AnimState:SetBank("rook")
                 inst.belchtarget = nil
-                if inst.components.health:GetPercent() > 0.6 then
-                    inst.AnimState:SetBuild("rook_rhino")
-                else
-                    inst.AnimState:SetBuild("rook_rhino_damaged_build")
-                end
+                inst.AnimState:SetBuild(inst.components.health:GetPercent() > .6 and "rook_rhino" or "rook_rhino_damaged_build")
             end,
 
             events =
@@ -285,11 +272,11 @@ env.AddStategraphPostInit("minotaur", function(inst)
 
         State{
             name = "arena_return_pre",
-            tags = {"busy", "leapattack"},
+            tags = {"busy"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
-                inst.AnimState:PlayAnimation("jump_atk_pre",false)
+                inst.AnimState:PlayAnimation("jump_atk_pre", false)
                 inst.sg:SetTimeout(1.5)
             end,
 
@@ -300,49 +287,48 @@ env.AddStategraphPostInit("minotaur", function(inst)
 
         State{
             name = "arena_return",
-            tags = {"attack", "busy", "leapattack"},
+            tags = {"busy", "nosleep", "nofreeze", "noattack", "noelectrocute"},
 
             onenter = function(inst)
-                inst.AnimState:PushAnimation("jump_atk_loop",false)
+                inst.AnimState:PushAnimation("jump_atk_loop", false)
                 inst.components.locomotor:Stop()
-                
-                inst.Physics:SetMotorVelOverride(0,40,0)
-
-                inst.Physics:ClearCollisionMask()
-                inst.Physics:CollidesWith(COLLISION.WORLD)
-                inst.ascended = false
+                inst.components.health:SetInvincible(true)
+                inst.Physics:SetMotorVelOverride(0, 40, 0)
+                inst.Physics:SetCollisionMask(COLLISION.WORLD)
             end,
 
             onupdate = function(inst)
-                if inst:IsValid() then
-                    local x,y,z = inst.Transform:GetWorldPosition()
-                    if inst.ascended then
-                        inst.Physics:SetMotorVelOverride(0,-40,0)
-                        if y < 1 then
-                            inst.Transform:SetPosition(x,0,z)
-                            inst.components.groundpounder:GroundPound()
-                            BounceStuff(inst)
-                            inst.OnChangeToObstacle(inst)
-                            inst.sg:GoToState("leap_attack_pst")
-                        end
-                    else
-                        if y > 50 then
-                            if inst.spawnlocation then
-                                local point = inst.spawnlocation
-                                inst.Transform:SetPosition(point.x,y,point.z)
-                                inst.ascended = true
-                            else
-                                inst:Remove()
-                            end
-                        end
-                        inst.Physics:SetMotorVelOverride(0,40,0)
+                local x, y, z = inst.Transform:GetWorldPosition()
+                if inst.ascended then
+                    inst.Physics:SetMotorVelOverride(0, -40, 0)
+                    if y < 1 then
+                        inst.components.groundpounder:GroundPound()
+                        BounceStuff(inst)
+                        inst.sg:GoToState("leap_attack_pst")
                     end
+                else
+                    if y > 50 then
+                        local point = inst.spawnlocation
+                        if point then
+                            inst.Transform:SetPosition(point.x, y, point.z)
+                            inst.ascended = true
+                        else
+                            inst:Remove()
+                        end
+                    end
+                    inst.Physics:SetMotorVelOverride(0, 40, 0)
                 end
             end,
 
             onexit = function(inst)
-                if inst.components.combat and inst.components.combat.target then
-                    inst.components.combat.target = nil
+                local pos = inst:GetPosition()
+                inst.Transform:SetPosition(pos.x, 0, pos.z)
+                inst.components.health:SetInvincible(false)
+                inst.Physics:ClearMotorVelOverride()
+                inst:OnChangeToObstacle()
+                inst.ascended = nil
+                if inst.components.combat and inst.components.combat:HasTarget() then
+                    inst.components.combat:SetTarget(nil)
                 end
             end,
         },
