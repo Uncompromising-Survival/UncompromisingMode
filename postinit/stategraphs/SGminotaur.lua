@@ -1,7 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
 -----------------------------------------------------------------
-
 local BOUNCESTUFF_MUST_TAGS = {"_inventoryitem"}
 local BOUNCESTUFF_CANT_TAGS = {"locomotor", "INLIMBO"}
 
