@@ -1,6 +1,5 @@
 require "stategraphs/SGsnowmong"
 
-local easing = require("easing")
 local brain = require "brains/snowmongbrain"
 
 local assets =
@@ -11,42 +10,43 @@ local assets =
 
 SetSharedLootTable( 'snowmong',
 {
-    {'charcoal',            1.00},
-    {'charcoal',            1.00},
-    {'ice',  			 	1.00},
-    {'ice',  			 	1.00},
-    {'ice',  			 	1.00},
-    {'snowball_item',  1.00},
-    {'snowball_item',  2.00},
+    {'charcoal', 1.00},
+    {'charcoal', 1.00},
+    {'ice', 1.00},
+    {'ice', 1.00},
+    {'ice', 1.00},
+    {'snowball_item', 1.00},
+    {'snowball_item', 2.00},
 })
 
 SetSharedLootTable( 'snowmong_melting',
 {
-    {'charcoal',            1.00},
-    {'charcoal',            1.00},
-    {'ice',  			 	1.00},
-    {'snowball_item',  1.00},
+    {'charcoal', 1.00},
+    {'charcoal', 1.00},
+    {'ice', 1.00},
+    {'snowball_item', 1.00},
 })
 
-local function SetUnder(inst)
-    inst.State = true
-    inst:AddTag("notdrawable")
-    inst:AddTag("INLIMBO")
-    inst.Physics:SetCollisionGroup(COLLISION.CHARACTERS)
-    inst.Physics:ClearCollisionMask()
-    inst.Physics:CollidesWith(COLLISION.WORLD)
-    inst.Physics:CollidesWith(COLLISION.OBSTACLES)
+local function SetUnderPhysics(inst)
+    if not inst.isunder then
+        inst.isunder = true
+        inst.Physics:SetCollisionGroup(COLLISION.CHARACTERS)
+        inst.Physics:SetCollisionMask(
+            COLLISION.WORLD,
+            COLLISION.OBSTACLES
+        )
+    end
 end
 
-local function SetAbove(inst)
-    inst.State = false
-    inst:RemoveTag("INLIMBO")
-    inst:RemoveTag("notdrawable")
-    ChangeToCharacterPhysics(inst)
+local function SetAbovePhysics(inst)
+    if inst.isunder then
+        inst.isunder = nil
+        ChangeToCharacterPhysics(inst)
+    end
 end
 
-local function CanBeAttacked(inst, attacker)
-    return inst.State == false
+local function ShouldWake(inst)
+    return true
 end
 
 local AGGRO_RANGE = 30
@@ -64,6 +64,16 @@ local function KeepTarget(inst, target)
     return target:IsValid()
         and inst.components.combat:CanTarget(target)
         and inst:GetDistanceSqToInst(target) <= AGGRO_RANGE_SQ
+end
+
+local function hauntable_reaction(inst)--, haunter)
+    if math.random() < TUNING.HAUNT_CHANCE_OFTEN then
+        local action = BufferedAction(inst, nil, ACTIONS.MOLEPEEK)
+        inst.components.locomotor:PushAction(action, true)
+        return true
+    else
+        return false
+    end
 end
 
 local function OnSleep(inst)
@@ -138,7 +148,7 @@ local function IntegrateSnowStuff(inst) --AXE I'm using the mole's steal action 
                 inst.gems_eaten = current_eaten + gems_to_add
                 inst.gem_tier_list = inst.gem_tier_list or {}
                 for i = 1, gems_to_add do
-                    table.insert(inst.gem_tier_list, { prefab = item.prefab, tier = tier })
+                    table.insert(inst.gem_tier_list, {prefab = item.prefab, tier = tier})
                 end
                 heal = heal * 1.25
             end
@@ -154,7 +164,7 @@ local function IntegrateSnowStuff(inst) --AXE I'm using the mole's steal action 
             inst.upgrade_level = (inst.upgrade_level or 1) + 1
             heal = 200
         end
-        SetLevel(inst,inst.upgrade_level)
+        SetLevel(inst, inst.upgrade_level)
         inst.components.health:DoDelta(heal)
         SpawnPrefab("splash_snow_fx").Transform:SetPosition(inst.Transform:GetWorldPosition())
         item:Remove() -- Mong ate the item, it's part of 'em now
@@ -162,8 +172,7 @@ local function IntegrateSnowStuff(inst) --AXE I'm using the mole's steal action 
     end
 end
 
-local function OnSave(inst)
-    local data = {}
+local function OnSave(inst, data)
     if inst.gem_level then
         data.gem_level = inst.gem_level
         data.gem_chance = inst.gem_chance
@@ -177,7 +186,6 @@ local function OnSave(inst)
     if inst.upgrade_level then
         data.upgrade_level = inst.upgrade_level
     end
-    return data
 end
 
 local function OnLoad(inst,data)
@@ -199,100 +207,96 @@ local function OnLoad(inst,data)
     end
 end
 
-local function fn(Sim)
+local function fn()
     local inst = CreateEntity()
 
     inst.entity:AddTransform()
     inst.entity:AddAnimState()
     inst.entity:AddSoundEmitter()
     inst.entity:AddNetwork()
-    inst.entity:AddLightWatcher()
 
     inst.Transform:SetFourFaced()
 
-    MakeCharacterPhysics(inst, 99999, 0.5)
-    inst.entity:SetPristine()
-
-    if not TheWorld.ismastersim then
-        inst.isunder = nil 
-        return inst
-    end
+    MakeCharacterPhysics(inst, 99999, .5)
+    SetUnderPhysics(inst)
 
     inst.AnimState:SetBank("snowmong")
     inst.AnimState:SetBuild("snowmong")
+    inst.AnimState:PlayAnimation("idle_under")
 
-    inst:AddTag("scarytoprey")
     inst:AddTag("monster")
     inst:AddTag("hostile")
     inst:AddTag("snowish")
+    inst:AddTag("scarytoprey")
 
-    inst:AddComponent("locomotor")
-    inst.components.locomotor.walkspeed = 2
+    inst.entity:SetPristine()
 
-    inst:AddComponent("health")
-    inst.components.health:SetMaxHealth(250) -- From 350
-    inst.components.health.murdersound = "dontstarve/rabbit/scream_short"
-    inst.components.health.fire_damage_scale = 0
+    if not TheWorld.ismastersim then
+        inst.isunder = nil
+        return inst
+    end
 
     inst:AddComponent("inspectable")
-    inst:AddComponent("sleeper")
 
-    inst:AddComponent("lootdropper")
-    inst.components.lootdropper:SetChanceLootTable('snowmong')
+    local locomotor = inst:AddComponent("locomotor")
+    locomotor.walkspeed = 2
+
+    inst:SetStateGraph("SGsnowmong")
+    inst:SetBrain(brain)
+
+    local health = inst:AddComponent("health")
+    health:SetMaxHealth(250) -- From 350
+    health.murdersound = "dontstarve/rabbit/scream_short"
+    health.fire_damage_scale = 0
+
+    local lootdropper = inst:AddComponent("lootdropper")
+    lootdropper:SetChanceLootTable('snowmong')
 
     inst:AddComponent("knownlocations")
     inst:DoTaskInTime(0, function() inst.components.knownlocations:RememberLocation("home", Point(inst.Transform:GetWorldPosition()), true) end)
 
-    inst:AddComponent("groundpounder")
-    inst.components.groundpounder.destroyer = true
-    inst.components.groundpounder.damageRings = 1
-    inst.components.groundpounder.destructionRings = 0
-    inst.components.groundpounder.numRings = 1
+    local sleeper = inst:AddComponent("sleeper")
+    sleeper:SetSleepTest(nil)
+    sleeper:SetWakeTest(ShouldWake)
 
-    inst.CanGroundPound = true
+    local groundpounder = inst:AddComponent("groundpounder")
+    groundpounder.destroyer = true
+    groundpounder.damageRings = 1
+    groundpounder.destructionRings = 0
+    groundpounder.numRings = 1
 
-    inst:AddComponent("hauntable")
-
-    inst:AddComponent("combat")
-
-    inst.components.combat:SetAttackPeriod(3)
-    inst.components.combat:SetRange(3, 3)
-    inst.components.combat:SetRetargetFunction(3, Retarget)
-    inst.components.combat:SetKeepTargetFunction(KeepTarget)
-    inst.components.combat.canbeattackedfn = CanBeAttacked
-
-    inst:SetStateGraph("SGsnowmong")
-    inst:SetBrain(brain)
-    inst.data = {}
+    local combat = inst:AddComponent("combat")
+    combat:SetAttackPeriod(3)
+    combat:SetRange(3, 3)
+    combat:SetRetargetFunction(3, Retarget)
+    combat:SetKeepTargetFunction(KeepTarget)
+    combat.hiteffectsymbol = "BODY"
 
     inst.seasontask = inst:DoPeriodicTask(3, melting)
 
-    inst.attackUponSurfacing = false
-
+    inst.OnSave = OnSave
+    inst.OnLoad = OnLoad
     inst.OnEntitySleep = OnSleep
     inst.OnRemoveEntity = OnRemove
     inst:ListenForEvent("enterlimbo", OnRemove)
 
-    SetUnder(inst)
+    inst.SetUnderPhysics = SetUnderPhysics
+    inst.SetAbovePhysics = SetAbovePhysics
 
-    inst.SetUnder = SetUnder
-    inst.SetAbove = SetAbove
-
-    inst:ListenForEvent("attacked", OnAttacked) 
-
-    inst.OnSave = OnSave
-    inst.OnLoad = OnLoad
+    inst:ListenForEvent("attacked", OnAttacked)
 
     inst.IntegrateSnowStuff = IntegrateSnowStuff
 
-    inst:DoTaskInTime(0,function(inst)
+    inst:DoTaskInTime(0, function(inst)
         if not inst.upgrade_level then
             inst.upgrade_level = 1
             SetLevel(inst, inst.upgrade_level, true)
         end
     end)
 
-    return inst	
+    AddHauntableCustomReaction(inst, hauntable_reaction, nil, true, true)
+
+    return inst
 end
 
 local function fntail()

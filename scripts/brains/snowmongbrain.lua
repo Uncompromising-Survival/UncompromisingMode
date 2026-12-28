@@ -11,7 +11,6 @@ local SnowMongBrain = Class(Brain, function(self, inst)
 	Brain._ctor(self, inst)
 end)
 
-
 local FOOD_SEEK_RANGE_SQ = 20 * 20
 local GEM_EAT_CAP = 10
 
