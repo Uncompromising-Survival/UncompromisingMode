@@ -13,20 +13,18 @@ end
 
 local function TryColdMenace(inst)
     if math.random() > 0.66 and (inst.components.workable.workleft > 2 or inst.components.pickable.cycles_left > 2) and not inst.mongproof then -- This chance could be adjusted or scale with time.
-        inst:DoColdMenace(inst)
+        inst:DoColdMenace()
         local x, y, z = inst.Transform:GetWorldPosition()
         if math.random() > 0.3 then -- Have a good chance of spawning buddies with them.
-            local sno = TheSim:FindEntities(x, y, z, 10, { "snowpile" })
             local nummongs = math.random(2)
-            for i, pile in ipairs(sno) do
+            for i, pile in ipairs(TheSim:FindEntities(x, y, z, 10, {"snowpile"})) do
                 if nummongs > 0 then
                     nummongs = nummongs - 1
-                    pile:DoColdMenace(pile)
+                    pile:DoColdMenace()
                 end
             end
         end
-        local sno = TheSim:FindEntities(x, y, z, 20, { "snowpile" })
-        for i, pile in ipairs(sno) do
+        for i, pile in ipairs(TheSim:FindEntities(x, y, z, 20, {"snowpile"})) do
             pile.mongproof = true
         end
     end
@@ -261,24 +259,19 @@ local function TryColdness(v)
     end
 end
 
-local NOTAGS = {"playerghost", "wall"}
+local SNOWPILEAOE_CANT_TAGS = {"playerghost"}
+local SNOWPILEAOE_MUST_ONEOF_TAGS = {"player", "structure"}
 
 local function DoAreaColdness(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
-    for i, v in ipairs(TheSim:FindEntities(x, y, z, inst.components.aura.radius, nil, NOTAGS)) do
-        if v:HasTag("player") then
+    for i, v in ipairs(TheSim:FindEntities(x, y, z, inst.components.aura.radius, nil, SNOWPILEAOE_CANT_TAGS, SNOWPILEAOE_MUST_ONEOF_TAGS)) do
+        if v.isplayer then
             TryColdness(v)
-        elseif v:HasTag("structure") then
-            if inst.components.workable.workleft and inst.components.workable.workleft > 1 then
-                inst:AddTag("snowpile")
-
+        elseif inst.components.workable then
+            if inst.components.workable.workleft > 1 then
                 v:AddTag("NOCLICK")
             else
-                inst:RemoveTag("snowpile")
-
-                if v:HasTag("NOCLICK") then
-                    v:RemoveTag("NOCLICK")
-                end
+                v:RemoveTag("NOCLICK")
             end
         end
     end
