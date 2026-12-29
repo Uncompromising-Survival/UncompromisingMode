@@ -36,8 +36,6 @@ TUNING.SNOW_REGROW_TIME = 180
 TUNING.SNOW_REGROW_VARIANCE = 60
 TUNING.SNOW_DEPLETE_CHANCE = 0.25
 
-local AURA_EXCLUDE_TAGS = { "noauradamage", "INLIMBO", "notarget", "noattack", "flight", "invisible" }
-
 local INVALID_TILES = table.invert({ GROUND.SCALE })
 
 local startregen
@@ -374,15 +372,16 @@ local function SlowlyPickAway(inst)
 end
 
 local function onwake(inst)
-    if inst._coldtask == nil then
-        inst._coldtask = inst:DoPeriodicTask(inst.components.aura.tickperiod, DoAreaColdness, inst.components.aura.tickperiod / 2)
+    local aura = inst.components.aura
+    if aura and not aura.active then
+        aura:Enable(true)
     end
 end
 
 local function onsleep(inst)
-    if inst._coldtask ~= nil then
-        inst._coldtask:Cancel()
-        inst._coldtask = nil
+    local aura = inst.components.aura
+    if aura and aura.active then
+        aura:Enable(false)
     end
 end
 
@@ -483,9 +482,8 @@ local function snowpilefn()
     inst:AddComponent("aura")
     inst.components.aura.radius = 2
     inst.components.aura.tickperiod = TUNING.TOADSTOOL_SPORECLOUD_TICK
-    inst.components.aura.auraexcludetags = AURA_EXCLUDE_TAGS
+    inst.components.aura.pretickfn = DoAreaColdness
     inst.components.aura:Enable(true)
-    inst._coldtask = inst:DoPeriodicTask(inst.components.aura.tickperiod, DoAreaColdness, inst.components.aura.tickperiod)
 
     inst:AddComponent("unevenground")
     inst.components.unevenground.radius = 2
@@ -542,7 +540,7 @@ local function snowpilefn()
     inst.OnEntityWake = onwake
     inst.OnEntitySleep = onsleep
 
-    inst:DoPeriodicTask(10, SlowlyPickAway, 0)
+    inst.slowlypickawaytask = inst:DoPeriodicTask(10, SlowlyPickAway, 0)
 
     return inst
 end
