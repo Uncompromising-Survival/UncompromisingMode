@@ -267,7 +267,7 @@ local function DoAreaColdness(inst)
     for i, v in ipairs(TheSim:FindEntities(x, y, z, inst.components.aura.radius, nil, SNOWPILEAOE_CANT_TAGS, SNOWPILEAOE_MUST_ONEOF_TAGS)) do
         if v.isplayer then
             TryColdness(v)
-        elseif inst.components.workable then
+        elseif v:HasTag("structure") then
             if inst.components.workable.workleft > 1 then
                 v:AddTag("NOCLICK")
             else
