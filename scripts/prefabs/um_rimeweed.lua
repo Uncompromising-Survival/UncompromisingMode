@@ -462,7 +462,6 @@ end
 
 local function MainDie(inst)
     local stage = inst.stage or 1
-    inst:AddTag("dead")
     MainRemove(inst)
     inst.AnimState:PlayAnimation("flower_"..(stage - 1).."_shrink")
     if not inst.noloot then
@@ -487,37 +486,39 @@ local function MainDie(inst)
     inst:RemoveEventCallback("onremove", MainRemove)
 end
 
-local function PlayStagedAnim(inst)
-    if not inst:HasTag("dead") then
+local function PlayStagedAnim(inst, anim)
+    if anim then
+        inst.AnimState:PlayAnimation(anim)
         inst.AnimState:PushAnimation("flower_"..(inst.stage - 1).."_idle", true)
+    else
+        inst.AnimState:PlayAnimation("flower_"..(inst.stage - 1).."_idle", true)
     end
-end
-
-local function InitializePlant(inst)
-    inst.stage = 1
-    inst.components.timer:StartTimer("grow", .5 * 8 * 60)
-    inst.AnimState:PlayAnimation("flower_"..(inst.stage - 1).."_grow")
-    inst.AnimState:PushAnimation("flower_"..(inst.stage - 1).."_idle", true)
 end
 
 local function ChangeMiniMapIcon(inst)
-    inst.MiniMapEntity:SetIcon("um_rimeweed_plant.tex")
-    if inst.stage == 2 then
-        inst.MiniMapEntity:SetIcon("um_rimeweed_flower.tex")
-    elseif inst.stage == 3 then
-        inst.MiniMapEntity:SetIcon("um_rimeweed_tree.tex")
-    end
+    inst.MiniMapEntity:SetIcon(inst.stage <= 1 and "um_rimeweed_plant.tex" or inst.stage == 2 and "um_rimeweed_flower.tex" or "um_rimeweed_tree.tex")
 end
 
-local function SetStage(inst)
-    if not inst.stage then
-        InitializePlant(inst)
-    end
-    PlayStagedAnim(inst)
-    ChangeMiniMapIcon(inst)
-    if inst.stage >= 3 then
-        TheWorld.components.um_snowstormmanager:RegisterRimeweed(inst)
-        inst:AddTag("miniblizzard")
+local function SetStage(inst, stage)
+    if not (inst.components.health and inst.components.health:IsDead()) then
+        if not inst.stage then
+            inst.stage = 1
+            inst.components.timer:StartTimer("grow", .5 * 8 * 60)
+        else
+            inst.stage = stage or inst.stage
+            if inst.stage == 2 then
+                inst.components.timer:StartTimer("growbranch", .5 * 8 * 60)
+            end
+            if inst.stage < 3 then
+                inst.components.timer:StartTimer("grow", 1 * 8 * 60)
+            end
+        end
+        PlayStagedAnim(inst, "flower_"..(inst.stage - 1).."_grow")
+        ChangeMiniMapIcon(inst)
+        if inst.stage >= 3 then
+            TheWorld.components.um_snowstormmanager:RegisterRimeweed(inst)
+            inst:AddTag("miniblizzard")
+        end
     end
 end
 
@@ -602,18 +603,9 @@ end
 
 local function TimerDone(inst, data)
     if data and data.name == "grow" then
-        inst.AnimState:PlayAnimation("flower_"..(inst.stage).."_grow")
-        inst.stage = inst.stage + 1
-        if inst.stage == 2 and not inst:HasTag("dead") then
-            inst.components.timer:StartTimer("growbranch", .5 * 8 * 60)
-        end
-        if inst.stage < 3 then
-            inst.components.timer:StartTimer("grow", 1 * 8 * 60)
-        end
-        SetStage(inst)
+        SetStage(inst, inst.stage + 1)
     end
-
-    if data and data.name == "growbranch" then
+    if data and data.name == "growbranch" and not (inst.components.health and inst.components.health:IsDead()) then
         if TheWorld.state.iswinter then
             inst.components.timer:StartTimer("growbranch", .15 * 8 * 60)
             GrowBranch(inst)
@@ -625,9 +617,7 @@ end
 
 local function AnimateRetaliateMainOver(inst)
     inst.retaliating = nil
-    if not (inst.components.health and inst.components.health:IsDead()) then
-        inst.AnimState:PlayAnimation("flower_"..(inst.stage - 1).."_idle", true)
-    end
+    PlayStagedAnim(inst)
     inst:RemoveEventCallback("animover", AnimateRetaliateMainOver)
 end
 
@@ -654,12 +644,11 @@ end
 
 local function Coof(inst)
     if inst.stage >= 3 and not (inst.components.health and inst.components.health:IsDead()) then
-        inst.AnimState:PlayAnimation("flower_2_cough")
+        PlayStagedAnim(inst, "flower_2_cough")
         if not inst.fx then
             inst.fx = SpawnPrefab("deer_ice_flakes")
             inst.fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
         end
-        PlayStagedAnim(inst)
     end
 end
 
@@ -816,7 +805,6 @@ local function whip()
     inst.AnimState:PlayAnimation("idle")
 
     inst:AddTag("whip")
-    inst:AddTag("donotautopick")
     inst:AddTag("weapon")
 
     MakeInventoryFloatable(inst, "med", nil, .9)
@@ -827,23 +815,23 @@ local function whip()
         return inst
     end
 
-    inst:AddComponent("weapon")
-    inst.components.weapon:SetDamage(GetWhipDamage)
-    inst.components.weapon:SetRange(TUNING.WHIP_RANGE)
-    inst.components.weapon:SetOnAttack(onattackwhip)
-
-    inst:AddComponent("finiteuses")
-    inst.components.finiteuses:SetMaxUses(150)
-    inst.components.finiteuses:SetUses(150)
-    inst.components.finiteuses:SetOnFinished(inst.Remove)
-
     inst:AddComponent("inspectable")
 
     inst:AddComponent("inventoryitem")
 
-    inst:AddComponent("equippable")
-    inst.components.equippable:SetOnEquip(onequip)
-    inst.components.equippable:SetOnUnequip(onunequip)
+    local weapon = inst:AddComponent("weapon")
+    weapon:SetDamage(GetWhipDamage)
+    weapon:SetRange(TUNING.WHIP_RANGE)
+    weapon:SetOnAttack(onattackwhip)
+
+    local finiteuses = inst:AddComponent("finiteuses")
+    finiteuses:SetMaxUses(150)
+    finiteuses:SetUses(150)
+    finiteuses:SetOnFinished(inst.Remove)
+
+    local equippable = inst:AddComponent("equippable")
+    equippable:SetOnEquip(onequip)
+    equippable:SetOnUnequip(onunequip)
 
     MakeHauntableLaunch(inst)
 

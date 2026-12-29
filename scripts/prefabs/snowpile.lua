@@ -96,65 +96,60 @@ local function SpreadSno(inst)
         inst.count = 0
         inst.redo = nil
         local x, y, z = FindSpreadSpot(inst)
-        if x ~= nil then
+        if x then
             inst.components.workable.workleft = 2
             inst.components.pickable.cycles_left = 2
             inst.AnimState:PlayAnimation(anims[inst.components.workable.workleft])
             local sno = SpawnPrefab("snowpile")
             sno.Transform:SetPosition(x, y, z)
-            sno:DoTaskInTime(0, function(inst)
-                local x, y, z = inst.Transform:GetWorldPosition()
-                if #TheSim:FindEntities(x, y, z, 2, { "snowpile" }) > 1 then
-                    inst:Remove()
+            sno:DoTaskInTime(0, function(_inst)
+                local x, y, z = _inst.Transform:GetWorldPosition()
+                if #TheSim:FindEntities(x, y, z, 2, {"snowpile"}) > 1 then
+                    _inst:Remove()
                 end
             end)
+            SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, y, z)
         end
     end)
 end
 
 local function onregen(inst)
-    local my_x, my_y, my_z = inst.Transform:GetWorldPosition()
-    local tile
-    if my_x ~= nil and my_y ~= nil and my_z ~= nil then
-        tile = TheWorld.Map:GetTileAtPoint(my_x, 0, my_z)
-    end
-    if TheWorld.state.iswinter and not (tile ~= nil and INVALID_TILES[tile]) then -- or ents2 ~= nil and #ents2 < 0 then
+    local x, y, z = inst.Transform:GetWorldPosition()
+    local tile = TheWorld.Map:GetTileAtPoint(x, 0, z)
+    if TheWorld.state.iswinter and not (tile and INVALID_TILES[tile]) then -- or ents2 ~= nil and #ents2 < 0 then
         if inst.components.workable.workleft < 3 then
-            SpawnPrefab("splash_snow_fx").Transform:SetPosition(my_x, 0, my_z)
+            SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
             inst.components.workable:SetWorkLeft(inst.components.workable.workleft + 1)
             inst.components.pickable.cycles_left = inst.components.pickable.cycles_left + 1
             startregen(inst)
         else
             SpreadSno(inst)
-            startregen(inst)
+            if startregen(inst) then return end
         end
     else
         if inst:IsAsleep() then
             inst:Remove()
+            return
         else
             if inst.components.workable.workleft > 1 then
-                SpawnPrefab("washashore_puddle_fx").Transform:SetPosition(my_x, 0, my_z)
+                SpawnPrefab("washashore_puddle_fx").Transform:SetPosition(x, 0, z)
                 inst.components.workable:SetWorkLeft(inst.components.workable.workleft - 1)
                 inst.components.pickable.cycles_left = inst.components.pickable.cycles_left - 1
-                startregen(inst)
+                if startregen(inst) then return end
             else
-                SpawnPrefab("washashore_puddle_fx").Transform:SetPosition(my_x, 0, my_z)
+                SpawnPrefab("washashore_puddle_fx").Transform:SetPosition(x, 0, z)
                 inst:Remove()
+                return
             end
         end
     end
 
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local plants = TheSim:FindEntities(x, y, z, 1.5, { "farm_plant" })
-
-    if #plants > 0 then
-        for k, v in ipairs(plants) do
-            if v.components.farmplantstress ~= nil then
-                v.components.farmplantstress:SetStressed("happiness", true, inst)
-            end
-            if v.components.farmplanttendable ~= nil then
-                v.components.farmplanttendable:SetTendable(v.components.growable:GetCurrentStageData().tendable)
-            end
+    for k, v in ipairs(TheSim:FindEntities(x, y, z, 1.5, {"farm_plant"})) do
+        if v.components.farmplantstress then
+            v.components.farmplantstress:SetStressed("happiness", true, inst)
+        end
+        if v.components.farmplanttendable then
+            v.components.farmplanttendable:SetTendable(v.components.growable:GetCurrentStageData().tendable)
         end
     end
 end
@@ -166,23 +161,21 @@ startregen = function(inst, regentime)
         local snowmult, stormmult = TheWorld.state.issnowing and 0.75 or 1, TheWorld:HasTag("snowstormstart") and 0.25 or 1
         regentime = (regentime or (TUNING.SNOW_REGROW_TIME + math.random() * TUNING.SNOW_REGROW_VARIANCE)) * snowmult * stormmult
 
-
         if inst.task then
             inst.task:Cancel()
         end
-
-        inst.task = nil
-
         inst.task = inst:DoTaskInTime(regentime, onregen, "regen")
+
         inst.targettime = GetTime() + regentime
     end
 
     if inst.components.workable.workleft <= 0 or inst.components.pickable.cycles_left <= 0 then
         inst:Remove()
+        return true
     else
         if inst.components.workable.workleft ~= nil or inst.components.pickable.cycles_left ~= nil then
             inst.AnimState:PlayAnimation(anims[inst.components.workable.workleft])
-            -- inst.AnimState:PlayAnimation(anims[inst.components.pickable.cycles_left])
+            --inst.AnimState:PlayAnimation(anims[inst.components.pickable.cycles_left])
         end
     end
 end
@@ -203,15 +196,12 @@ local function workcallback(inst, worker, workleft)
     local x, y, z = inst.Transform:GetWorldPosition()
 
     if inst.components.pickable.cycles_left > 0 then
-        if inst.Transform:GetWorldPosition() ~= nil then
-            SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
-        end
+        SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
         inst.components.pickable.cycles_left = inst.components.workable.workleft
     else
-        if inst.Transform:GetWorldPosition() ~= nil then
-            SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
-        end
+        SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
         inst:Remove()
+        return
     end
     if inst.components.workable.workleft <= 0 then
         inst.components.lootdropper:SpawnLootPrefab("snowball_item")
@@ -260,6 +250,7 @@ local function LongUpdate(inst, dt)
         end
     end
 end
+
 local function TryColdness(v)
     if v.components.temperature and not v:HasTag("weerclops") then
         if v.components.inventory and (v.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY) and
@@ -270,14 +261,11 @@ local function TryColdness(v)
     end
 end
 
-local NOTAGS = { "playerghost", "wall" }
+local NOTAGS = {"playerghost", "wall"}
 
 local function DoAreaColdness(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
-
-    local ents = TheSim:FindEntities(x, y, z, inst.components.aura.radius, nil, NOTAGS)
-
-    for i, v in ipairs(ents) do
+    for i, v in ipairs(TheSim:FindEntities(x, y, z, inst.components.aura.radius, nil, NOTAGS)) do
         if v:HasTag("player") then
             TryColdness(v)
         elseif v:HasTag("structure") then
@@ -327,6 +315,7 @@ local function onpickedfn(inst, picker)
             SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
         end
         inst:Remove()
+        return
     end
 
     startregen(inst)
@@ -347,49 +336,46 @@ local function on_anim_over(inst)
 end
 
 local function Init(inst)
-    if FindEntity(inst, 5, nil, { "snowpileblocker" }) then
-        if inst.Transform:GetWorldPosition() ~= nil then
-            local x, y, z = inst.Transform:GetWorldPosition()
-            SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
-        end
+    local x, y, z = inst.Transform:GetWorldPosition()
+    if FindEntity(inst, 5, nil, {"snowpileblocker"}) then
+        SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
         inst:Remove()
+        return
     end
 
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local plants = TheSim:FindEntities(x, y, z, 1.5, { "farm_plant" })
-
-    if #plants > 0 then
-        for k, v in ipairs(plants) do
-            if v.components.farmplantstress ~= nil then
-                v.components.farmplantstress:SetStressed("happiness", true, inst)
-            end
-            if v.components.farmplanttendable ~= nil then
-                v.components.farmplanttendable:SetTendable(v.components.growable:GetCurrentStageData().tendable)
-            end
+    for k, v in ipairs(TheSim:FindEntities(x, y, z, 1.5, {"farm_plant"})) do
+        if v.components.farmplantstress then
+            v.components.farmplantstress:SetStressed("happiness", true, inst)
+        end
+        if v.components.farmplanttendable then
+            v.components.farmplanttendable:SetTendable(v.components.growable:GetCurrentStageData().tendable)
         end
     end
 end
 
-local function OnSeasonChange(inst)
-    if TheWorld.state.iswinter then return end
+local function OnSeasonChange(inst, season)
+    if season == SEASONS.WINTER then return end
     inst.persists = false
     if inst.removesnowpile then return end
-    inst.removesnowpile = inst:DoTaskInTime(math.min(math.random() * .5, .5), function(inst)
-        if not TheWorld.state.iswinter then inst:Remove() end
+    inst.removesnowpile = inst:DoTaskInTime(math.min(math.random() * .5, .5), function(_inst)
+        if not TheWorld.state.iswinter then
+            _inst:Remove()
+        else
+            _inst.removesnowpile = nil
+        end
     end)
 end
 
 local function SlowlyPickAway(inst)
     if TheWorld.state.iswinter or not TheWorld.state.israining or inst.slowlypicksnowpile then return end
-
-    inst.slowlypicksnowpile = inst:DoTaskInTime(math.min(math.random() * .5, .5), function(inst)
+    inst.slowlypicksnowpile = inst:DoTaskInTime(math.min(math.random() * .5, .5), function(_inst)
+        _inst.slowlypicksnowpile = nil
         if TheWorld.state.israining and not TheWorld.state.iswinter then
-            if not inst:IsAsleep() then
-                inst.components.pickable:Pick()
+            if not _inst:IsAsleep() then
+                _inst.components.pickable:Pick()
             else
-                inst:Remove()
+                _inst:Remove()
             end
-            inst.slowlypicksnowpile = nil
         end
     end)
 end
@@ -467,8 +453,7 @@ local function createFx(inst)
     end
 end
 
-local function snowpilefn(Sim)
-    -- print ('sandhillfn')
+local function snowpilefn()
     local inst = CreateEntity()
 
     inst.entity:AddTransform()
@@ -477,16 +462,14 @@ local function snowpilefn(Sim)
     inst.entity:AddMiniMapEntity()
     inst.entity:AddNetwork()
 
-    inst.AnimState:SetBuild("snow_dune")
-    inst.AnimState:SetBank("snow_dune")
-    inst.AnimState:PlayAnimation("low")
-
-    inst.entity:SetPristine()
-
     MakeObstaclePhysics(inst, 2.5, 0)
     RemovePhysicsColliders(inst)
 
     inst.Transform:SetScale(1.5, 1.5, 1.5)
+
+    inst.AnimState:SetBuild("snow_dune")
+    inst.AnimState:SetBank("snow_dune")
+    inst.AnimState:PlayAnimation("low")
 
     inst:AddTag("snowpileradius")
     inst:AddTag("snowpile_basic")
@@ -497,11 +480,12 @@ local function snowpilefn(Sim)
         --spawn fx only on client
         createFx(inst)
     end
+
+    inst.entity:SetPristine()
+
     if not TheWorld.ismastersim then
         return inst
     end
-
-    inst.nospawning = false
 
     inst:AddComponent("aura")
     inst.components.aura.radius = 2
@@ -524,7 +508,6 @@ local function snowpilefn(Sim)
     inst.components.workable:SetWorkLeft(1)
     inst.components.workable:SetOnWorkCallback(workcallback)
 
-    local balls_count = 1
     inst:AddComponent("pickable")
     inst.components.pickable.picksound = "dontstarve/wilson/harvest_berries"
 
@@ -534,26 +517,27 @@ local function snowpilefn(Sim)
     inst.components.pickable.makefullfn = makefullfn
     inst.components.pickable.max_cycles = 3
     inst.components.pickable.cycles_left = 1
-    inst.components.pickable:SetUp("snowball_item", 0, balls_count)
+    inst.components.pickable:SetUp("snowball_item", 0, 1)
     inst.components.pickable.transplanted = true
 
-    local x, y, z = inst.Transform:GetWorldPosition()
-
-    SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
     inst:ListenForEvent("animover", on_anim_over)
 
-    TheWorld.components.um_snowstormmanager:RegisterSnowpile(inst)
-    inst:ListenForEvent("onremove", function()
-        TheWorld.components.um_snowstormmanager:UnregisterSnowpile(inst)
+    local um_snowstormmanager = TheWorld.components.um_snowstormmanager
+    if um_snowstormmanager then
+        um_snowstormmanager:RegisterSnowpile(inst)
+    end
 
-        local x, y, z = inst.Transform:GetWorldPosition()
-        local inlimbostructures = TheSim:FindEntities(x, y, z, inst.components.aura.radius, { "structure", "NOCLICK" }, { "wall" })
-        for i, v in ipairs(inlimbostructures) do
+    inst:ListenForEvent("onremove", function(_inst)
+        local um_snowstormmanager = TheWorld.components.um_snowstormmanager
+        if um_snowstormmanager then um_snowstormmanager:UnregisterSnowpile(_inst) end
+        local x, y, z = _inst.Transform:GetWorldPosition()
+        for i, v in ipairs(TheSim:FindEntities(x, y, z, _inst.components.aura.radius, {"structure", "NOCLICK"}, {"wall"})) do
             v:RemoveTag("NOCLICK")
         end
     end)
 
     inst:WatchWorldState("season", OnSeasonChange)
+    OnSeasonChange(inst, TheWorld.state.season)
 
     startregen(inst)
     inst:DoTaskInTime(0, Init)

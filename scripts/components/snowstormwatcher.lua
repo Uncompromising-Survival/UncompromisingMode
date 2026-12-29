@@ -82,6 +82,12 @@ function SnowStormWatcher:UpdateSnowstormWalkSpeed(src, data)
     --self.inst:PushEvent("checksnowvision")
 end
 
+function SnowStormWatcher:SpawnSnowPile(x, z)
+    local snowpilespawn = SpawnPrefab("snowpile")
+    snowpilespawn.Transform:SetPosition(x, .05, z)
+    SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z)
+end
+
 function SnowStormWatcher:TrySpawning(v)
     local x1, y1, z1 = v.Transform:GetWorldPosition()
     local nearbyplayers2 = {}
@@ -105,8 +111,7 @@ function SnowStormWatcher:TrySpawning(v)
             --local ents = TheSim:FindEntities(x, y, z, 40, {"wall" "player" "campfire"})
             if #ents5 < 1 and #ents6 < 1 and #ents7 < 1 and not INVALID_TILES[TheWorld.Map:GetTileAtPoint(x1, 0, z1)] then
                 if #TheSim:FindEntities(x1, y1, z1, 5, { "snowpileblocker" }) == 0 then --Using this specifically for salt here, we can combine it with others if wanted
-                    local snowpilespawn = SpawnPrefab("snowpile")
-                    snowpilespawn.Transform:SetPosition(x1, .05, z1)
+                    self:SpawnSnowPile(x1, z1)
                 end
             end
         end
@@ -139,9 +144,8 @@ local function SnowpileChance(inst, self)
 
             if TheWorld.Map:IsPassableAtPoint(x + xrandom, 0, z + zrandom, false, true) and #ents7 < 1 and #ents8 < 1 and
                 not INVALID_TILES[TheWorld.Map:GetTileAtPoint(x + xrandom, 0, z + zrandom)] then
-                if #TheSim:FindEntities(x + xrandom, 0, z + zrandom, 5, { "snowpileblocker" }) == 0 then
-                    local snowpilespawn = SpawnPrefab("snowpile")
-                    snowpilespawn.Transform:SetPosition(x + xrandom, .05, z + zrandom)
+                if #TheSim:FindEntities(x + xrandom, 0, z + zrandom, 5, {"snowpileblocker"}) == 0 then
+                    self:SpawnSnowPile(x + xrandom, z + zrandom)
                 end
             end
         else
