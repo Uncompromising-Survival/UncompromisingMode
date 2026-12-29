@@ -7,15 +7,15 @@ local function DoColdMenace(inst)
     snowattack.Transform:SetPosition(inst.Transform:GetWorldPosition())
     snowattack.sg:GoToState("enter")
     local x, y, z = inst.Transform:GetWorldPosition()
-    inst:DoTaskInTime(0.1, function() SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z) end)
-    inst:DoTaskInTime(0.2, inst.Remove)
+    inst:DoTaskInTime(.1, function() SpawnPrefab("splash_snow_fx").Transform:SetPosition(x, 0, z) end)
+    inst:DoTaskInTime(.2, inst.Remove)
 end
 
 local function TryColdMenace(inst)
-    if math.random() > 0.66 and (inst.components.workable.workleft > 2 or inst.components.pickable.cycles_left > 2) and not inst.mongproof then -- This chance could be adjusted or scale with time.
+    if math.random() > .66 and (inst.components.workable.workleft > 2 or inst.components.pickable.cycles_left > 2) and not inst.mongproof then -- This chance could be adjusted or scale with time.
         inst:DoColdMenace()
         local x, y, z = inst.Transform:GetWorldPosition()
-        if math.random() > 0.3 then -- Have a good chance of spawning buddies with them.
+        if math.random() > .3 then -- Have a good chance of spawning buddies with them.
             local nummongs = math.random(2)
             for i, pile in ipairs(TheSim:FindEntities(x, y, z, 10, {"snowpile"})) do
                 if nummongs > 0 then
@@ -30,11 +30,11 @@ local function TryColdMenace(inst)
     end
 end
 
-TUNING.SNOW_X_SCALE = 0 + math.random(0.3, 0.5)
-TUNING.SNOW_Y_SCALE = 0 + math.random(0.1, 0.3)
+TUNING.SNOW_X_SCALE = 0 + math.random(.3, .5)
+TUNING.SNOW_Y_SCALE = 0 + math.random(.1, .3)
 TUNING.SNOW_REGROW_TIME = 180
 TUNING.SNOW_REGROW_VARIANCE = 60
-TUNING.SNOW_DEPLETE_CHANCE = 0.25
+TUNING.SNOW_DEPLETE_CHANCE = .25
 
 local INVALID_TILES = table.invert({ GROUND.SCALE })
 
@@ -154,7 +154,7 @@ startregen = function(inst, regentime)
     if inst.components.workable.workleft < #anims + 1 then
         -- more to grow
         -- regentime = regentime or (TUNING.SNOW_REGROW_TIME + math.random()*TUNING.SNOW_REGROW_VARIANCE)
-        local snowmult, stormmult = TheWorld.state.issnowing and 0.75 or 1, TheWorld:HasTag("snowstormstart") and 0.25 or 1
+        local snowmult, stormmult = TheWorld.state.issnowing and .75 or 1, TheWorld:HasTag("snowstormstart") and .25 or 1
         regentime = (regentime or (TUNING.SNOW_REGROW_TIME + math.random() * TUNING.SNOW_REGROW_VARIANCE)) * snowmult * stormmult
 
         if inst.task then
@@ -201,7 +201,7 @@ local function workcallback(inst, worker, workleft)
     end
     if inst.components.workable.workleft <= 0 then
         inst.components.lootdropper:SpawnLootPrefab("snowball_item")
-        if math.random() > 0.5 then
+        if math.random() > .5 then
             inst.components.lootdropper:SpawnLootPrefab("snowball_item")
         end
         inst:Remove()
@@ -387,9 +387,9 @@ end
 
 local function createFx(inst)
     local sizes = {
-        0.65,
-        0.6,
-        0.5
+        .65,
+        .6,
+        .5
     }
 
     for k, v in pairs(sizes) do
@@ -502,7 +502,7 @@ local function snowpilefn()
     inst:AddComponent("pickable")
     inst.components.pickable.picksound = "dontstarve/wilson/harvest_berries"
 
-    --inst.components.pickable.getregentimefn = 0.1
+    --inst.components.pickable.getregentimefn = .1
     inst.components.pickable.onpickedfn = onpickedfn
     inst.components.pickable.makebarrenfn = makebarrenfn
     inst.components.pickable.makefullfn = makefullfn
