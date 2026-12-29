@@ -48,14 +48,12 @@ local function OnHit(inst, attacker, target)
     inst:Remove()
 end
 
-local function SpawnFirecrackers(inst, pt, starting_angle, attacker)
-    local fireworks = SpawnPrefab("firecrackers_slingshot")
-    if fireworks ~= nil then
-        fireworks.Transform:SetPosition(pt.x, 0, pt.z)
-		fireworks.components.burnable:Ignite()
-		fireworks.attacker = attacker
-		--fireworks:TheAttacker(attacker)
-    end
+local function SpawnFirecrackers(inst, pt, starting_angle, attacker, powerlevel)
+    local fireworks = SpawnPrefab("um_firecrackers_slingshot")
+    fireworks.Transform:SetPosition(pt.x, 0, pt.z)
+    fireworks.components.burnable:Ignite()
+    fireworks.attacker = attacker
+    --fireworks:TheAttacker(attacker)
 end
 
 local function OnHit_Firecrackers(inst, attacker, target)
@@ -181,15 +179,14 @@ end
 local function DoPop(inst, remaining, total, level, hissvol)
     local x, y, z = inst.Transform:GetWorldPosition()
     SpawnPrefab("explode_firecrackers").Transform:SetPosition(x, y, z)
-	
+
 	for i, v in ipairs(TheSim:FindEntities(x, y, z, 2.2, "_combat", { "shadow", "INLIMBO" })) do
 		if v:IsValid() and v.components.combat ~= nil and v.components.combat ~= nil and v.components.health ~= nil then
 			if not v.components.health:IsDead() then
-				--
 				--v:PushEvent("attacked", {attacker = inst.attacker or nil, damage = 5, weapon = nil})
 				if v:HasTag("epic") then
 					v.components.health:DoDelta(-5)
-					
+
 					if v.components.combat:GetImpactSound(v) ~= nil then
 						v.SoundEmitter:PlaySound(v.components.combat:GetImpactSound(v))
 					end
@@ -310,7 +307,7 @@ local function fn()
 	--inst:ListenForEvent("findattacker", data)
 
     MakeHauntableLaunchAndIgnite(inst)
-	
+
     inst.persists = false
 
     return inst
@@ -319,4 +316,4 @@ end
 
 return Prefab("um_slingshotammo_firecrackers", inv_fn, assets, prefabs),
 		Prefab("um_slingshotammo_firecrackers_proj", projectile_fn, assets, prefabs),
-		Prefab("firecrackers_slingshot", fn, assets_firecrackers, prefabs_firecrackers)
+		Prefab("um_firecrackers_slingshot", fn, assets_firecrackers, prefabs_firecrackers)

@@ -49,18 +49,18 @@ local function DealDamage(inst, attacker, target, salty)
                 target.wixieammo_hitstuncd = nil
             end)
 
-			target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or inst.finaldamage, weapon, nil, {planar = inst.planar_ammo and inst.finaldamage or 0})
+            target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or inst.finaldamage, weapon, nil, {planar = inst.planar_ammo and inst.finaldamage or 0})
         else
-			target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
+            target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
 
-			if target.components.planarentity then
-				if not inst.planar_ammo then
-					inst.finaldamage = (math.sqrt(inst.finaldamage * 4 + 64) - 8) * 4
-					target.components.planarentity:OnResistNonPlanarAttack(attacker)
-				else
-					target.components.planarentity:OnPlanarAttackUndefended(target)
-				end
-			end
+            if target.components.planarentity then
+                if not inst.planar_ammo then
+                    inst.finaldamage = (math.sqrt(inst.finaldamage * 4 + 64) - 8) * 4
+                    target.components.planarentity:OnResistNonPlanarAttack(attacker)
+                else
+                    target.components.planarentity:OnPlanarAttackUndefended(target)
+                end
+            end
 
             target.components.health:DoDelta(-inst.finaldamage, false, attacker, false, attacker, false)
         end
@@ -82,9 +82,9 @@ local function DealDamage(inst, attacker, target, salty)
             attacker.components.combat:SetTarget(target)
         end
 
-		if target.components.health ~= nil and target.components.health:IsDead() then
-			attacker:PushEvent("killed", { victim = target, attacker = attacker })
-		end
+        if target.components.health ~= nil and target.components.health:IsDead() then
+            attacker:PushEvent("killed", { victim = target, attacker = attacker })
+        end
     end
 end
 
@@ -103,14 +103,12 @@ local function OnHit(inst, attacker, target)
 end
 
 local function SpawnFirecrackers(inst, pt, starting_angle, attacker, powerlevel)
-    local fireworks = SpawnPrefab("firecrackers_slingshot")
-    if fireworks ~= nil then
-        fireworks.Transform:SetPosition(pt.x, 0, pt.z)
-        fireworks.components.burnable:Ignite()
-        fireworks.attacker = attacker
-        fireworks.powerlevel = powerlevel
-        -- fireworks:TheAttacker(attacker)
-    end
+    local fireworks = SpawnPrefab("um_firecrackers_slingshot")
+    fireworks.Transform:SetPosition(pt.x, 0, pt.z)
+    fireworks.components.burnable:Ignite()
+    fireworks.attacker = attacker
+    fireworks.powerlevel = powerlevel
+    --fireworks:TheAttacker(attacker)
 end
 
 local function OnHit_Limestone(inst, attacker, target)
@@ -122,7 +120,7 @@ local function OnHit_Limestone(inst, attacker, target)
     DealDamage(inst, attacker, target)
     ImpactFx(inst, attacker, target)
 
-	WixieShove(attacker, target, inst.powerlevel, false, nil, true, false)
+    WixieShove(attacker, target, inst.powerlevel, false, nil, true, false)
 
     inst:Remove()
 end
@@ -224,9 +222,9 @@ local function OnHit_Tar(inst, attacker, target)
 end
 
 local function ontaken(inst, target)
-	if target:HasTag("campfire") then
-		target:AddDebuff("halloweenpotion_embers_buff", "halloweenpotion_embers_buff")
-	end
+    if target:HasTag("campfire") then
+        target:AddDebuff("halloweenpotion_embers_buff", "halloweenpotion_embers_buff")
+    end
 end
 
 local OBSIDIAN_AURA_EXCLUDE_TAGS = { "noclaustrophobia", "player", "playerghost", "companion", "ghost", "shadow", "shadowminion", "noauradamage", "INLIMBO", "notarget", "noattack", "flight", "flying", "dragonfly", "lavae", "invisible" }
@@ -245,10 +243,10 @@ local function DoAreaBurn(inst)
                 SpawnPrefab("halloween_firepuff_1").Transform:SetPosition(v.Transform:GetWorldPosition())
 
                 -- v:PushEvent("onignite")
-					
-				if v.components.health ~= nil and v.components.health:IsDead() and inst.attacker ~= nil then
-					inst.attacker:PushEvent("killed", { victim = v, attacker = inst.attacker })
-				end
+
+                if v.components.health ~= nil and v.components.health:IsDead() and inst.attacker ~= nil then
+                    inst.attacker:PushEvent("killed", { victim = v, attacker = inst.attacker })
+                end
             end
 
             v:PushEvent("onignite")
@@ -319,17 +317,17 @@ local function OnHit_Coconut(inst, attacker, target)
 end
 
 local function FindNearestInsanityTarget(inst)
-	if inst.components.combat ~= nil then
-		local x, y, z = inst.Transform:GetWorldPosition()
-		local combat_target = TheSim:FindEntities(x, y, z, 20, { "_combat" }, { "INLIMBO" })
+    if inst.components.combat ~= nil then
+        local x, y, z = inst.Transform:GetWorldPosition()
+        local combat_target = TheSim:FindEntities(x, y, z, 20, { "_combat" }, { "INLIMBO" })
 
-		for i, v in ipairs(combat_targets) do
-			if v.components.combat ~= nil then
-				inst.components.combat:SuggestTarget(v)
-				break
-			end
-		end
-	end
+        for i, v in ipairs(combat_targets) do
+            if v.components.combat ~= nil then
+                inst.components.combat:SuggestTarget(v)
+                break
+            end
+        end
+    end
 end
 
 local function CancelInsanityTarget(inst)
@@ -384,12 +382,12 @@ local function OnHit_LunarVine(inst, attacker, target)
     DealDamage(inst, attacker, target)
     ImpactFx(inst, attacker, target)
 
-	if target ~= nil then
-		local x, y, z = target.Transform:GetWorldPosition()
-		local reel = SpawnPrefab("uncompromising_axereel")
-		reel.Transform:SetPosition(x, y, z)
-		reel.target = target
-	end
+    if target ~= nil then
+        local x, y, z = target.Transform:GetWorldPosition()
+        local reel = SpawnPrefab("uncompromising_axereel")
+        reel.Transform:SetPosition(x, y, z)
+        reel.target = target
+    end
 
     inst:Remove()
 end
@@ -405,15 +403,15 @@ local function OnHit_Flare(inst, attacker, target)
     DealDamage(inst, attacker, target)
     ImpactFx(inst, attacker, target)
 
-	if target.components.burnable ~= nil then
-		target.components.burnable:Ignite()
-	end
+    if target.components.burnable ~= nil then
+        target.components.burnable:Ignite()
+    end
 
-	local x, y, z = target.Transform:GetWorldPosition()
+    local x, y, z = target.Transform:GetWorldPosition()
 
     local flare = SpawnPrefab("um_slingshotammo_flare_projectile")
     flare.Transform:SetPosition(x, y, z)
-	flare.igniteradius = inst.powerlevel + 1
+    flare.igniteradius = inst.powerlevel + 1
     flare.planar_ammo = inst.planar_ammo
     Launch2(flare, target, 2, 1, 2, .45)
 
@@ -421,29 +419,29 @@ local function OnHit_Flare(inst, attacker, target)
 end
 
 local function SpawnGestalt(target, attacker)
-	local gestalt = SpawnPrefab("alterguardianhat_projectile")
-	local x, y, z = target.Transform:GetWorldPosition()
-	local r = GetRandomMinMax(3, 5)
-	local delta_angle = GetRandomMinMax(-90, 90)
-	local angle = (attacker:GetAngleToPoint(x, y, z) + delta_angle) * DEGREES
-	gestalt.Transform:SetPosition(x + r * math.cos(angle), y, z + r * -math.sin(angle))
-	gestalt:ForceFacePoint(x, y, z)
-	gestalt:SetTargetPosition(Vector3(x, y, z))
-	gestalt.components.follower:SetLeader(attacker)
+    local gestalt = SpawnPrefab("alterguardianhat_projectile")
+    local x, y, z = target.Transform:GetWorldPosition()
+    local r = GetRandomMinMax(3, 5)
+    local delta_angle = GetRandomMinMax(-90, 90)
+    local angle = (attacker:GetAngleToPoint(x, y, z) + delta_angle) * DEGREES
+    gestalt.Transform:SetPosition(x + r * math.cos(angle), y, z + r * -math.sin(angle))
+    gestalt:ForceFacePoint(x, y, z)
+    gestalt:SetTargetPosition(Vector3(x, y, z))
+    gestalt.components.follower:SetLeader(attacker)
 end
 
 local function OnHit_Alter(inst, attacker, target)
-	if attacker ~= nil then
-		local sanity = attacker.components.sanity ~= nil and attacker.components.sanity:GetPercent() or 0
-		if math.random() < TUNING.SLINGSHOT_AMMO_CHANCE_ALTER and sanity > TUNING.SANITY_BECOME_ENLIGHTENED_THRESH then
-			SpawnGestalt(target, attacker)
-			attacker.components.sanity:DoDelta(-1, true)
-		end
-	end
+    if attacker ~= nil then
+        local sanity = attacker.components.sanity ~= nil and attacker.components.sanity:GetPercent() or 0
+        if math.random() < TUNING.SLINGSHOT_AMMO_CHANCE_ALTER and sanity > TUNING.SANITY_BECOME_ENLIGHTENED_THRESH then
+            SpawnGestalt(target, attacker)
+            attacker.components.sanity:DoDelta(-1, true)
+        end
+    end
 
-	DealDamage(inst, attacker, target)
-	ImpactFx(inst, attacker, target)
-	inst:Remove()
+    DealDamage(inst, attacker, target)
+    ImpactFx(inst, attacker, target)
+    inst:Remove()
 end
 
 local function oncollide(inst, other)
@@ -713,7 +711,7 @@ local function CherryHit(inst, attacker, target)
         target:PushEvent("wixiebite")
     end
 
-	inst.planar_ammo = true
+    inst.planar_ammo = true
 
     DealDamage(inst, attacker, target)
     ImpactFx(inst, attacker, target)
@@ -750,13 +748,13 @@ local function alterproj_fn()
     inst.Physics:SetCollisionCallback(nil)
     inst.components.projectile:SetOnHitFn(OnHit_Alter)
 
-	inst.planar_ammo = true
+    inst.planar_ammo = true
 
-	inst.impactfx = "slingshotammo_hitfx_alter"
+    inst.impactfx = "slingshotammo_hitfx_alter"
 
     inst.damage = TUNING.SLINGSHOT_AMMO_DAMAGE_ALTER or TUNING.SLINGSHOT_AMMO_DAMAGE_MARBLE
 
-	inst.OnHit = OnHit_Alter
+    inst.OnHit = OnHit_Alter
 
     return inst
 end
@@ -778,11 +776,11 @@ local function fncommon(symbol, inv, special)
     inst.AnimState:PlayAnimation("idle")
     inst.AnimState:OverrideSymbol("rock", "wixieammo_IA", symbol)
 
-	if special then
-		inst:AddTag("wixieammo_special")
-	else
-		inst:AddTag("wixieammo_basic")
-	end
+    if special then
+        inst:AddTag("wixieammo_special")
+    else
+        inst:AddTag("wixieammo_basic")
+    end
 
     inst:AddTag("slingshotammo")
     inst:AddTag("reloaditem_ammo")
@@ -1023,7 +1021,7 @@ local function impactcoconutfn()
         return inst
     end
 
-	inst.SoundEmitter:PlaySound("wixie/characters/wixie/coconut_bonk")
+    inst.SoundEmitter:PlaySound("wixie/characters/wixie/coconut_bonk")
 
     inst:ListenForEvent("animover", inst.Remove)
 
@@ -1036,52 +1034,52 @@ local cant_tags = { "noclaustrophobia", "wall", "invisible", "player", "companio
 
 local function doflareprojectilehit(inst, other)
     local x, y, z = inst.Transform:GetWorldPosition()
-	local burnables = TheSim:FindEntities(x, y, z, inst.igniteradius ~= nil and inst.igniteradius or 1, nil, cant_tags)
-	local exscale = inst.igniteradius / 2
+    local burnables = TheSim:FindEntities(x, y, z, inst.igniteradius ~= nil and inst.igniteradius or 1, nil, cant_tags)
+    local exscale = inst.igniteradius / 2
 
     local explosive = SpawnPrefab("explode_small")
     explosive.Transform:SetPosition(x, y, z)
     explosive.Transform:SetScale(exscale, exscale, exscale)
 
-	for i, v in ipairs(burnables) do
-		if v.components.fueled == nil and
-		v.components.burnable ~= nil and
-		not v:HasTag("burnt") then	
-			if not v.components.burnable:IsBurning() then
-				v.components.burnable:Ignite()
+    for i, v in ipairs(burnables) do
+        if v.components.fueled == nil and
+        v.components.burnable ~= nil and
+        not v:HasTag("burnt") then	
+            if not v.components.burnable:IsBurning() then
+                v.components.burnable:Ignite()
 
-				local damage = 15
+                local damage = 15
 
-				if v.components.combat ~= nil and v.components.health ~= nil and not v.components.health:IsDead() then
-					v.components.combat:GetAttacked(inst.attacker ~= nil and inst.attacker or inst, inst.planar_ammo and 0 or damage, inst, nil, {planar = inst.planar_ammo and damage or 0})
-				end
-			else
-				local damage = 30
+                if v.components.combat ~= nil and v.components.health ~= nil and not v.components.health:IsDead() then
+                    v.components.combat:GetAttacked(inst.attacker ~= nil and inst.attacker or inst, inst.planar_ammo and 0 or damage, inst, nil, {planar = inst.planar_ammo and damage or 0})
+                end
+            else
+                local damage = 30
 
-				if v.components.combat ~= nil and v.components.health ~= nil and not v.components.health:IsDead() then
-					v.components.combat:GetAttacked(inst.attacker ~= nil and inst.attacker or inst, inst.planar_ammo and 0 or damage, inst, nil, {planar = inst.planar_ammo and damage or 0})
-				end
-			end
-		end
-	end
+                if v.components.combat ~= nil and v.components.health ~= nil and not v.components.health:IsDead() then
+                    v.components.combat:GetAttacked(inst.attacker ~= nil and inst.attacker or inst, inst.planar_ammo and 0 or damage, inst, nil, {planar = inst.planar_ammo and damage or 0})
+                end
+            end
+        end
+    end
 
     inst:Remove()
 end
 
 local function TestFlareProjectileLand(inst)
-	local x, y, z = inst.Transform:GetWorldPosition()
-	if y <= inst:GetPhysicsRadius() + 0.05 then
-		doflareprojectilehit(inst)
-	end
+    local x, y, z = inst.Transform:GetWorldPosition()
+    if y <= inst:GetPhysicsRadius() + 0.05 then
+        doflareprojectilehit(inst)
+    end
 end
 
 local function onflarecollide(inst, other)
     -- If there is a physics collision, try to do some damage to that thing.
     -- This is so you can't hide forever behind walls etc.
 
-	if other ~= nil and other:IsValid() and other:HasTag("_combat") then
-		doflareprojectilehit(inst, other)
-	end
+    if other ~= nil and other:IsValid() and other:HasTag("_combat") then
+        doflareprojectilehit(inst, other)
+    end
 end
 
 local function flareprojectilefn()
@@ -1093,9 +1091,9 @@ local function flareprojectilefn()
     inst.entity:AddNetwork()
 
     inst.Physics:SetMass(10)
-	inst.Physics:SetFriction(.1)
-	inst.Physics:SetDamping(0)
-	inst.Physics:SetRestitution(.5)
+    inst.Physics:SetFriction(.1)
+    inst.Physics:SetDamping(0)
+    inst.Physics:SetRestitution(.5)
     inst.Physics:SetCollisionGroup(COLLISION.CHARACTERS)
     inst.Physics:ClearCollisionMask()
     inst.Physics:CollidesWith(COLLISION.GROUND)
@@ -1117,15 +1115,15 @@ local function flareprojectilefn()
         return inst
     end
 
-	inst.igniteradius = nil
+    inst.igniteradius = nil
 
-	--inst.Physics:SetCollisionCallback(onflarecollide)
+    --inst.Physics:SetCollisionCallback(onflarecollide)
 
     inst.persists = false
 
     inst:AddComponent("locomotor")
 
-	inst:DoPeriodicTask(0, TestFlareProjectileLand)
+    inst:DoPeriodicTask(0, TestFlareProjectileLand)
 
     return inst
 end

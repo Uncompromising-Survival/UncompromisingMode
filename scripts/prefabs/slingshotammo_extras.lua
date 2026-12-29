@@ -6,6 +6,7 @@ local prefabs_firecrackers = { "explode_firecrackers" }
 
 local AURA_EXCLUDE_TAGS = { "noclaustrophobia", "rabbit", "playerghost", "abigail", "companion", "ghost", "shadow", "shadowminion", "noauradamage", "INLIMBO", "notarget", "noattack", "invisible" }
 local GOOP_EXCLUDE_TAGS = { "noclaustrophobia", "rabbit", "playerghost", "shadow", "shadowminion", "INLIMBO", "notarget", "noattack", "invisible", "webbedcreature", "bee" }
+--local TREMOR_EXCLUDE_TAGS = { "noclaustrophobia", "wall", "player", "playerghost", "ghost", "shadow", "shadowminion", "noauradamage", "INLIMBO", "notarget", "noattack", "invisible", "flying" }
 
 if not TheNet:GetPVPEnabled() then
     table.insert(AURA_EXCLUDE_TAGS, "player")
@@ -31,11 +32,11 @@ local function DealDamage(inst, attacker, target, salty)
                 inst.finaldamage = inst.finaldamage * 2
             end
         end
-		
+
         if no_aggro(attacker, target) then
             target.components.combat:SetShouldAvoidAggro(attacker)
         end
-		
+
         local weapon = attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
 
         if target:HasTag("shadowcreature") or target.sg == nil or target.wixieammo_hitstuncd == nil and not (target.sg:HasStateTag("busy") or target.sg:HasStateTag("caninterrupt")) or target.sg:HasStateTag("frozen") then
@@ -47,19 +48,19 @@ local function DealDamage(inst, attacker, target, salty)
                 target.wixieammo_hitstuncd = nil
             end)
 
-			target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or inst.finaldamage, weapon, nil, {planar = inst.planar_ammo and inst.finaldamage or 0})
+            target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or inst.finaldamage, weapon, nil, {planar = inst.planar_ammo and inst.finaldamage or 0})
         else
-			target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
+            target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
 
-			if target.components.planarentity then
-				if not inst.planar_ammo then
-					inst.finaldamage = (math.sqrt(inst.finaldamage * 4 + 64) - 8) * 4
-					target.components.planarentity:OnResistNonPlanarAttack(attacker)
-				else
-					target.components.planarentity:OnPlanarAttackUndefended(target)
-				end
-			end
-		
+            if target.components.planarentity then
+                if not inst.planar_ammo then
+                    inst.finaldamage = (math.sqrt(inst.finaldamage * 4 + 64) - 8) * 4
+                    target.components.planarentity:OnResistNonPlanarAttack(attacker)
+                else
+                    target.components.planarentity:OnPlanarAttackUndefended(target)
+                end
+            end
+
             target.components.health:DoDelta(-inst.finaldamage, false, attacker, false, attacker, false)
         end
 
@@ -74,10 +75,10 @@ local function DealDamage(inst, attacker, target, salty)
         if attacker.components.combat ~= nil then
             attacker.components.combat:SetTarget(target)
         end
-		
-		if target.components.health ~= nil and target.components.health:IsDead() then
-			attacker:PushEvent("killed", { victim = target, attacker = attacker })
-		end
+
+        if target.components.health ~= nil and target.components.health:IsDead() then
+            attacker:PushEvent("killed", { victim = target, attacker = attacker })
+        end
     end
 end
 
@@ -110,14 +111,12 @@ local function OnHit(inst, attacker, target)
 end
 
 local function SpawnFirecrackers(inst, pt, starting_angle, attacker, powerlevel)
-    local fireworks = SpawnPrefab("firecrackers_slingshot")
-    if fireworks ~= nil then
-        fireworks.Transform:SetPosition(pt.x, 0, pt.z)
-        fireworks.components.burnable:Ignite()
-        fireworks.attacker = attacker
-        fireworks.powerlevel = powerlevel
-        -- fireworks:TheAttacker(attacker)
-    end
+    local fireworks = SpawnPrefab("um_firecrackers_slingshot")
+    fireworks.Transform:SetPosition(pt.x, 0, pt.z)
+    fireworks.components.burnable:Ignite()
+    fireworks.attacker = attacker
+    fireworks.powerlevel = powerlevel
+    --fireworks:TheAttacker(attacker)
 end
 
 local function OnHit_Firecrackers(inst, attacker, target)
@@ -170,7 +169,6 @@ local function DoPop(inst, remaining, total, level, hissvol)
         if v.components.health ~= nil and not (v.components.health:IsDead() or v == inst.attacker or v:HasTag("playerghost") or (v:HasTag("player") and TheNet:GetPVPEnabled())) and not (v.sg ~= nil and (v.sg:HasStateTag("swimming") or v.sg:HasStateTag("invisible"))) and (v:HasTag("bird_mutant") or not v:HasTag("bird")) then
             if not (v.components.follower ~= nil and v.components.follower:GetLeader() ~= nil and v.components.follower:GetLeader():HasTag("player")) then
                 if not v.components.health:IsDead() then
-                    --
                     if v:HasTag("epic") then
                         v.components.health:DoDelta(-10, inst.attacker)
 
@@ -181,10 +179,9 @@ local function DoPop(inst, remaining, total, level, hissvol)
                         if no_aggro(inst.attacker, v) then
                             v.components.combat:SetShouldAvoidAggro(inst.attacker)
                         end
-						
-						local weapon = inst.attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
 
-						--v.components.combat:GetAttacked(weapon ~= nil and inst.attacker or inst, 10, weapon)
+                        --local weapon = inst.attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
+                        --v.components.combat:GetAttacked(weapon ~= nil and inst.attacker or inst, 10, weapon)
                         v.components.health:DoDelta(-10, inst.attacker)
 
                         if v.components.combat ~= nil then
@@ -196,15 +193,15 @@ local function DoPop(inst, remaining, total, level, hissvol)
                         v.components.sleeper:WakeUp()
                     end
 
-					if v.components.health ~= nil and v.components.health:IsDead() then
-						inst.attacker:PushEvent("killed", { victim = v, attacker = inst.attacker })
-					end
+                    if v.components.health ~= nil and v.components.health:IsDead() then
+                        inst.attacker:PushEvent("killed", { victim = v, attacker = inst.attacker })
+                    end
                 end
             end
         end
     end
 
-	-- I removed the startle portion of the ammo because it was op, but im nostalgic, so I didn't remove the code.
+    -- I removed the startle portion of the ammo because it was op, but im nostalgic, so I didn't remove the code.
     --for i, v in ipairs(TheSim:FindEntities(x, y, z, TUNING.FIRECRACKERS_STARTLE_RANGE, STARTLE_TAGS)) do
         --v:PushEvent("startle", { source = inst })
     --end
@@ -370,8 +367,8 @@ local function Vac(inst)
                 if not (v.sg ~= nil and (v.sg:HasStateTag("swimming") or v.sg:HasStateTag("invisible"))) then
                     if v ~= nil and v.components.locomotor ~= nil and dx ~= nil and (ground or boat or ocean and v.components.locomotor:CanPathfindOnWater() or v.components.tiletracker ~= nil and not v:HasTag("whale")) then
                         --[[if ocean and v.components.amphibiouscreature and not v.components.amphibiouscreature.in_water then
-								v.components.amphibiouscreature:OnEnterOcean()
-							end]]
+                                v.components.amphibiouscreature:OnEnterOcean()
+                            end]]
 
                         v.Transform:SetPosition(dx, dy, dz)
                     end
@@ -390,15 +387,15 @@ local function Damage(inst, attacker, target)
             if not (v.components.follower ~= nil and v.components.follower:GetLeader() ~= nil and v.components.follower:GetLeader():HasTag("player")) then
                 v.components.combat:GetAttacked(inst, 2 * inst.Transform:GetScale(), inst)
 
-				if attacker ~= nil then
-					if v.components.combat ~= nil then
-						v.components.combat:SetTarget(attacker)
-					end
-						
-					if v.components.health ~= nil and v.components.health:IsDead() then
-						attacker:PushEvent("killed", { victim = v, attacker = attacker })
-					end
-				end
+                if attacker ~= nil then
+                    if v.components.combat ~= nil then
+                        v.components.combat:SetTarget(attacker)
+                    end
+
+                    if v.components.health ~= nil and v.components.health:IsDead() then
+                        attacker:PushEvent("killed", { victim = v, attacker = attacker })
+                    end
+                end
             end
         end
     end
@@ -579,7 +576,7 @@ local function OnHit_Rubber(inst, attacker, target)
                     rubberband.Transform:SetPosition(target.Transform:GetWorldPosition())
                     rubberband.components.projectile:Throw(inst, v, attacker)
                     rubberband.components.projectile:SetHoming(true)
-					rubberband.planar_ammo = inst.planar_ammo
+                    rubberband.planar_ammo = inst.planar_ammo
 
                     rubberband.maxbounces = 30 * inst.powerlevel
 
@@ -602,7 +599,7 @@ local function OnHit_Tremor(inst, attacker, target)
         DealDamage(inst, attacker, target)
         ImpactFx(inst, attacker, target)
 
-        local tremors = SpawnPrefab("slingshot_tremors")
+        local tremors = SpawnPrefab("um_slingshot_tremors")
         tremors.Transform:SetPosition(target.Transform:GetWorldPosition())
         tremors.powerlevel = inst.powerlevel
         tremors.attacker = attacker
@@ -742,8 +739,8 @@ local function OnHit_Slime(inst, attacker, target)
                 hitfx.entity:AddFollower():FollowSymbol(target.GUID, target.components.combat.hiteffectsymbol, 0, 0, 0)
             elseif target:HasTag("smallcreature") then
                 hitfx.Transform:SetPosition(0, .5, 0)
-			elseif target:HasTag("epic") then
-				hitfx.Transform:SetPosition(0, 2.5, 0)
+            elseif target:HasTag("epic") then
+                hitfx.Transform:SetPosition(0, 2.5, 0)
             else
                 hitfx.Transform:SetPosition(0, 1.5, 0)
             end
@@ -765,10 +762,10 @@ local function OnHit_Slime(inst, attacker, target)
                             target.components.combat:SetTarget(attacker)
                             target.components.combat:RemoveShouldAvoidAggro(attacker)
                         end
-						
-						if target.components.health ~= nil and target.components.health:IsDead() then
-							attacker:PushEvent("killed", { victim = target, attacker = attacker })
-						end
+
+                        if target.components.health ~= nil and target.components.health:IsDead() then
+                            attacker:PushEvent("killed", { victim = target, attacker = attacker })
+                        end
                     end
 
                     local debuffkey = hitfx.prefab
@@ -777,7 +774,7 @@ local function OnHit_Slime(inst, attacker, target)
                     target.slingshot_slime = nil
 
                     SpawnPrefab("explode_small").Transform:SetPosition(target.Transform:GetWorldPosition())
-				end
+                end
 
                 hitfx:Remove()
             end, target)
@@ -796,10 +793,10 @@ local function OnHit_Slime(inst, attacker, target)
                                 target.components.combat:SetTarget(attacker)
                                 target.components.combat:RemoveShouldAvoidAggro(attacker)
                             end
-						
-							if target.components.health ~= nil and target.components.health:IsDead() then
-								attacker:PushEvent("killed", { victim = target, attacker = attacker })
-							end
+
+                            if target.components.health ~= nil and target.components.health:IsDead() then
+                                attacker:PushEvent("killed", { victim = target, attacker = attacker })
+                            end
                         end
 
                         local debuffkey = hitfx.prefab
@@ -1074,10 +1071,10 @@ local function GlassCut(inst)
                         inst.finallevel = inst.finallevel + 1
                         v:PushEvent("wixiebite")
                     end
-		
-					local weapon = attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
-					local damage = 7
-					
+
+                    local weapon = attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
+                    local damage = 7
+
                     if v:HasTag("shadowcreature") or v.sg == nil or v.wixieammo_hitstuncd == nil and not (v.sg:HasStateTag("busy") or v.sg:HasStateTag("caninterrupt")) or v.sg:HasStateTag("frozen") then
                         v.wixieammo_hitstuncd = v:DoTaskInTime(8, function()
                             if v.wixieammo_hitstuncd ~= nil then
@@ -1086,22 +1083,22 @@ local function GlassCut(inst)
 
                             v.wixieammo_hitstuncd = nil
                         end)
-						
-						damage = (damage * inst.finallevel) * (attacker.components.combat ~= nil and attacker.components.combat.externaldamagemultipliers:Get() or 1)
-						
-						v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or damage, weapon, nil, {planar = inst.planar_ammo and damage or 0})
-                    else
-						v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
 
-						if v.components.planarentity then
-							if not inst.planar_ammo then
-								damage = (math.sqrt(damage * 4 + 64) - 8) * 4
-								v.components.planarentity:OnResistNonPlanarAttack(attacker)
-							else
-								v.components.planarentity:OnPlanarAttackUndefended(v)
-							end
-						end
-					
+                        damage = (damage * inst.finallevel) * (attacker.components.combat ~= nil and attacker.components.combat.externaldamagemultipliers:Get() or 1)
+
+                        v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or damage, weapon, nil, {planar = inst.planar_ammo and damage or 0})
+                    else
+                        v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
+
+                        if v.components.planarentity then
+                            if not inst.planar_ammo then
+                                damage = (math.sqrt(damage * 4 + 64) - 8) * 4
+                                v.components.planarentity:OnResistNonPlanarAttack(attacker)
+                            else
+                                v.components.planarentity:OnPlanarAttackUndefended(v)
+                            end
+                        end
+
                         v.components.health:DoDelta(-((damage * inst.finallevel) * (attacker.components.combat ~= nil and attacker.components.combat.externaldamagemultipliers:Get() or 1)), false, attacker, false, attacker, false)
                     end
 
@@ -1112,10 +1109,10 @@ local function GlassCut(inst)
                     if v.components.combat ~= nil then
                         v.components.combat:RemoveShouldAvoidAggro(attacker)
                     end
-					
-					if v.components.health ~= nil and v.components.health:IsDead() then
-						attacker:PushEvent("killed", { victim = v, attacker = attacker })
-					end
+
+                    if v.components.health ~= nil and v.components.health:IsDead() then
+                        attacker:PushEvent("killed", { victim = v, attacker = attacker })
+                    end
                 end
             end
         end
@@ -1139,10 +1136,10 @@ local function GlassCut(inst)
                         inst.finallevel = inst.finallevel + 1
                         v:PushEvent("wixiebite")
                     end
-		
-					local weapon = attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
-					local damage = 7
-					
+
+                    local weapon = attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
+                    local damage = 7
+
                     if v:HasTag("shadowcreature") or v.sg == nil or v.wixieammo_hitstuncd == nil and not (v.sg:HasStateTag("busy") or v.sg:HasStateTag("caninterrupt")) or v.sg:HasStateTag("frozen") then
                         v.wixieammo_hitstuncd = v:DoTaskInTime(8, function()
                             if v.wixieammo_hitstuncd ~= nil then
@@ -1151,22 +1148,22 @@ local function GlassCut(inst)
 
                             v.wixieammo_hitstuncd = nil
                         end)
-						
-						damage = (damage * inst.finallevel) * (attacker.components.combat ~= nil and attacker.components.combat.externaldamagemultipliers:Get() or 1)
-						
-						v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or damage, weapon, nil, {planar = inst.planar_ammo and damage or 0})
-                    else
-						v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
 
-						if v.components.planarentity then
-							if not inst.planar_ammo then
-								damage = (math.sqrt(damage * 4 + 64) - 8) * 4
-								v.components.planarentity:OnResistNonPlanarAttack(attacker)
-							else
-								v.components.planarentity:OnPlanarAttackUndefended(v)
-							end
-						end
-					
+                        damage = (damage * inst.finallevel) * (attacker.components.combat ~= nil and attacker.components.combat.externaldamagemultipliers:Get() or 1)
+
+                        v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or damage, weapon, nil, {planar = inst.planar_ammo and damage or 0})
+                    else
+                        v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
+
+                        if v.components.planarentity then
+                            if not inst.planar_ammo then
+                                damage = (math.sqrt(damage * 4 + 64) - 8) * 4
+                                v.components.planarentity:OnResistNonPlanarAttack(attacker)
+                            else
+                                v.components.planarentity:OnPlanarAttackUndefended(v)
+                            end
+                        end
+
                         v.components.health:DoDelta(-((damage * inst.finallevel) * (attacker.components.combat ~= nil and attacker.components.combat.externaldamagemultipliers:Get() or 1)), false, attacker, false, attacker, false)
                     end
 
@@ -1177,10 +1174,10 @@ local function GlassCut(inst)
                     if v.components.combat ~= nil then
                         v.components.combat:RemoveShouldAvoidAggro(attacker)
                     end
-					
-					if v.components.health ~= nil and v.components.health:IsDead() then
-						attacker:PushEvent("killed", { victim = v, attacker = attacker })
-					end
+
+                    if v.components.health ~= nil and v.components.health:IsDead() then
+                        attacker:PushEvent("killed", { victim = v, attacker = attacker })
+                    end
                 end
             end
         end
@@ -1491,11 +1488,11 @@ local function fncommon(symbol, overridebuild, special)
     inst.AnimState:PlayAnimation("idle")
     inst.AnimState:OverrideSymbol("rock", overridebuild or "wixieammo", symbol)
 
-	if special then
-		inst:AddTag("wixieammo_special")
-	else
-		inst:AddTag("wixieammo_basic")
-	end
+    if special then
+        inst:AddTag("wixieammo_special")
+    else
+        inst:AddTag("wixieammo_basic")
+    end
 
     inst:AddTag("slingshotammo")
     inst:AddTag("reloaditem_ammo")
@@ -1529,17 +1526,21 @@ end
 local function cracker_fn()
     local inst = fncommon("rock", nil, false)
 
+    inst:AddTag("molebait")
+
     if not TheWorld.ismastersim then
         return inst
     end
-    inst:AddTag("molebait")
+
     inst:AddComponent("edible")
     inst.components.edible.foodtype = FOODTYPE.ELEMENTAL
     inst.components.edible.hungervalue = 1
     inst.components.edible.healthvalue = -10
+
     inst.components.inventoryitem:SetSinks(true)
 
     inst:AddComponent("bait")
+
     return inst
 end
 
@@ -1575,6 +1576,7 @@ local function tremor_fn()
     if not TheWorld.ismastersim then
         return inst
     end
+
     inst.components.inventoryitem:SetSinks(true)
 
     return inst
@@ -1586,12 +1588,14 @@ local function moonrock_fn()
     if not TheWorld.ismastersim then
         return inst
     end
+
     inst.components.inventoryitem:SetSinks(true)
 
     inst:AddComponent("edible")
     inst.components.edible.foodtype = FOODTYPE.ELEMENTAL
     inst.components.edible.hungervalue = 1
     inst.components.edible.sanityvalue = 1
+
     return inst
 end
 
@@ -1601,6 +1605,7 @@ local function moonglass_fn()
     if not TheWorld.ismastersim then
         return inst
     end
+
     inst.components.inventoryitem:SetSinks(true)
 
     return inst
@@ -1609,10 +1614,12 @@ end
 local function salt_fn()
     local inst = fncommon("thulecite", nil, true)
 
+    inst:AddTag("molebait")
+
     if not TheWorld.ismastersim then
         return inst
     end
-    inst:AddTag("molebait")
+
     inst:AddComponent("edible")
     inst.components.edible.foodtype = FOODTYPE.ELEMENTAL
     inst.components.edible.hungervalue = 1
@@ -1622,6 +1629,7 @@ local function salt_fn()
     inst.components.fuel.fueltype = FUELTYPE.SALT
 
     inst:AddComponent("bait")
+
     return inst
 end
 
@@ -1631,6 +1639,7 @@ local function goop_fn()
     if not TheWorld.ismastersim then
         return inst
     end
+
     inst:AddComponent("edible")
     inst.components.edible.foodtype = FOODTYPE.GENERIC
     inst.components.edible.hungervalue = 0.94 --Glommer Goop divided by 10 -CB
@@ -1639,6 +1648,7 @@ local function goop_fn()
 
     inst:AddComponent("fuel")
     inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL / 10
+
     return inst
 end
 
@@ -1655,34 +1665,43 @@ end
 local function lazy_fn()
     local inst = fncommon("slow", "wixieammo_IA", true)
 
+    inst:AddTag("molebait")
+
     if not TheWorld.ismastersim then
         return inst
     end
-    inst:AddTag("molebait")
+
     inst:AddComponent("edible")
     inst.components.edible.foodtype = FOODTYPE.ELEMENTAL
     inst.components.edible.hungervalue = 1
+
     inst.components.inventoryitem:SetSinks(true)
 
     inst:AddComponent("bait")
+
     return inst
 end
 
 local function shadow_fn()
     local inst = fncommon("rock", "wixieammo_IA", true)
 
+    inst:AddTag("waterproofer") --Does not get wet, like Nightmare Fuel! -CB
+
     if not TheWorld.ismastersim then
         return inst
     end
-    inst:AddTag("waterproofer") --Does not get wet, like Nightmare Fuel! -CB
+
     inst:AddComponent("waterproofer")
     inst.components.waterproofer:SetEffectiveness(0)
+
     inst:AddComponent("fuel")
     inst.components.fuel.fueltype = FUELTYPE.NIGHTMARE
     inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL / 15
+
     inst:AddComponent("repairer")
     inst.components.repairer.repairmaterial = MATERIALS.NIGHTMARE
     inst.components.repairer.finiteusesrepairvalue = TUNING.NIGHTMAREFUEL_FINITEUSESREPAIRVALUE / 15
+
     return inst
 end
 
@@ -1714,9 +1733,9 @@ local function Rebound(inst, attacker, target)
                 target.components.combat:RemoveShouldAvoidAggro(attacker)
             end
 
-			if target.components.health ~= nil and target.components.health:IsDead() then
-				attacker:PushEvent("killed", { victim = target, attacker = attacker })
-			end
+            if target.components.health ~= nil and target.components.health:IsDead() then
+                attacker:PushEvent("killed", { victim = target, attacker = attacker })
+            end
         end
 
         if inst.bouncecount <= inst.maxbounces then
@@ -1755,8 +1774,8 @@ local function Rebound(inst, attacker, target)
                                     if not (target.sg ~= nil and (target.sg:HasStateTag("swimming") or target.sg:HasStateTag("invisible"))) then
                                         if target ~= nil and target.components.locomotor ~= nil and dx ~= nil and (ground or boat or ocean and target.components.locomotor:CanPathfindOnWater() or target.components.tiletracker ~= nil and not target:HasTag("whale")) then
                                             --[[if ocean and target.components.amphibiouscreature and not target.components.amphibiouscreature.in_water then
-														target.components.amphibiouscreature:OnEnterOcean()
-													end]]
+                                                        target.components.amphibiouscreature:OnEnterOcean()
+                                                    end]]
 
                                             target.Transform:SetPosition(dx, dy, dz)
                                         end
@@ -1975,8 +1994,6 @@ local function impactlazyfn()
     return inst
 end
 
-local TREMOR_EXCLUDE_TAGS = { "noclaustrophobia", "wall", "player", "playerghost", "ghost", "shadow", "shadowminion", "noauradamage", "INLIMBO", "notarget", "noattack", "invisible", "flying" }
-
 local function Tremor(inst)
     if inst.attacker == nil then
         inst.attacker = inst
@@ -2005,14 +2022,14 @@ local function Tremor(inst)
                         inst.finaldamage = inst.finaldamage * (inst.attacker.components.combat ~= nil and inst.attacker.components.combat.externaldamagemultipliers:Get() or 1)
                     end
 
-					if v.components.planarentity then
-						if not inst.planar_ammo then
-							inst.finaldamage = (math.sqrt(inst.finaldamage * 4 + 64) - 8) * 4
-							v.components.planarentity:OnResistNonPlanarAttack(inst.attacker)
-						else
-							v.components.planarentity:OnPlanarAttackUndefended(v)
-						end
-					end
+                    if v.components.planarentity then
+                        if not inst.planar_ammo then
+                            inst.finaldamage = (math.sqrt(inst.finaldamage * 4 + 64) - 8) * 4
+                            v.components.planarentity:OnResistNonPlanarAttack(inst.attacker)
+                        else
+                            v.components.planarentity:OnPlanarAttackUndefended(v)
+                        end
+                    end
 
                     if no_aggro(inst.attacker, v) then
                         v.components.combat:SetShouldAvoidAggro(inst.attacker)
@@ -2029,9 +2046,9 @@ local function Tremor(inst)
                         v.components.combat:RemoveShouldAvoidAggro(inst.attacker)
                     end
 
-					if v.components.health ~= nil and v.components.health:IsDead() then
-						inst.attacker:PushEvent("killed", { victim = v, attacker = inst.attacker })
-					end
+                    if v.components.health ~= nil and v.components.health:IsDead() then
+                        inst.attacker:PushEvent("killed", { victim = v, attacker = inst.attacker })
+                    end
                 end
             end
         end
@@ -2137,7 +2154,7 @@ local function Shock_Rebound(inst, attacker, target)
             end
 
             if target.components.combat ~= nil then
-				target.components.combat:GetAttacked(inst, 20, inst, "electric")
+                target.components.combat:GetAttacked(inst, 20, inst, "electric")
             end
 
             if target.components.sleeper ~= nil and target.components.sleeper:IsAsleep() then
@@ -2149,19 +2166,19 @@ local function Shock_Rebound(inst, attacker, target)
                 target.components.combat:RemoveShouldAvoidAggro(attacker)
             end
 
-			if target.components.health ~= nil and target.components.health:IsDead() then
-				attacker:PushEvent("killed", { victim = target, attacker = attacker })
-			end
+            if target.components.health ~= nil and target.components.health:IsDead() then
+                attacker:PushEvent("killed", { victim = target, attacker = attacker })
+            end
 
-			if not (
-				target:HasTag("electricdamageimmune") or
-				(target.components.inventory ~= nil and target.components.inventory:IsInsulated())
-			) and
-				target:GetIsWet()
-			then
-				SpawnPrefab("electrichitsparks"):AlignToTarget(target, inst, true)
-			end
-	   end
+            if not (
+                target:HasTag("electricdamageimmune") or
+                (target.components.inventory ~= nil and target.components.inventory:IsInsulated())
+            ) and
+                target:GetIsWet()
+            then
+                SpawnPrefab("electrichitsparks"):AlignToTarget(target, inst, true)
+            end
+        end
     end
 
     inst:Remove()
@@ -2212,7 +2229,7 @@ end
 
 return Prefab("um_slingshotammo_firecrackers", cracker_fn, assets, prefabs),
     Prefab("um_slingshotammo_firecrackers_proj", crackerproj_fn, assets, prefabs),
-    Prefab("firecrackers_slingshot", fn, assets_firecrackers, prefabs_firecrackers),
+    Prefab("um_firecrackers_slingshot", fn, assets_firecrackers, prefabs_firecrackers),
     Prefab("slingshot_explode_firecrackers", crackerexplosion_fn, assets, prefabs),
     Prefab("um_slingshotammo_honey", honey_fn, assets, prefabs),
     Prefab("um_slingshotammo_honey_proj", honeyproj_fn, assets, prefabs),
@@ -2222,10 +2239,10 @@ return Prefab("um_slingshotammo_firecrackers", cracker_fn, assets, prefabs),
     Prefab("um_slingshotammo_rubber_proj", rubberproj_fn, assets, prefabs),
     Prefab("um_slingshotammo_rubber_impact", impactrubberfn, assets, prefabs),
     Prefab("um_slingshotammo_rubber_rebound", rebound, assets, prefabs),
-    Prefab("slingshot_vortex", vortexfn, assets, prefabs),
+    Prefab("um_slingshot_vortex", vortexfn, assets, prefabs),
     Prefab("um_slingshotammo_tremor", tremor_fn, assets, prefabs),
     Prefab("um_slingshotammo_tremor_proj", tremorproj_fn, assets, prefabs),
-    Prefab("slingshot_tremors", tremmorfn, assets, prefabs),
+    Prefab("um_slingshot_tremors", tremmorfn, assets, prefabs),
     Prefab("um_slingshotammo_moonrock", moonrock_fn, assets, prefabs),
     Prefab("um_slingshotammo_moonrock_proj", moonrockproj_fn, assets, prefabs),
     Prefab("um_slingshotammo_moonrock_impact", impactmoonrockfn, assets, prefabs),
@@ -2246,4 +2263,4 @@ return Prefab("um_slingshotammo_firecrackers", cracker_fn, assets, prefabs),
     Prefab("um_slingshotammo_shadow", shadow_fn, assets, prefabs),
     Prefab("um_slingshotammo_shadow_proj", shadowproj_fn, assets, prefabs),
     Prefab("wixie_shadowclone", shadowclone_fn, assets, prefabs),
-	Prefab("um_slingshotammo_scrapfeather_rebound", shockscrap_rebound)
+    Prefab("um_slingshotammo_scrapfeather_rebound", shockscrap_rebound)
