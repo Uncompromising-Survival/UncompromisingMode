@@ -540,7 +540,7 @@ local function snowpilefn()
     inst.OnEntityWake = onwake
     inst.OnEntitySleep = onsleep
 
-    inst.slowlypickawaytask = inst:DoPeriodicTask(10, SlowlyPickAway, 0)
+    inst:DoPeriodicTask(10, SlowlyPickAway, 0)
 
     return inst
 end
