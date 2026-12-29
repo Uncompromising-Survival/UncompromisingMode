@@ -110,7 +110,7 @@ function SnowStormWatcher:TrySpawning(v)
             local ents7 = TheSim:FindEntities(x1, y1, z1, 2, nil, nil, { "snowpiledin" })
             --local ents = TheSim:FindEntities(x, y, z, 40, {"wall" "player" "campfire"})
             if #ents5 < 1 and #ents6 < 1 and #ents7 < 1 and not INVALID_TILES[TheWorld.Map:GetTileAtPoint(x1, 0, z1)] then
-                if #TheSim:FindEntities(x1, y1, z1, 5, { "snowpileblocker" }) == 0 then --Using this specifically for salt here, we can combine it with others if wanted
+                if #TheSim:FindEntities(x1, y1, z1, 5, {"snowpileblocker"}) == 0 then --Using this specifically for salt here, we can combine it with others if wanted
                     self:SpawnSnowPile(x1, z1)
                 end
             end
