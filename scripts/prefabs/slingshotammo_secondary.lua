@@ -31,49 +31,49 @@ end
 
 -- temp aggro system for the slingshots
 local function no_aggro(attacker, target)
-    local targets_target = target.components.combat ~= nil and target.components.combat.target or nil
-    return targets_target ~= nil and targets_target:IsValid() and targets_target ~= attacker and attacker:IsValid() and (GetTime() - target.components.combat.lastwasattackedbytargettime) < 4 and (targets_target.components.health ~= nil and not targets_target.components.health:IsDead())
+    local targets_target = target.components.combat and target.components.combat.target or nil
+    return targets_target and targets_target:IsValid() and targets_target ~= attacker and attacker:IsValid() and (GetTime() - target.components.combat.lastwasattackedbytargettime) < 4 and (targets_target.components.health and not targets_target.components.health:IsDead())
 end
 
 local function ImpactFx(inst, attacker, target)
-    if target ~= nil and target:IsValid() then
+    if target and target:IsValid() then
         local impactfx = SpawnPrefab(inst.ammo_def.impactfx)
         impactfx.Transform:SetPosition(target.Transform:GetWorldPosition())
     end
 end
 
 local function OnAttack(inst, attacker, target)
-    if target ~= nil and target:IsValid() and attacker ~= nil and attacker:IsValid() then
+    if target and target:IsValid() and attacker and attacker:IsValid() then
         if target:HasDebuff("wixiecurse_debuff") then
             inst.powerlevel = inst.powerlevel + 1
             target:PushEvent("wixiebite")
         end
 
-        if inst.ammo_def ~= nil and inst.ammo_def.onhit ~= nil then
+        if inst.ammo_def and inst.ammo_def.onhit then
             inst.ammo_def.onhit(inst, attacker, target)
         end
 
         local weapon = attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
 
-        if inst.ammo_def ~= nil and inst.ammo_def.damage ~= nil then
-            inst.finaldamage = (inst.ammo_def.damage * (1 + (inst.powerlevel / 2))) * (attacker.components.combat ~= nil and attacker.components.combat.externaldamagemultipliers:Get() or 1)
+        if inst.ammo_def and inst.ammo_def.damage then
+            inst.finaldamage = (inst.ammo_def.damage * (1 + (inst.powerlevel / 2))) * (attacker.components.combat and attacker.components.combat.externaldamagemultipliers:Get() or 1)
 
-            if no_aggro(attacker, target) and target.components.combat ~= nil then
+            if no_aggro(attacker, target) and target.components.combat then
                 target.components.combat:SetShouldAvoidAggro(attacker)
             end
 
             if target:HasTag("shadowcreature") or target.sg == nil or target.wixieammo_hitstuncd == nil and not (target.sg:HasStateTag("busy") or target.sg:HasStateTag("caninterrupt")) or target.sg:HasStateTag("frozen") then
                 target.wixieammo_hitstuncd = target:DoTaskInTime(8, function()
-                    if target.wixieammo_hitstuncd ~= nil then
+                    if target.wixieammo_hitstuncd then
                         target.wixieammo_hitstuncd:Cancel()
                     end
 
                     target.wixieammo_hitstuncd = nil
                 end)
 
-                target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or inst.finaldamage, weapon, nil, {planar = inst.planar_ammo and inst.finaldamage or 0})
+                target.components.combat:GetAttacked(weapon and attacker or inst, inst.planar_ammo and 0 or inst.finaldamage, weapon, nil, {planar = inst.planar_ammo and inst.finaldamage or 0})
             else
-                target.components.combat:GetAttacked(weapon ~= nil and attacker or inst, 0, weapon)
+                target.components.combat:GetAttacked(weapon and attacker or inst, 0, weapon)
 
                 if target.components.planarentity then
                     if not inst.planar_ammo then
@@ -90,19 +90,19 @@ local function OnAttack(inst, attacker, target)
 
         ImpactFx(inst, attacker, target)
 
-        if target.components.sleeper ~= nil and target.components.sleeper:IsAsleep() then
+        if target.components.sleeper and target.components.sleeper:IsAsleep() then
             target.components.sleeper:WakeUp()
         end
 
-        if target.components.combat ~= nil then
+        if target.components.combat then
             target.components.combat:RemoveShouldAvoidAggro(attacker)
         end
 
-        if attacker.components.combat ~= nil then
+        if attacker.components.combat then
             attacker.components.combat:SetTarget(target)
         end
 
-        if target.components.health ~= nil and target.components.health:IsDead() then
+        if target.components.health and target.components.health:IsDead() then
             attacker:PushEvent("killed", { victim = target, attacker = attacker })
         end
     end
@@ -111,7 +111,7 @@ end
 local function OnPreHit(inst, attacker, target) target.components.combat.temp_disable_aggro = no_aggro(attacker, target) end
 
 local function OnHit(inst, attacker, target)
-    if target ~= nil and target:IsValid() and target.components.combat ~= nil then
+    if target and target:IsValid() and target.components.combat then
         target.components.combat.temp_disable_aggro = false
     end
 end
@@ -120,9 +120,9 @@ local function NoHoles(pt) return not TheWorld.Map:IsPointNearHole(pt) end
 
 local function SpawnShadowTentacle(target, pt, starting_angle)
     local offset = FindWalkableOffset(pt, starting_angle, 1.25, 3, false, true, NoHoles)
-    if offset ~= nil then
+    if offset then
         local tentacle = SpawnPrefab("shadowtentacle")
-        if tentacle ~= nil then
+        if tentacle then
             tentacle.Transform:SetPosition(pt.x + offset.x, 0, pt.z + offset.z)
             tentacle.components.combat:SetTarget(target)
 
@@ -135,7 +135,7 @@ end
 local function OnHit_Thulecite(inst, attacker, target)
     ImpactFx(inst, attacker, target)
 
-    if target ~= nil and target:IsValid() then
+    if target and target:IsValid() then
         target:AddDebuff("wixiecurse_debuff", "wixiecurse_debuff", { powerlevel = inst.powerlevel })
     end
 
@@ -143,13 +143,13 @@ local function OnHit_Thulecite(inst, attacker, target)
 end
 
 local function onloadammo_ice(inst, data)
-    if data ~= nil and data.slingshot then
+    if data and data.slingshot then
         data.slingshot:AddTag("extinguisher")
     end
 end
 
 local function onunloadammo_ice(inst, data)
-    if data ~= nil and data.slingshot then
+    if data and data.slingshot then
         data.slingshot:RemoveTag("extinguisher")
     end
 end
@@ -213,7 +213,7 @@ local function DoFreeze(inst, target)
 
     local ents = TheSim:FindEntities(pos.x, pos.y, pos.z, power, nil, FREEZE_CANT_TAGS)
     for i, v in pairs(ents) do
-        if v ~= target and v.components.freezable ~= nil then
+        if v ~= target and v.components.freezable then
             v.components.freezable:AddColdness((TUNING.SLINGSHOT_AMMO_FREEZE_COLDNESS / 2) + inst.powerlevel / 2)
             v.components.freezable:SpawnShatterFX()
         end
@@ -223,11 +223,11 @@ end
 local function OnHit_Ice(inst, attacker, target)
     ImpactFx(inst, attacker, target)
 
-    if target.components.sleeper ~= nil and target.components.sleeper:IsAsleep() then
+    if target.components.sleeper and target.components.sleeper:IsAsleep() then
         target.components.sleeper:WakeUp()
     end
 
-    if target.components.burnable ~= nil then
+    if target.components.burnable then
         if target.components.burnable:IsBurning() then
             target.components.burnable:Extinguish()
         elseif target.components.burnable:IsSmoldering() then
@@ -235,7 +235,7 @@ local function OnHit_Ice(inst, attacker, target)
         end
     end
 
-    if target.components.freezable ~= nil then
+    if target.components.freezable then
         target.components.freezable:AddColdness((TUNING.SLINGSHOT_AMMO_FREEZE_COLDNESS / 2) + inst.powerlevel)
         target.components.freezable:SpawnShatterFX()
         DoFreeze(inst, target)
@@ -246,7 +246,7 @@ local function OnHit_Ice(inst, attacker, target)
         DoFreeze(inst, target)
     end
 
-    if not no_aggro(attacker, target) and target.components.combat ~= nil then
+    if not no_aggro(attacker, target) and target.components.combat then
         target.components.combat:SetTarget(attacker)
     end
 
@@ -256,7 +256,7 @@ end
 local function OnHit_Vortex(inst, attacker, target)
     ImpactFx(inst, attacker, target)
 
-    if target ~= nil and target:IsValid() then
+    if target and target:IsValid() then
         local vortex = SpawnPrefab("um_slingshot_vortex")
         vortex.Transform:SetPosition(target.Transform:GetWorldPosition())
         vortex.powerlevel = inst.powerlevel
@@ -268,18 +268,18 @@ end
 local function OnHit_Distraction(inst, attacker, target)
     ImpactFx(inst, attacker, target)
 
-    if target ~= nil and target:IsValid() and target.components.combat ~= nil then
+    if target and target:IsValid() and target.components.combat then
         local targets_target = target.components.combat.target
         if targets_target == nil or targets_target == attacker then
             attacker._doesnotdrawaggro = true
             target:PushEvent("attacked", { attacker = attacker, damage = 0, weapon = inst })
             attacker._doesnotdrawaggro = nil
 
-            if not target:HasTag("epic") and target.components.combat ~= nil then
+            if not target:HasTag("epic") and target.components.combat then
                 target.components.combat:DropTarget()
             end
 
-            if target.components.hauntable ~= nil and target.components.hauntable.panicable then
+            if target.components.hauntable and target.components.hauntable.panicable then
                 target.components.hauntable:Panic(4 * inst.powerlevel)
             end
 
@@ -301,7 +301,7 @@ end
 local function OnHit_Marble(inst, attacker, target)
     -- ImpactFx(inst, attacker, target)
 
-    if target ~= nil and target:IsValid() and target.components and target.components.locomotor and not target:HasTag("stageusher") and not target:HasTag("toadstool") then
+    if target and target:IsValid() and target.components.locomotor and not target:HasAnyTag("stageusher", "toadstool") then
         WixieShove(attacker, target, inst.powerlevel, false, nil, true, false)
     end
 
@@ -337,36 +337,36 @@ local function OnHit_Melty(inst, attacker, target)
 end
 
 local function OnHit_Gold(inst, attacker, target)
-    if target ~= nil and target:IsValid() and target.components and target.components.locomotor then
+    if target and target:IsValid() then
         local x, y, z = target.Transform:GetWorldPosition()
         local goldshatter = SpawnPrefab("um_slingshotammo_goldshatter")
         goldshatter.Transform:SetPosition(target.Transform:GetWorldPosition())
         goldshatter.AnimState:PlayAnimation("level"..inst.powerlevel)
 
         local ents = TheSim:FindEntities(x, y, z, 1.5 + inst.powerlevel, { "_combat" }, AURA_EXCLUDE_TAGS)
-        local damage = (inst.ammo_def.damage * (1 + (inst.powerlevel / 2))) * (attacker.components.combat ~= nil and attacker.components.combat.externaldamagemultipliers:Get() or 1)
+        local damage = (inst.ammo_def.damage * (1 + (inst.powerlevel / 2))) * (attacker.components.combat and attacker.components.combat.externaldamagemultipliers:Get() or 1)
 
         for i, v in ipairs(ents) do
             if v ~= target and v:IsValid() and not v:IsInLimbo() and (v:HasTag("bird_mutant") or not v:HasTag("bird")) then
-                if not (v.components.follower ~= nil and v.components.follower:GetLeader() ~= nil and v.components.follower:GetLeader():HasTag("player")) then
-                    if v.components.combat ~= nil and not (v.components.health ~= nil and v.components.health:IsDead()) then
+                if not (v.components.follower and v.components.follower:GetLeader() and v.components.follower:GetLeader():HasTag("player")) then
+                    if v.components.combat and not (v.components.health and v.components.health:IsDead()) then
                         if no_aggro(attacker, v) then
                             v.components.combat:SetShouldAvoidAggro(attacker)
                         end
 
                         local weapon = attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
 
-                        v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or damage, weapon, nil, {planar = inst.planar_ammo and damage or 0})
+                        v.components.combat:GetAttacked(weapon and attacker or inst, inst.planar_ammo and 0 or damage, weapon, nil, {planar = inst.planar_ammo and damage or 0})
 
-                        if v.components.sleeper ~= nil and v.components.sleeper:IsAsleep() then
+                        if v.components.sleeper and v.components.sleeper:IsAsleep() then
                             v.components.sleeper:WakeUp()
                         end
 
-                        if v.components.combat ~= nil then
+                        if v.components.combat then
                             v.components.combat:RemoveShouldAvoidAggro(attacker)
                         end
 
-                        if v.components.health ~= nil and v.components.health:IsDead() then
+                        if v.components.health and v.components.health:IsDead() then
                             attacker:PushEvent("killed", { victim = v, attacker = attacker })
                         end
                     end
@@ -425,7 +425,7 @@ local function OnHit_Dreadstone(inst, attacker, target)
             ammo:ListenForEvent("on_landed", OnLanded_Dreadstone)
         end
 
-        if target.components and target.components.locomotor and not target:HasTag("stageusher") and not target:HasTag("toadstool") then
+        if target.components.locomotor and not target:HasAnyTag("stageusher", "toadstool") then
             WixieShove(attacker, target, inst.powerlevel, false, nil, true, false)
         end
     end
@@ -441,7 +441,7 @@ local function OnHit_Gunpowder(inst, attacker, target)
 
     local fx = SpawnPrefab("slingshotammo_gunpowder_explode")
 
-    if fx ~= nil then
+    if fx then
         fx.Transform:SetPosition(x, y, z)
         fx.Transform:SetScale(inst.powerlevel, inst.powerlevel, inst.powerlevel)
     end
@@ -456,32 +456,32 @@ local function OnHit_Gunpowder(inst, attacker, target)
     end
 
     local ents = TheSim:FindEntities(x, y, z, TUNING.SLINGSHOT_AMMO_RANGE_GUNPOWDER_DUST_AOE + inst.powerlevel, { "_combat" }, AURA_EXCLUDE_TAGS)
-    local damage = (inst.ammo_def.damage * (1 + (inst.powerlevel / 2))) * (attacker.components.combat ~= nil and attacker.components.combat.externaldamagemultipliers:Get() or 1)
+    local damage = (inst.ammo_def.damage * (1 + (inst.powerlevel / 2))) * (attacker.components.combat and attacker.components.combat.externaldamagemultipliers:Get() or 1)
 
     for i, v in ipairs(ents) do
         if v ~= target and v:IsValid() and not v:IsInLimbo() and (v:HasTag("bird_mutant") or not v:HasTag("bird")) then
-            if not (v.components.follower ~= nil and v.components.follower:GetLeader() ~= nil and v.components.follower:GetLeader():HasTag("player")) then
-                if v.components.combat ~= nil and not (v.components.health ~= nil and v.components.health:IsDead()) then
+            if not (v.components.follower and v.components.follower:GetLeader() and v.components.follower:GetLeader():HasTag("player")) then
+                if v.components.combat and not (v.components.health and v.components.health:IsDead()) then
                     if no_aggro(attacker, v) then
                         v.components.combat:SetShouldAvoidAggro(attacker)
                     end
 
-                    local distsq = v ~= nil and x ~= nil and v:GetDistanceSqToPoint(x, y, z) or 1
+                    local distsq = v and x and v:GetDistanceSqToPoint(x, y, z) or 1
                     WixieShove(target, v, 2, false, distsq)
 
                     local weapon = attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
 
-                    v.components.combat:GetAttacked(weapon ~= nil and attacker or inst, inst.planar_ammo and 0 or damage, weapon, nil, {planar = inst.planar_ammo and damage or 0})
+                    v.components.combat:GetAttacked(weapon and attacker or inst, inst.planar_ammo and 0 or damage, weapon, nil, {planar = inst.planar_ammo and damage or 0})
 
-                    if v.components.sleeper ~= nil and v.components.sleeper:IsAsleep() then
+                    if v.components.sleeper and v.components.sleeper:IsAsleep() then
                         v.components.sleeper:WakeUp()
                     end
 
-                    if v.components.combat ~= nil then
+                    if v.components.combat then
                         v.components.combat:RemoveShouldAvoidAggro(attacker)
                     end
 
-                    if v.components.health ~= nil and v.components.health:IsDead() then
+                    if v.components.health and v.components.health:IsDead() then
                         attacker:PushEvent("killed", { victim = v, attacker = attacker })
                     end
                 end
@@ -495,7 +495,7 @@ local function OnLaunch_Gunpowder(inst, owner, target, attacker)
 end
 
 local function DoHit_PureBrilliance(inst, attacker, target, skipaggro)
-    if not (target ~= nil and target:IsValid() and attacker ~= nil and attacker:IsValid()) then
+    if not (target and target:IsValid() and attacker and attacker:IsValid()) then
         return
     end
 
@@ -532,7 +532,7 @@ local function NoHoles_LunarPlantHusk(pt)
 end
 
 local function OnHit_LunarPlantHusk(inst, attacker, target)
-    if not (target ~= nil and target:IsValid() and attacker ~= nil and attacker:IsValid()) then
+    if not (target and target:IsValid() and attacker and attacker:IsValid()) then
         return
     end
 
@@ -561,7 +561,7 @@ local function NoHoles_GelBlobTentacle(pt)
 end
 
 local function OnHit_GelBlob(inst, attacker, target)
-    if not (target ~= nil and target:IsValid() and attacker ~= nil and attacker:IsValid()) then
+    if not (target and target:IsValid() and attacker and attacker:IsValid()) then
         return
     end
 
@@ -577,7 +577,7 @@ local function OnHit_GelBlob(inst, attacker, target)
         local offset = FindWalkableOffset(pt, TWOPI * math.random(), 2, 3, false, true, NoHoles_GelBlobTentacle, false, true)
         if offset then
             local tentacle = SpawnPrefab("shadowtentacle")
-            if tentacle ~= nil then
+            if tentacle then
                 tentacle.owner = attacker
                 tentacle.Transform:SetPosition(pt.x + offset.x, 0, pt.z + offset.z)
                 tentacle.components.combat:SetTarget(target)
@@ -640,7 +640,7 @@ local function OnUpdate_HorrorFuel(target, attacker, data, endtime, first)
 end
 
 local function DoHit_HorrorFuel(inst, attacker, target, instant)
-    if not (target ~= nil and target:IsValid() and attacker ~= nil and attacker:IsValid()) then
+    if not (target and target:IsValid() and attacker and attacker:IsValid()) then
         return
     end
 
@@ -773,7 +773,7 @@ end
 
 
 local function OnHit_Scrapfeather(inst, attacker, target)
-    if not (target ~= nil and target:IsValid() and attacker ~= nil and attacker:IsValid()) then
+    if not (target and target:IsValid() and attacker and attacker:IsValid()) then
         return
     end
 
@@ -784,14 +784,14 @@ local function OnHit_Scrapfeather(inst, attacker, target)
 
     if not (
         target:HasTag("electricdamageimmune") or
-        (target.components.inventory ~= nil and target.components.inventory:IsInsulated())
+        (target.components.inventory and target.components.inventory:IsInsulated())
     ) and
         target:GetIsWet()
     then
         SpawnPrefab("electrichitsparks"):AlignToTarget(target, attacker, true)
     end
 
-    if target ~= nil and target:IsValid() then
+    if target and target:IsValid() then
         target:AddDebuff("wixie_shockscrap_debuff", "wixie_shockscrap_debuff", { powerlevel = inst.powerlevel })
     end
 end
@@ -807,13 +807,13 @@ local function ProjMasterPostInit_Scrapfeather(inst, attacker, target)
 end
 
 local function OnHit_Stinger(inst, attacker, target)
-    if target ~= nil then
+    if target then
         if target:HasDebuff("wixiecurse_debuff") then
             inst.powerlevel = inst.powerlevel + 1
             target:PushEvent("wixiebite")
         end
 
-        if target.SoundEmitter ~= nil then
+        if target.SoundEmitter then
             target.SoundEmitter:PlaySound("dontstarve/bee/bee_attack")
         else
             inst.SoundEmitter:PlaySound(inst.sounds.attack)
@@ -857,8 +857,8 @@ local function CollisionCheck(inst)
     local attacker = inst.components.projectile.owner or nil
 
     for i, v in ipairs(TheSim:FindEntities(x, y, z, 3, { "_combat" }, AURA_EXCLUDE_TAGS)) do
-        if v:GetPhysicsRadius(0) > 1.5 and v:IsValid() and v.components.combat ~= nil and v.components.health ~= nil and not (v.sg ~= nil and (v.sg:HasStateTag("swimming") or v.sg:HasStateTag("invisible"))) and (v:HasTag("bird_mutant") or not v:HasTag("bird")) then
-            if not (v.components.follower ~= nil and v.components.follower:GetLeader() ~= nil and v.components.follower:GetLeader():HasTag("player")) then
+        if v:GetPhysicsRadius(0) > 1.5 and v:IsValid() and v.components.combat and v.components.health and not (v.sg and (v.sg:HasStateTag("swimming") or v.sg:HasStateTag("invisible"))) and (v:HasTag("bird_mutant") or not v:HasTag("bird")) then
+            if not (v.components.follower and v.components.follower:GetLeader() and v.components.follower:GetLeader():HasTag("player")) then
                 if not (v.components.health:IsDead() or v == attacker or v:HasTag("playerghost") or (v:HasTag("player") and not TheNet:GetPVPEnabled())) then
                     OnAttack(inst, attacker, v)
                     inst:Remove()
@@ -869,8 +869,8 @@ local function CollisionCheck(inst)
     end
 
     for i, v in ipairs(TheSim:FindEntities(x, y, z, 2, { "_combat" }, AURA_EXCLUDE_TAGS)) do
-        if v:IsValid() and v.components.combat ~= nil and v.components.health ~= nil and not (v.sg ~= nil and (v.sg:HasStateTag("swimming") or v.sg:HasStateTag("invisible"))) and (v:HasTag("bird_mutant") or not v:HasTag("bird")) then
-            if not (v.components.follower ~= nil and v.components.follower:GetLeader() ~= nil and v.components.follower:GetLeader():HasTag("player")) then
+        if v:IsValid() and v.components.combat and v.components.health and not (v.sg and (v.sg:HasStateTag("swimming") or v.sg:HasStateTag("invisible"))) and (v:HasTag("bird_mutant") or not v:HasTag("bird")) then
+            if not (v.components.follower and v.components.follower:GetLeader() and v.components.follower:GetLeader():HasTag("player")) then
                 if not (v.components.health:IsDead() or v == attacker or v:HasTag("playerghost") or (v:HasTag("player") and not TheNet:GetPVPEnabled())) then
                     OnAttack(inst, attacker, v)
                     inst:Remove()
@@ -902,7 +902,7 @@ local function projectile_fn(ammo_def)
     inst.AnimState:SetBank("slingshotammo")
     inst.AnimState:SetBuild("slingshotammo")
     inst.AnimState:PlayAnimation("spin_loop", true)
-    if ammo_def.symbol ~= nil then
+    if ammo_def.symbol then
         inst.AnimState:OverrideSymbol("rock", "slingshotammo", ammo_def.symbol)
     end
 
