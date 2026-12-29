@@ -105,9 +105,9 @@ function SnowStormWatcher:TrySpawning(v)
         if math.random() <= .25 - playervalue2 then
             --local spawn_pt = GetSpawnPoint(origin_pt, PLAYER_CHECK_DISTANCE + 5)
 
-            local ents5 = TheSim:FindEntities(x1, y1, z1, 3, nil, nil, { "snowpileradius" })
-            local ents6 = TheSim:FindEntities(x1, y1, z1, 8, nil, nil, { "fire" })
-            local ents7 = TheSim:FindEntities(x1, y1, z1, 2, nil, nil, { "snowpiledin" })
+            local ents5 = TheSim:FindEntities(x1, y1, z1, 3, nil, nil, {"snowpileradius"})
+            local ents6 = TheSim:FindEntities(x1, y1, z1, 8, nil, nil, {"fire" })
+            local ents7 = TheSim:FindEntities(x1, y1, z1, 2, nil, nil, {"snowpiledin"})
             --local ents = TheSim:FindEntities(x, y, z, 40, {"wall" "player" "campfire"})
             if #ents5 < 1 and #ents6 < 1 and #ents7 < 1 and not INVALID_TILES[TheWorld.Map:GetTileAtPoint(x1, 0, z1)] then
                 if #TheSim:FindEntities(x1, y1, z1, 5, {"snowpileblocker"}) == 0 then --Using this specifically for salt here, we can combine it with others if wanted
@@ -139,8 +139,8 @@ local function SnowpileChance(inst, self)
         if chancer < .40 - playervalue1 then
             local xrandom = math.random(-20, 20)
             local zrandom = math.random(-20, 20)
-            local ents7 = TheSim:FindEntities(x + xrandom, y, z + zrandom, 6, nil, nil, { "snowpileradius" })
-            local ents8 = TheSim:FindEntities(x + xrandom, y, z + zrandom, 8, nil, nil, { "fire" })
+            local ents7 = TheSim:FindEntities(x + xrandom, y, z + zrandom, 6, nil, nil, {"snowpileradius"})
+            local ents8 = TheSim:FindEntities(x + xrandom, y, z + zrandom, 8, nil, nil, {"fire"})
 
             if TheWorld.Map:IsPassableAtPoint(x + xrandom, 0, z + zrandom, false, true) and #ents7 < 1 and #ents8 < 1 and
                 not INVALID_TILES[TheWorld.Map:GetTileAtPoint(x + xrandom, 0, z + zrandom)] then
@@ -163,7 +163,7 @@ TUNING.SNOW_CHANCE_VARIANCE = 15
 
 function SnowStormWatcher:StartSnowPileTask()
     if not self.task then
-        self.task = self.inst:DoTaskInTime(TUNING.SNOW_CHANCE_TIME + math.random() * TUNING.SNOW_CHANCE_VARIANCE, SnowpileChance, self) --, self)
+        self.task = self.inst:DoTaskInTime(TUNING.SNOW_CHANCE_TIME + math.random() * TUNING.SNOW_CHANCE_VARIANCE, SnowpileChance, self)
     end
 end
 
