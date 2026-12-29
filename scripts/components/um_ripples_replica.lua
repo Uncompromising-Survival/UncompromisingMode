@@ -109,7 +109,7 @@ end
 function Ripples:AttachEffect(effect)
     effect.entity:SetParent(self.inst.entity)
     effect.Transform:SetPosition(0, self.vert_offset and self.vert_offset:value() and tonumber(self.vert_offset:value()) or 0, 0)
-    effect.Transform:SetScale(self.xscale and self.xscale:value(), self.yscale and self.yscale:value(), self.zscale and self.zscale:value())
+    effect.Transform:SetScale(self.xscale and self.xscale:value() and tonumber(self.xscale:value()) or 1, self.yscale and self.yscale:value() and tonumber(self.yscale:value()) or 1, self.zscale and self.zscale:value() and tonumber(self.zscale:value()) or 1)
 end
 
 function Ripples:IsFloating()
