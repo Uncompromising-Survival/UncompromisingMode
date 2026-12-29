@@ -17,7 +17,7 @@ end
 
 local function DoAreaEffectMeltSnowPiles(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
-    local snow = TheSim:FindEntities(x, y, z, 6, "snowpile", "_health")
+    local snow = TheSim:FindEntities(x, y, z, 6, {"snowpile"}, {"_health"})
 
     for i, v in ipairs(snow) do
         if v:HasTag("snowpile") then
