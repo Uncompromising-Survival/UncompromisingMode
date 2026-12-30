@@ -326,6 +326,7 @@ TUNING.DSTU = {
     -- More Config
     VETCURSE_DAMAGE_TAKEN_MULT = 1.25,
     --VETCURSE_HUNGER_RATE = 1.2,
+    VETCURSE_SANITY_MULT = 1.5,
 
     --mod checks
     ISLAND_ADVENTURES = ia_check,

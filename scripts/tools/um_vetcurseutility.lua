@@ -10,7 +10,7 @@ function UMVetCurse.ToggleDamageTakenModifier(inst, toggle)
     local combat = inst.components.combat
     if not combat then return end
     if toggle then
-        combat.externaldamagetakenmultipliers:SetModifier(inst, UM_CONFIG.VETCURSE_DAMAGE_TAKEN_MULT, "um_vetcurse_damage_taken")
+        combat.externaldamagetakenmultipliers:SetModifier(inst, TUNING.DSTU.VETCURSE_DAMAGE_TAKEN_MULT, "um_vetcurse_damage_taken")
     else
         combat.externaldamagetakenmultipliers:RemoveModifier(inst, "um_vetcurse_damage_taken")
     end
@@ -20,7 +20,7 @@ end
     local hunger = inst.components.hunger
     if not hunger then return end
     if toggle then
-        hunger.burnratemodifiers:SetModifier(inst, UM_CONFIG.VETCURSE_HUNGER_RATE, "um_vetcurse_hunger_rate")
+        hunger.burnratemodifiers:SetModifier(inst, TUNING.DSTU.VETCURSE_HUNGER_RATE, "um_vetcurse_hunger_rate")
     else
         hunger.burnratemodifiers:RemoveModifier(inst, "um_vetcurse_hunger_rate")
     end
@@ -58,11 +58,7 @@ function UMVetCurse.ToggleSanityTakenModifier(inst, toggle)
             inst.OldSanityDoDelta = _DoDelta
         end
         sanity.DoDelta = function(self, delta, overtime, ...)
-            if delta and overtime then
-                local check = delta < 0
-                if self:IsLunacyMode() then check = delta > 0 end
-                if check then delta = delta * 1.25 end
-            end
+            if delta and overtime and (self:IsInsanityMode() and delta < 0 or delta > 0) then delta = delta * TUNING.DSTU.VETCURSE_SANITY_MULT end
             return _DoDelta(self, delta, overtime, ...)
         end
     else
