@@ -58,7 +58,11 @@ function UMVetCurse.ToggleSanityTakenModifier(inst, toggle)
             inst.OldSanityDoDelta = _DoDelta
         end
         sanity.DoDelta = function(self, delta, overtime, ...)
-            if delta and overtime and (self:IsInsanityMode() and delta < 0 or delta > 0) then delta = delta * TUNING.DSTU.VETCURSE_SANITY_MULT end
+            if delta and overtime then
+                local check = delta < 0
+                if self:IsLunacyMode() then check = delta > 0 end
+                if check then delta = delta * TUNING.DSTU.VETCURSE_SANITY_MULT end
+            end
             return _DoDelta(self, delta, overtime, ...)
         end
     else
