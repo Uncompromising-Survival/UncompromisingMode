@@ -245,74 +245,64 @@ local function guardiansplat()
     return inst
 end
 
-
-local function FadeAway(inst, fast)
-    inst.fading = true
-    inst.AnimState:PlayAnimation("idle", false)
-    if fast then
-        inst.AnimState:SetDeltaTimeMultiplier(10) -- not the right function call...
+local function StopTentacleChecking(inst)
+    if inst.tentspawntask then
+        inst.tentspawntask:Cancel()
+        inst.tentspawntask = nil
     end
-    inst:ListenForEvent("animover", inst.Remove)
+end
+
+local function OnWashAway(inst, fast)
+    if not inst.fading then
+        inst.fading = true
+        StopTentacleChecking(inst)
+        if inst.components.unevenground then
+            inst.components.unevenground:Disable()
+        end
+        inst.AnimState:PlayAnimation("idle", false)
+        if fast then
+            inst.AnimState:SetDeltaTimeMultiplier(10) -- not the right function call...
+        end
+        inst:ListenForEvent("animover", inst.Remove)
+    end
 end
 
 local function RainedOnParade(inst)
-    if inst.components.timer and inst.components.timer:GetTimeLeft("fadeout") then
-        local time = inst.components.timer:GetTimeLeft("fadeout")/2
-        inst.components.timer:SetTimeLeft("fadeout",time)
+    local timer = inst.components.timer
+    if timer and timer:TimerExists("fadeout") then
+        timer:SetTimeLeft("fadeout", timer:GetTimeLeft("fadeout") / 2)
     else
-        if not inst.entity:IsAwake() then
+        if inst:IsAsleep() then
             inst:Remove()
         else
-            FadeAway(inst)
+            inst:UMOnWashAway()
         end
     end
 end
 
 local function OnUpdate(inst)
-    local should_tentacle
-    if FindEntity(inst, 3, nil,{"locomotor" },{"flying", "playerghost", "INLIMBO","shadow"}) then
-        should_tentacle = true
-    end
-    if should_tentacle and not FindEntity(inst, 3, function(ent) return ent.prefab == "bigshadowtentacle" end) then
+    if FindEntity(inst, 3, nil, {"locomotor"}, {"flying", "playerghost", "INLIMBO", "shadow"})
+        and not FindEntity(inst, 3, function(ent) return ent.prefab == "bigshadowtentacle" end) then
         local tent = SpawnPrefab("bigshadowtentacle")
         tent.Transform:SetPosition(inst.Transform:GetWorldPosition())
         tent:PushEvent("arrive")
     end
 end
 
-local function OnIsFadingDirty(inst)
-    if inst._isfading:value() then
-        inst.task:Cancel()
-    end
-end
-
-local function StopTentacleChecking(inst)
-    if inst.task then
-        inst.task:Cancel()
-        inst.task = nil
-    end
-
-    if inst.fading then -- Unloading/loading calls this function, if the goo is on the animation to remove itself, then it should be removed when it unloads
-        inst:Remove()
-    end
-end
-
 local function SetUpTentacleChecking(inst)
     StopTentacleChecking(inst)
-    local x,y,z = inst.Transform:GetWorldPosition()
-    local onupdatefn = OnUpdate
-    onupdatefn(inst)
-    inst.task = inst:DoPeriodicTask(0.25, onupdatefn) -- larger gap in dotaskintime to improve performance
+    inst.tentspawntask = inst:DoPeriodicTask(0.25, OnUpdate) -- larger gap in dotaskintime to improve performance
+    OnUpdate(inst)
 end
 
 local function OnInit(inst)
-    inst:AddComponent("unevenground")
-    inst.components.unevenground.radius = inst.Transform:GetScale()
+    local unevenground = inst:AddComponent("unevenground")
+    unevenground.radius = inst.Transform:GetScale()
     SetUpTentacleChecking(inst)
     inst.SoundEmitter:PlaySound("dontstarve/creatures/together/bee_queen/honey_drip")
 
     if not inst.components.timer:TimerExists("fadeout") then
-        inst.components.timer:StartTimer("fadeout",60*8*10)
+        inst.components.timer:StartTimer("fadeout",60 * 8 * 10)
         if TheWorld.state.israining then
             RainedOnParade(inst)
         end
@@ -326,13 +316,14 @@ end
 
 local function EntitySleep(inst)
     StopTentacleChecking(inst)
+    if inst.fading then inst:Remove() end
 end
 
 local function TryRemove(inst)
-    if not inst.entity:IsAwake() then
+    if inst:IsAsleep() then
         inst:Remove()
     else
-        FadeAway(inst)
+        inst:UMOnWashAway()
     end
 end
 
@@ -354,6 +345,8 @@ local function fngoo()
 
     inst.AnimState:SetMultColour(0, 0, 0, .8)
 
+    inst:AddTag("um_shadow_goo_trail")
+    inst:AddTag("canpourwateron")
     inst:AddTag("um_washable_goo")
 
     inst.entity:SetPristine()
@@ -378,7 +371,7 @@ local function fngoo()
     inst:ListenForEvent("entitysleep", EntitySleep)
     inst:ListenForEvent("entitywake", EntityWake)
 
-    inst.FadeAway = FadeAway
+    inst.UMOnWashAway = OnWashAway
     inst:WatchWorldState("startrain", RainedOnParade) -- Make it go away quicker...
 
     return inst

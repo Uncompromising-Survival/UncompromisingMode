@@ -67,7 +67,7 @@ local prefabs = {
     "extra_monsterfoods",
     "sporepack",
     "saltpack",
-    "saltpile",
+    "um_saltpile",
     "veteranshrine",
     "rat_tail",
     "shroom_skin_fragment",

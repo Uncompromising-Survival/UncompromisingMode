@@ -155,12 +155,11 @@ local function MinotaurFunctions(inst)
 
     inst:DoPeriodicTask(5, HomeCheck)
 
-    inst:ListenForEvent("death", function(inst)
-        local x, y, z = inst.Transform:GetWorldPosition()
-
-        for _, v in ipairs(TheSim:FindEntities(x, y, z, 8, { "um_washable_goo" })) do
-            if v.OnStartFade then
-                v:OnStartFade()
+    inst:ListenForEvent("death", function(_inst)
+        local x, y, z = _inst.Transform:GetWorldPosition()
+        for _, v in ipairs(TheSim:FindEntities(x, y, z, 8, {"um_shadow_goo_trail", "um_washable_goo"})) do
+            if v.UMOnWashAway then
+                v:UMOnWashAway()
             end
         end
     end)

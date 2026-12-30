@@ -41,7 +41,7 @@ local function Salted(inst)
         saltedfx.Transform:SetPosition(x, 1.6, z)
     end
 
-    local salted = SpawnPrefab("saltpile")
+    local salted = SpawnPrefab("um_saltpile")
     salted.Transform:SetPosition(x + math.random(-1, 1), y, z + math.random(-1, 1))
 
     inst.SoundEmitter:PlaySound("dontstarve/creatures/together/antlion/sfx/ground_break")

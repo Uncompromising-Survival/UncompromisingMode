@@ -30,6 +30,10 @@ local function oneaten(inst, eater)
     end
 end
 
+local function OnWashAway(inst, fast)
+    inst:Remove()
+end
+
 local function OnSave(inst,data)
     if inst.count then
         data.count = inst.count
@@ -73,8 +77,7 @@ local function fn()
     inst:AddTag("NORATCHECK")
     inst:AddTag("nosteal")
     inst:AddTag("_named")
-    inst:AddTag("um_washable_goo")
-    inst:AddTag("noflingowash")
+    inst:AddTag("canpourwateron")
 
     inst.entity:SetPristine()
 
@@ -86,11 +89,8 @@ local function fn()
     edible.foodtype = FOODTYPE.VEGGIE --Horrible is generally unedible
     edible.healthvalue = -TUNING.DSTU.RATPOISON_EAT_DAMAGE
     edible:SetOnEatenFn(oneaten)
-    
-    inst:AddComponent("bait")
 
-    local named = inst:AddComponent("named")
-    named:SetName("Poisonous Jam")
+    inst:AddComponent("bait")
 
     local inventoryitem = inst:AddComponent("inventoryitem")
     inventoryitem.nobounce = true
@@ -106,6 +106,8 @@ local function fn()
     inst.AnimState:SetMultColour(.6, 1, 1, 1)
 
     inst.Transform:SetRotation(math.random() * 360)
+
+    inst.UMOnWashAway = OnWashAway
 
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad

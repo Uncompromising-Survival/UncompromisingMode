@@ -422,6 +422,13 @@ GLOBAL.ACTIONS.HARVEST.fn = function(act, ...)
     end
 end
 
+local POUR_WATER_fn = GLOBAL.ACTIONS.POUR_WATER.fn
+GLOBAL.ACTIONS.POUR_WATER.fn = function(act, ...)
+    local invobject = act.invobject
+    if invobject and invobject:IsValid() and invobject:HasTag("um_deployswater") then return false end
+    return POUR_WATER_fn(act, ...)
+end
+
 GLOBAL.ACTIONS.CAST_NET.mount_valid = false
 GLOBAL.ACTIONS.CHANGEIN.rmb = true
 GLOBAL.ACTIONS.CHANGEIN.priority = 10
@@ -579,12 +586,6 @@ AddComponentAction("USEITEM", "fuel", function(inst, doer, target, actions)
         if inst:HasTag("SLUDGE_fuel") and (target:HasTag("BURNABLE_fueled") or target:HasTag("CHEMICAL_fueled") or target:HasTag("CAVE_fueled")) then
             table.insert(actions, inst:GetIsWet() and GLOBAL.ACTIONS.ADDWETFUEL or GLOBAL.ACTIONS.ADDFUEL)
         end
-    end
-end)
-
-AddComponentAction("EQUIPPED", "wateryprotection", function(inst, doer, target, actions, right) -- Washable stuff.
-    if right and target:HasTag("um_washable_goo") then
-        table.insert(actions, GLOBAL.ACTIONS.POUR_WATER)
     end
 end)
 

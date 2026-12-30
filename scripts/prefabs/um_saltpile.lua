@@ -1,3 +1,14 @@
+local function OnWashAway(inst, fast)
+    if not inst.fading then
+        inst.fading = true
+        if inst:IsAsleep() then
+            inst:DoTaskInTime(math.random(), inst.Remove)
+        else
+            inst.components.despawnfader:FadeOut()
+        end
+    end
+end
+
 local function OnSave(inst, data)
     if inst.rotation ~= nil then data.rotation = inst.rotation end
     if inst.scalex ~= nil then data.scalex = inst.scalex end
@@ -21,41 +32,10 @@ local function OnLoad(inst, data)
     end
 end
 
-local function OnPicked(inst) inst:Remove() end
-
-local function OnIsRaining(inst)
-    if not TheWorld.state.iswinter then
-        if inst:IsAsleep() then
-		    inst:DoTaskInTime(math.random(), inst.Remove)
-        else
-			inst.components.despawnfader:FadeOut()
-        end
-	end
-end
-
-local function TrySaltingFarms(inst)
-	local x, y, z = inst.Transform:GetWorldPosition()
-	local size = TILE_SCALE
-
-	for i = x-size, x+size do
-		for j = z-size, z+size do
-			if TheWorld.Map:GetTileAtPoint(i, 0, j) == WORLD_TILES.FARMING_SOIL then
-				TheWorld.components.farming_manager:AddSoilMoistureAtPoint(i, y, j, -100)
-				local plants = TheSim:FindEntities(x,y,z, size, {"farm_plant"})
-				if #plants > 0 then
-					for k,v in ipairs(plants) do
-						if v.components.farmplantstress ~= nil then
-							v.components.farmplantstress:SetStressed("happiness", true, inst)
-						end
-						if v.components.farmplanttendable ~= nil then
-							v.components.farmplanttendable:SetTendable(v.components.growable:GetCurrentStageData().tendable)
-						end
-					end
-				end
-				inst:Remove()
-			end
-		end
-	end
+local function OnIsRaining(inst, israining)
+    if israining and not TheWorld.state.iswinter then
+        inst:UMOnWashAway()
+    end
 end
 
 local function fn()
@@ -74,16 +54,18 @@ local function fn()
     -- inst:AddTag("CLASSIFIED")
     inst:AddTag("snowpileblocker")
     inst:AddTag("NOBLOCK")
-    inst:AddTag("NOCLICK")
-	inst:AddTag("salt")
+    inst:AddTag("salt")
+    inst:AddTag("farm_plant_killjoy")
+    inst:AddTag("canpourwateron")
+
     inst:AddComponent("despawnfader")
 
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then return inst end
 
-    inst:AddComponent("perishable")
-    inst.components.perishable:SetPerishTime(TUNING.PERISH_SUPERSLOW/2)
+    local perishable = inst:AddComponent("perishable")
+    perishable:SetPerishTime(TUNING.PERISH_SUPERSLOW / 2)
 
     inst.type = "1"
 
@@ -94,14 +76,15 @@ local function fn()
     inst.Transform:SetRotation(inst.rotation)
     inst.Transform:SetScale(inst.scalex, 1, inst.scalez)
 
-	inst:DoPeriodicTask(10, TrySaltingFarms, 0)
+    inst.UMOnWashAway = OnWashAway
 
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad
 
     inst:WatchWorldState("israining", OnIsRaining)
+    OnIsRaining(inst, TheWorld.state.israining)
 
     return inst
 end
 
-return Prefab("saltpile", fn)
+return Prefab("um_saltpile", fn)

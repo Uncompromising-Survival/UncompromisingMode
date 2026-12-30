@@ -54,50 +54,14 @@ local function ChangeSprite(inst)
     end
 end
 
-local ignoretags = { "FX", "DECOR", "INLIMBO", "burnt" }
-
-local function SpreadProtectionAtPoint(x, y, z, dist) -- This is taken from WateryProtection because including that component tries to allow a "water" action on farms, this should not be the case... (This is the simplest way to circumvent)
-    local ents = TheSim:FindEntities(x, y, z, dist, nil, ignoretags)
-    for i, v in ipairs(ents) do
-        if v.components.burnable ~= nil then
-            if v.components.witherable ~= nil then
-                v.components.witherable:Protect(TUNING.WATERINGCAN_PROTECTION_TIME)
-            end
-            if v.components.burnable:IsBurning() or v.components.burnable:IsSmoldering() then
-                v.components.burnable:Extinguish(true, TUNING.WATERINGCAN_EXTINGUISH_HEAT_PERCENT)
-            end
-        end
-        if v.components.temperature ~= nil then
-            v.components.temperature:SetTemperature(v.components.temperature:GetCurrent() - TUNING.WATERINGCAN_TEMP_REDUCTION / 10)
-        end
-        if v.components.moisture ~= nil then
-            local waterproofness = v.components.moisture:GetWaterproofness()
-            v.components.moisture:DoDelta(10 * (1 - waterproofness))
-        elseif v.components.inventoryitem ~= nil then
-            v.components.inventoryitem:AddMoisture(10)
-        end
-    end
-
-    -- Goo
-    local ents = TheSim:FindEntities(x, y, z, 2 * dist, { "um_washable_goo" })
-    for i, v in ipairs(ents) do
-        if v.prefab == "ratpoison" then
-            v:Remove()
-        elseif not (v._isfading and v._isfading:value()) and v.FadeAway then
-            v:FadeAway(true)
-        end
-    end
-
-    if TheWorld.components.farming_manager ~= nil then
-        TheWorld.components.farming_manager:AddSoilMoistureAtPoint(x, y, z, 100)
-    end
+local function OnSpreadProtection(inst, x, y, z)
     for _x = -4, 4 do
         for _z = -4, 4 do
-            if TheWorld.components.farming_manager ~= nil then
-                TheWorld.components.farming_manager:AddSoilMoistureAtPoint(x + _x, y, z + _z, 100)
+            if TheWorld.components.farming_manager then
+                TheWorld.components.farming_manager:AddSoilMoistureAtPoint(x + _x, y, z + _z, inst.components.wateryprotection.addwetness)
             end
 
-            if TheWorld.components.um_magmamanager ~= nil then
+            if TheWorld.components.um_magmamanager then
                 local cooled = TheWorld.components.um_magmamanager:CoolDownMagmaTile(x + _x, z + _z, TUNING.DSTU.MAGMATILE_DEFAULT_COOL_TIME)
                 if cooled then
                     local tx, ty, tz = TheWorld.Map:GetTileCenterPoint(TheWorld.Map:GetTileCoordsAtPoint(x + _x, y, z + _z))
@@ -116,7 +80,7 @@ local function ondeploy(inst, pt, deployer)
         effect.persists = false
     elseif inst.contains == "water" then
         effect = SpawnPrefab("mudpuddle_splash")
-        SpreadProtectionAtPoint(pt.x, pt.y, pt.z, 4)
+        inst.components.wateryprotection:SpreadProtectionAtPoint(pt.x, pt.y, pt.z)
         effect.Transform:SetScale(2, 1, 2)
     end
     if effect then
@@ -245,6 +209,7 @@ local function fn()
 
     inst:AddTag("usedeploystring")
     inst:AddTag("um_bucket")
+    inst:AddTag("um_deployswater")
     inst:AddTag("wardrobe_item")
 
     MakeInventoryFloatable(inst, "small", 0.2, 0.80)
@@ -272,6 +237,15 @@ local function fn()
     workable:SetWorkLeft(1)
     workable:SetOnFinishCallback(ExplodeContents)
     workable.savestate = false
+
+    local wateryprotection = inst:AddComponent("wateryprotection")
+    wateryprotection.extinguishheatpercent = TUNING.WATERINGCAN_EXTINGUISH_HEAT_PERCENT
+    wateryprotection.temperaturereduction = TUNING.WATERINGCAN_TEMP_REDUCTION
+    wateryprotection.witherprotectiontime = TUNING.WATERINGCAN_PROTECTION_TIME
+    wateryprotection.addwetness = 100
+    wateryprotection.protection_dist = 4
+    wateryprotection:AddIgnoreTag("player")
+    wateryprotection.onspreadprotectionfn = OnSpreadProtection
 
     local fillable = inst:AddComponent("fillable")
     fillable.overrideonfillfn = OnFill
@@ -326,7 +300,6 @@ local function addtional_placer_fn(inst)
 
     for i = -1, 1 do
         for j = -1, 1 do
-            print("adding placers for pos", i, j)
             local placer = CreateGrid()
             placer:Hide()
             placer.AnimState:SetMultColour(0, 0, 1, 1)
