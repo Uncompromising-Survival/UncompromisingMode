@@ -39,10 +39,16 @@ local function RerollCocoons(inst)
     end
 end
 
-local function OnKilled(inst)
+local function OnChildKilled(inst)
     inst.components.timer:StartTimer("regen_widow", TUNING.DRAGONFLY_RESPAWN_TIME)
     if inst.components.timer:TimerExists("reroll_cocoons") then
         inst.components.timer:StopTimer("reroll_cocoons")
+    end
+end
+
+local function OnGoHome(inst, child)
+    if inst.components.timer:IsPaused("reroll_cocoons") then
+        inst.components.timer:ResumeTimer("reroll_cocoons")
     end
 end
 
@@ -60,9 +66,7 @@ local function ontimerdone(inst, data)
     end
     if data.name == "reroll_cocoons" then
         RerollCocoons(inst)
-        if not inst.components.timer:TimerExists("reroll_cocoons") then
-            inst.components.timer:StartTimer("reroll_cocoons", TUNING.TOTAL_DAY_TIME * 5)
-        end
+        inst.components.timer:StartTimer("reroll_cocoons", TUNING.TOTAL_DAY_TIME * 5)
     end
 end
 
@@ -119,7 +123,8 @@ local function fn()
     childspawner.childname = "hoodedwidow"
     childspawner:SetMaxChildren(1)
     childspawner:SetSpawnPeriod(TUNING.DRAGONFLY_SPAWN_TIME, 0)
-    childspawner.onchildkilledfn = OnKilled
+    childspawner:SetOnChildKilledFn(OnChildKilled)
+    childspawner:SetGoHomeFn(OnGoHome)
     childspawner:StopRegen()
 
     inst:AddComponent("timer")
