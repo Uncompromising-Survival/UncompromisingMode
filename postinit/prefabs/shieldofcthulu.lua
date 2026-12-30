@@ -101,23 +101,41 @@ local function OnVetcurseDirty(inst)
     end
 end
 
+local function CantCastOnTarget(inst, doer, pos, target, actioncount)
+    return doer.replica.rider and doer.replica.rider:IsRiding() or UMCommonFns.DefaultCantCastOnTarget(inst, doer, pos, target, actioncount)
+end
+
+local __weaponused_callback
+local function _weaponused_callback(owner, data, ...)
+    local weapon = data.weapon
+    local usemult = weapon and weapon.prefab == "shieldofterror" and (owner.components.efficientuser and owner.components.efficientuser:GetMultiplier(ACTIONS.ATTACK) or 1) * weapon.components.weapon.attackwearmultipliers:Get()
+    local armor = usemult and weapon.components.armor
+    if armor then
+        armor.conditionlossmultipliers:SetModifier(weapon, usemult, "um_durabilityusage")
+    end
+    local ret = __weaponused_callback and __weaponused_callback(owner, data, ...)
+    if armor and weapon:IsValid() then
+        armor.conditionlossmultipliers:RemoveModifier(weapon, "um_durabilityusage")
+    end
+    return ret
+end
+
+local function OnDischarged(inst)
+    inst:AddTag("nomagiccast")
+end
+
 local function OnCharged(inst)
+    inst:RemoveTag("nomagiccast")
     inst.SoundEmitter:PlaySound("terraria1/eyeofterror/charge", nil, .4)
 end
 
-local function OnAttack(inst, attacker, target)
-    local efficientuser = attacker.components.efficientuser and attacker.components.efficientuser:GetMultiplier(ACTIONS.ATTACK) or 1
-    local useMult = efficientuser * inst.components.weapon.attackwearmultipliers:Get()
-
-    inst.components.armor:TakeDamage(TUNING.SHIELDOFTERROR_USEDAMAGE * useMult)
-end
-
-local function castspell(inst, target, pos, doer)
+local function SpellFn(inst, target, pos, doer)
+    doer:PushEvent("um_shield_charge", {targetpos = pos or target and target:GetPosition()})
     UMCommonFns.StartRechargeableCooldown(inst, {cooldown = TUNING.DSTU.SHIELDOFTERROR_COOLDOWN, tags = {"shieldofterror"}})
 end
 
 local function CanCastFn(doer, target, pos, inst)
-    return inst.components.rechargeable:IsCharged()
+    return not (doer.components.rider and doer.components.rider:IsRiding()) and inst.components.rechargeable:IsCharged()
 end
 
 local function ToggleItemVetcurse(inst, toggle)
@@ -128,7 +146,7 @@ local function ToggleItemVetcurse(inst, toggle)
         inst.spelltype = "UM_SHIELD_BASH"
 
         local spellcaster = inst:AddComponent("spellcaster")
-        spellcaster:SetSpellFn(castspell)
+        spellcaster:SetSpellFn(SpellFn)
         spellcaster:SetCanCastFn(CanCastFn)
         spellcaster.canuseontargets = true
         spellcaster.canuseondead = true
@@ -157,23 +175,22 @@ env.AddPrefabPostInit("shieldofterror", function(inst)
 
     inst:ListenForEvent("vetcursedirty", OnVetcurseDirty)
 
-    inst.um_cancastontarget = UMCommonFns.DefaultCanCastOnTarget
+    inst.um_cantcastontarget = CantCastOnTarget
 
     if not TheWorld.ismastersim then return end
 
-    if UM_CONFIG.ARMORREWORK and inst.components.armor then
-        inst.components.armor:InitCondition(TUNING.SHIELDOFTERROR_ARMOR * 2.333, TUNING.SHIELDOFTERROR_ABSORPTION)
-    end
-
     if TUNING.DSTU.WATHGRITHR_REWORK.ENABLED and inst.components.weapon then
-        inst._weaponused_callback = function(_, data) end --Leave empty function. Will crash if set to nil
-        inst.components.weapon:SetOnAttack(OnAttack)      -- Use the normal attack function instead
+        if not __weaponused_callback then
+            __weaponused_callback = inst._weaponused_callback
+        end
+        inst._weaponused_callback = _weaponused_callback
     end
 
     CommonFunctions(inst, "eye_shield", "idle")
 
     local rechargeable = inst.components.rechargeable or inst:AddComponent("rechargeable")
-    inst.components.rechargeable:SetOnChargedFn(OnCharged)
+    rechargeable:SetOnDischargedFn(OnDischarged)
+    rechargeable:SetOnChargedFn(OnCharged)
 
     inst.UMToggleItemVetcurse = ToggleItemVetcurse
 

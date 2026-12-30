@@ -77,7 +77,7 @@ local function OnAmmoUnloaded(inst, data)
     end
 end
 
-local floater_swap_data = { sym_build = "swap_um_beegun" }
+local floater_swap_data = {sym_build = "swap_um_beegun"}
 
 local function ReticuleTargetFn(inst)
     return Vector3(inst.entity:LocalToWorldSpace(6.5, 0, 0))
@@ -173,9 +173,9 @@ local function fn(anim, name, swap, beetype)
     reticule.mouseenabled = true
     reticule.ispassableatallpoints = true
 
-    inst.um_cancastontarget = UMCommonFns.DefaultCanCastOnTarget
+    inst.um_cantcastontarget = UMCommonFns.DefaultCantCastOnTarget
 
-    MakeInventoryFloatable(inst, "med", 0.075, { 0.5, 0.4, 0.5 }, true, -7, floater_swap_data)
+    MakeInventoryFloatable(inst, "med", 0.075, {0.5, 0.4, 0.5}, true, -7, floater_swap_data)
 
     inst.entity:SetPristine()
 
@@ -538,9 +538,9 @@ local function OnSleep(inst)
     inst.SoundEmitter:KillSound("buzz")
 end
 
-local RETARGET_MUST_TAGS = { "_combat", "_health" }
-local RETARGET_CANT_TAGS = { "insect", "INLIMBO", "player", "abigail", "companion" }
-local RETARGET_ONEOF_TAGS = { "character", "animal", "monster" }
+local RETARGET_MUST_TAGS = {"_combat", "_health"}
+local RETARGET_CANT_TAGS = {"insect", "INLIMBO", "player", "abigail", "companion"}
+local RETARGET_ONEOF_TAGS = {"character", "animal", "monster"}
 local function BeeRetarget(inst)
     return FindEntity(inst, SpringCombatMod(8),
         function(guy)

@@ -289,7 +289,7 @@ local function WaxwellUMStuff(inst)
     end
 
     local function OnLoad(inst, data)
-        OnSkinsChanged(inst, { nofx = true })
+        OnSkinsChanged(inst, {nofx = true})
         if data then
             if data.pact_sworn then
                 inst.pact_sworn = data.pact_sworn

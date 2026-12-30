@@ -25,7 +25,7 @@ local SANDCASTLE_RADIUS = 1
 local BLOCK_OVERLAP_CHECK_RADIUS = 10
 local OVERLAP_TRIGGER_BUFFER = .3
 
-local NOSPAWN_TAGS = { "epic" }
+local NOSPAWN_TAGS = {"epic"}
 local NOSPAWN_CHECK_RADIUS = 10
 local NOSPAWN_BUFFER = 1
 
@@ -183,7 +183,7 @@ GetSpellWheelItems = function(inst)
             hit_radius = SPELLWHEEL_ICON_RADIUS,
             label = "Spike Ambush",
             execute = function(inst) OnSelectMode(inst, false) end,
-        },
+       },
         {
             atlas = "images/antstaff_icon2.xml",
             normal = "antstaff_icon2.tex",
@@ -191,8 +191,8 @@ GetSpellWheelItems = function(inst)
             hit_radius = SPELLWHEEL_ICON_RADIUS,
             label = "Castle Bastion",
             execute = function(inst) OnSelectMode(inst, true) end,
-        },
-    }
+       },
+   }
 
     if inst.defensivemode then
         items[2].atlas = "images/antstaff_icon2b.xml"
@@ -213,7 +213,7 @@ local function CastSpell(staff, target, pos)
     local caster = staff.components.inventoryitem.owner
     local targetpos = pos or (target ~= nil and target:GetPosition())
 
-    staff.SoundEmitter:PlaySoundWithParams("dontstarve/creatures/together/antlion/sfx/ground_break", { size = 1 })
+    staff.SoundEmitter:PlaySoundWithParams("dontstarve/creatures/together/antlion/sfx/ground_break", {size = 1})
     ShakeAllCameras(CAMERASHAKE.FULL, .5, .02, .2, caster, 20)
 
     ConsumeAmmo(staff)
@@ -297,7 +297,7 @@ local function StaffFn()
     spellbook:SetRadius(SPELLWHEEL_RADIUS)
     spellbook:SetFocusRadius(SPELLWHEEL_FOCUS_RADIUS)
 
-    inst.um_cancastontarget = UMCommonFns.DefaultCanCastOnTarget
+    inst.um_cantcastontarget = UMCommonFns.DefaultCantCastOnTarget
 
     MakeInventoryFloatable(inst)
 

@@ -157,7 +157,7 @@ local function staff_fn()
     reticule.ease = true
     reticule.ispassableatallpoints = true
 
-    inst.um_cancastontarget = UMCommonFns.DefaultCanCastOnTarget
+    inst.um_cantcastontarget = UMCommonFns.DefaultCantCastOnTarget
 
     MakeInventoryFloatable(inst)
 

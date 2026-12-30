@@ -246,26 +246,21 @@ env.AddStategraphPostInit("wilson", function(inst)
                     if action.invobject.components.fueled:GetPercent() >= 0.2 then
                         if inst.components.rider and inst.components.rider:IsRiding() then
                             inst.components.rider:Dismount()
-                        else
-                            return "charles_charge"
+                            return nil
                         end
-                    else
-                        return
+                        return "charles_charge"
                     end
+                    return nil
                 elseif action.invobject:HasTag("beargerclaw") then
                     if inst.components.rider and inst.components.rider:IsRiding() then
                         inst.components.rider:Dismount()
-                    else
-                        return "bearclaw_dig_start"
+                        return nil
                     end
+                    return "bearclaw_dig_start"
                 elseif action.invobject:HasTag("beegun") then
                     return "collectthebees"
                 elseif action.invobject:HasTag("shieldofterror") then
-                    if inst:HasTag("vetcurse") and action.invobject.components.rechargeable:IsCharged() and action.invobject.components.equippable:IsEquipped() and (inst.components.rider and not inst.components.rider:IsRiding() or inst.components.rider == nil) then
-                        return "um_shield_charge"
-                    else
-                        return
-                    end
+                    return "um_shield_charge_pre"
                 end
             end
 
@@ -736,9 +731,9 @@ env.AddStategraphPostInit("wilson", function(inst)
     end
 
     local states                                   = {
-        State {
+        State{
             name = "castspelllighter",
-            tags = { "doing", "busy", "canrotate" },
+            tags = {"doing", "busy", "canrotate"},
 
             onenter = function(inst)
                 if inst.components.playercontroller ~= nil then
@@ -820,9 +815,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bearclaw_dig_start",
-            tags = { "predig", "working" },
+            tags = {"predig", "working"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -840,9 +835,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "bearclaw_dig",
-            tags = { "busy", "attack" },
+            tags = {"busy", "attack"},
 
             onenter = function(inst)
                 inst.AnimState:PlayAnimation("shovel_loop")
@@ -868,9 +863,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "curse_controlled",
-            tags = { "busy", "pausepredict", "nomorph", "nodangle" },
+            tags = {"busy", "pausepredict", "nomorph", "nodangle"},
 
             onenter = function(inst)
                 if not inst.AnimState:IsCurrentAnimation("mindcontrol_loop") then
@@ -893,9 +888,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "curse_controlled_pst",
-            tags = { "busy", "pausepredict", "nomorph", "nodangle" },
+            tags = {"busy", "pausepredict", "nomorph", "nodangle"},
 
             onenter = function(inst)
                 inst.AnimState:PlayAnimation("mindcontrol_pst")
@@ -907,9 +902,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "sneeze",
-            tags = { "busy", "sneeze", "pausepredict" },
+            tags = {"busy", "sneeze", "pausepredict"},
 
             onenter = function(inst)
                 local usehit = inst.components.rider:IsRiding() or inst:HasTag("wereplayer")
@@ -961,9 +956,9 @@ env.AddStategraphPostInit("wilson", function(inst)
 
         },
 
-        State {
+        State{
             name = "play_pied_piper_flute",
-            tags = { "doing", "playing" },
+            tags = {"doing", "playing"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -1004,9 +999,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "blackpuddle_death",
-            tags = { "busy", --[["dead",]] "pausepredict", "nomorph", "blackpuddle_death" },
+            tags = {"busy", --[["dead",]] "pausepredict", "nomorph", "blackpuddle_death"},
 
             onenter = function(inst)
                 --assert(inst.deathcause ~= nil, "Entered death state without cause.")
@@ -1078,9 +1073,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "rne_player_grabbed",
-            tags = { "busy", "dead", "pausepredict", "nomorph" },
+            tags = {"busy", "dead", "pausepredict", "nomorph"},
 
             onenter = function(inst)
                 assert(inst.deathcause ~= nil, "Entered death state without cause.")
@@ -1132,9 +1127,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "grabby_teleport",
-            tags = { "busy", "pausepredict", "nomorph", "nodangle", "gotgrabbed" },
+            tags = {"busy", "pausepredict", "nomorph", "nodangle", "gotgrabbed"},
 
             onenter = function(inst, cb)
                 inst.sg.statemem.cb = cb
@@ -1215,9 +1210,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "hit_weaver",
-            tags = { "busy", "pausepredict" },
+            tags = {"busy", "pausepredict"},
 
             onenter = function(inst, attacker)
                 ForceStopHeavyLifting(inst)
@@ -1258,9 +1253,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "soundstun",
-            tags = { "busy", "pausepredict" },
+            tags = {"busy", "pausepredict"},
 
             onenter = function(inst, attacker)
                 ForceStopHeavyLifting(inst)
@@ -1297,9 +1292,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "opossum_death",
-            tags = { "hiding", "notalking", "nomorph", "busy", "nopredict", "nodangle" },
+            tags = {"hiding", "notalking", "nomorph", "busy", "nopredict", "nodangle"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -1361,9 +1356,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "cast_net_fixed",
-            tags = { "doing", "busy" },
+            tags = {"doing", "busy"},
 
             onenter = function(inst, silent)
                 inst.components.locomotor:Stop()
@@ -1410,9 +1405,9 @@ env.AddStategraphPostInit("wilson", function(inst)
         ]] --
         },
 
-        State {
+        State{
             name = "cast_net_retrieving_fixed",
-            tags = { "doing", "busy" },
+            tags = {"doing", "busy"},
 
             onenter = function(inst, silent)
                 --inst.AnimState:PlayAnimation("cast_pst")
@@ -1430,9 +1425,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "cast_net_release_fixed",
-            tags = { "doing", "busy" },
+            tags = {"doing", "busy"},
 
             onenter = function(inst, silent)
                 --inst.AnimState:PlayAnimation("release_loop", false)
@@ -1449,9 +1444,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             }
         },
 
-        State {
+        State{
             name = "cast_net_release_pst_fixed",
-            tags = { "doing" },
+            tags = {"doing"},
 
             onenter = function(inst, silent)
                 inst.sg:RemoveStateTag("busy")
@@ -1468,9 +1463,9 @@ env.AddStategraphPostInit("wilson", function(inst)
         },
 
 
-        State {
+        State{
             name = "beegun",
-            tags = { "attack", "notalking", "abouttoattack" },
+            tags = {"attack", "notalking", "abouttoattack"},
 
             onenter = function(inst)
                 if inst.components.rider:IsRiding() then
@@ -1529,9 +1524,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "beegun_short",
-            tags = { "attack", "notalking", "abouttoattack" },
+            tags = {"attack", "notalking", "abouttoattack"},
 
             onenter = function(inst)
                 if inst.components.rider:IsRiding() then
@@ -1591,9 +1586,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "collectthebees",
-            tags = { "doing", "busy", "canrotate" },
+            tags = {"doing", "busy", "canrotate"},
 
             onenter = function(inst)
                 if inst.components.playercontroller ~= nil then
@@ -1643,9 +1638,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "dreadeye_spooked",
-            tags = { "busy", "pausepredict" },
+            tags = {"busy", "pausepredict"},
 
             onenter = function(inst)
                 ForceStopHeavyLifting(inst)
@@ -1710,26 +1705,43 @@ env.AddStategraphPostInit("wilson", function(inst)
                 end
             end,
         },
-        State {
-            name = "um_shield_charge",
-            tags = { "canrotate", "busy" },
+        State{
+            name = "um_shield_charge_pre",
+            tags = {"canrotate", "busy"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
-                inst.components.locomotor:EnableGroundSpeedMultiplier(false)
-
-                local buffaction = inst:GetBufferedAction()
-                if buffaction ~= nil and buffaction.pos ~= nil then
-                    inst:ForceFacePoint(buffaction:GetActionPoint():Get())
-                elseif buffaction ~= nil and buffaction.target ~= nil then
-                    inst:ForceFacePoint(buffaction.target:GetPosition())
+                if not inst:PerformBufferedAction() then
+                    inst.sg:GoToState("idle")
                 end
+            end,
 
-                inst:PerformBufferedAction()
-                --inst.AnimState:PlayAnimation("spearjab_pre")
-                --inst.AnimState:PushAnimation("spearjab", false)
+            events =
+            {
+                EventHandler("um_shield_charge", function(inst, data)
+                    inst.sg:GoToState("um_shield_charge", data)
+                end)
+            },
+        },
+        State{
+            name = "um_shield_charge",
+            tags = {"canrotate", "busy"},
 
-                inst.AnimState:PlayAnimation("toolpunch")
+            onenter = function(inst, data)
+                if data and data.targetpos then
+                    inst.components.locomotor:Stop()
+                    inst.components.locomotor:EnableGroundSpeedMultiplier(false)
+
+                    inst:ForceFacePoint(data.targetpos)
+
+                    inst:PerformBufferedAction()
+                    --inst.AnimState:PlayAnimation("spearjab_pre")
+                    --inst.AnimState:PushAnimation("spearjab", false)
+
+                    inst.AnimState:PlayAnimation("toolpunch")
+                    return
+                end
+                inst.sg:GoToState("idle", true)
             end,
 
             timeline =
@@ -1797,9 +1809,9 @@ env.AddStategraphPostInit("wilson", function(inst)
                 inst.Physics:ClearMotorVelOverride()
             end,
         },
-        State {
+        State{
             name = "charles_charge",
-            tags = { "canrotate", "busy" },
+            tags = {"canrotate", "busy"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -1873,9 +1885,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "um_tornado_teleport",
-            tags = { "busy", "nopredict", "nomorph", "nointerrupt" },
+            tags = {"busy", "nopredict", "nomorph", "nointerrupt"},
 
             onenter = function(inst, shore_pt)
                 ForceStopHeavyLifting(inst)
@@ -1936,9 +1948,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "um_tornado_wakeup",
-            tags = { "busy", "canrotate", "nopredict", "nomorph", "nointerrupt" },
+            tags = {"busy", "canrotate", "nopredict", "nomorph", "nointerrupt"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -2012,9 +2024,9 @@ env.AddStategraphPostInit("wilson", function(inst)
 
         },
 
-        State {
+        State{
             name = "wingsuit_pre",
-            tags = { "doing", "nointerrupt", --[["busy",]] "boathopping", "jumping", "autopredict", "nomorph", "nosleep" },
+            tags = {"doing", "nointerrupt", --[["busy",]] "boathopping", "jumping", "autopredict", "nomorph", "nosleep"},
 
             onenter = function(inst)
                 inst.um_wingsuit_flapcount = 0
@@ -2055,9 +2067,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "wingsuit_pre_quick",
-            tags = { "doing", --[["busy",]] "boathopping", "jumping", "autopredict", "nomorph", "nosleep" },
+            tags = {"doing", --[["busy",]] "boathopping", "jumping", "autopredict", "nomorph", "nosleep"},
 
             onenter = function(inst, data)
                 inst.Physics:SetMotorVelOverride(10, 0, 0)
@@ -2099,9 +2111,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "wingsuit_loop",
-            tags = { "doing", "nointerrupt", --[["busy",]] "boathopping", "jumping", "autopredict", "nomorph", "nosleep" },
+            tags = {"doing", "nointerrupt", --[["busy",]] "boathopping", "jumping", "autopredict", "nomorph", "nosleep"},
 
             onenter = function(inst, data)
                 if inst.um_wingsuit_flapcount >= 10 then
@@ -2165,9 +2177,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "wingsuit_pst",
-            tags = { "doing", "nointerrupt", "busy", "boathopping", "jumping", "autopredict", "nomorph", "nosleep" },
+            tags = {"doing", "nointerrupt", "busy", "boathopping", "jumping", "autopredict", "nomorph", "nosleep"},
 
             onenter = function(inst, data)
                 inst.Physics:SetMotorVelOverride(5, 0, 0)
@@ -2207,7 +2219,7 @@ env.AddStategraphPostInit("wilson", function(inst)
 
         --[[State{
             name = "pact_armor_craft",
-            tags = { "doing", "busy", "nocraftinginterrupt", "nomorph" },
+            tags = {"doing", "busy", "nocraftinginterrupt", "nomorph"},
 
             onenter = function(inst, product)
                 inst.components.locomotor:Stop()
@@ -2256,7 +2268,7 @@ env.AddStategraphPostInit("wilson", function(inst)
 
         State{
             name = "pact_sword_craft",
-            tags = { "doing", "busy", "nocraftinginterrupt", "nomorph" },
+            tags = {"doing", "busy", "nocraftinginterrupt", "nomorph"},
 
             onenter = function(inst, product)
                 inst.components.locomotor:Stop()
@@ -2316,9 +2328,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },]]
 
-        State {
+        State{
             name = "um_usewaxwelljournal_pre",
-            tags = { "doing", "busy", "nocraftinginterrupt", "nomorph" },
+            tags = {"doing", "busy", "nocraftinginterrupt", "nomorph"},
 
             onenter = function(inst, repeatcast)
                 inst.components.locomotor:Stop()
@@ -2352,9 +2364,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "um_usewaxwelljournal",
-            tags = { "doing", "nocraftinginterrupt", "nomorph" },
+            tags = {"doing", "nocraftinginterrupt", "nomorph"},
 
             onenter = function(inst, data)
                 inst.AnimState:PlayAnimation("book")
@@ -2460,9 +2472,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "enterastralportal",
-            tags = { "doing", "busy", "nopredict", "nomorph", "nodangle" },
+            tags = {"doing", "busy", "nopredict", "nomorph", "nodangle"},
 
             onenter = function(inst, data)
                 ToggleOffPhysics(inst)
@@ -2526,9 +2538,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "exitastralportal_pre",
-            tags = { "doing", "busy", "nopredict", "nomorph", "nodangle" },
+            tags = {"doing", "busy", "nopredict", "nomorph", "nodangle"},
 
             onenter = function(inst)
                 ToggleOffPhysics(inst)
@@ -2566,9 +2578,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "exitastralportal",
-            tags = { "doing", "busy", "nopredict", "nomorph", "nodangle" },
+            tags = {"doing", "busy", "nopredict", "nomorph", "nodangle"},
 
             onenter = function(inst)
                 local puff = SpawnPrefab("halloween_firepuff_cold_" .. math.random(3))
@@ -2611,7 +2623,7 @@ env.AddStategraphPostInit("wilson", function(inst)
 
         State{
             name = "forceexitastralportal",
-            tags = { "doing", "busy", "nopredict", "nomorph", "nodangle" },
+            tags = {"doing", "busy", "nopredict", "nomorph", "nodangle"},
 
             onenter = function(inst, data)
                 inst:ClearBufferedAction()
@@ -2666,7 +2678,7 @@ env.AddStategraphPostInit("wilson", function(inst)
         },
 
         -- Bluecap
-        State {
+        State{
             name = "bluecap_general_action",
 
             onenter = function(inst)
@@ -2688,9 +2700,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_fast_action",
-            tags = { "doing", "busy", "keepchannelcasting" },
+            tags = {"doing", "busy", "keepchannelcasting"},
 
             onenter = function(inst, silent)
                 inst.components.locomotor:Stop()
@@ -2743,9 +2755,9 @@ env.AddStategraphPostInit("wilson", function(inst)
         },
 
         -- Bluecap chopping states
-        State {
+        State{
             name = "bluecap_chop_start",
-            tags = { "prechop", "working" },
+            tags = {"prechop", "working"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -2783,9 +2795,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_chop",
-            tags = { "prechop", "chopping", "working" },
+            tags = {"prechop", "chopping", "working"},
 
             onenter = function(inst)
                 local funcap = FindBlueFuncap(inst)
@@ -3082,9 +3094,9 @@ env.AddStategraphPostInit("wilson", function(inst)
 
         -- Bluecap mining states
 
-        State {
+        State{
             name = "bluecap_mine_start",
-            tags = { "premine", "working" },
+            tags = {"premine", "working"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -3123,9 +3135,9 @@ env.AddStategraphPostInit("wilson", function(inst)
         },
 
 
-        State {
+        State{
             name = "bluecap_mine",
-            tags = { "premine", "mining", "working" },
+            tags = {"premine", "mining", "working"},
 
             onenter = function(inst)
                 inst.sg.statemem.action = inst:GetBufferedAction()
@@ -3290,9 +3302,9 @@ env.AddStategraphPostInit("wilson", function(inst)
         },
 
 
-        State {
+        State{
             name = "bluecap_hammer_start",
-            tags = { "prehammer", "working" },
+            tags = {"prehammer", "working"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -3330,9 +3342,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_hammer",
-            tags = { "prehammer", "hammering", "working" },
+            tags = {"prehammer", "hammering", "working"},
 
             onenter = function(inst)
                 inst.sg.statemem.action = inst:GetBufferedAction()
@@ -3487,9 +3499,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_dig_start",
-            tags = { "predig", "working" },
+            tags = {"predig", "working"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -3527,9 +3539,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_dig",
-            tags = { "predig", "digging", "working" },
+            tags = {"predig", "digging", "working"},
 
             onenter = function(inst)
                 inst.AnimState:PlayAnimation("shovel_loop")
@@ -3666,9 +3678,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_till_start",
-            tags = { "doing", "busy" },
+            tags = {"doing", "busy"},
 
             onenter = function(inst)
                 local funcap = FindBlueFuncap(inst)
@@ -3707,9 +3719,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "bluecap_till",
-            tags = { "doing", "busy", "tilling" },
+            tags = {"doing", "busy", "tilling"},
 
             onenter = function(inst)
                 local funcap = FindBlueFuncap(inst)
@@ -3808,9 +3820,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             },
         },
 
-        State {
+        State{
             name = "bluecap_gnaw",
-            tags = { "gnawing", "working" },
+            tags = {"gnawing", "working"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -4035,9 +4047,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_terraform",
-            tags = { "busy" },
+            tags = {"busy"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -4101,9 +4113,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_bugnet_start",
-            tags = { "prenet", "working", "autopredict" },
+            tags = {"prenet", "working", "autopredict"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -4133,9 +4145,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_bugnet",
-            tags = { "prenet", "netting", "working", "autopredict" },
+            tags = {"prenet", "netting", "working", "autopredict"},
 
             onenter = function(inst)
                 inst.AnimState:PlayAnimation("bugnet")
@@ -4205,9 +4217,9 @@ env.AddStategraphPostInit("wilson", function(inst)
 
         },
 
-        State {
+        State{
             name = "bluecap_row",
-            tags = { "rowing", "doing" },
+            tags = {"rowing", "doing"},
 
             onenter = function(inst)
                 local locomotor = inst.components.locomotor
@@ -4413,9 +4425,9 @@ env.AddStategraphPostInit("wilson", function(inst)
                 --end
             end,
         },
-        State {
+        State{
             name = "bluecap_quickeat",
-            tags = { "busy", "keep_pocket_rummage" },
+            tags = {"busy", "keep_pocket_rummage"},
 
             onenter = function(inst, foodinfo)
                 inst.components.locomotor:Stop()
@@ -4571,9 +4583,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "bluecap_eat",
-            tags = { "busy", "nodangle", "keep_pocket_rummage" },
+            tags = {"busy", "nodangle", "keep_pocket_rummage"},
 
             onenter = function(inst, foodinfo)
                 inst.components.locomotor:Stop()
@@ -4782,9 +4794,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "detonator_remotecast_pre",
-            tags = { "doing", "busy" },
+            tags = {"doing", "busy"},
 
             onenter = function(inst)
                 inst.AnimState:PlayAnimation("useitem_dir_pre")
@@ -4833,9 +4845,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "um_gunshooty", -- Stolen from wixie while she was lethargic
-            tags = { "doing", "canrotate", "busy", "keepchannelcasting" },
+            tags = {"doing", "canrotate", "busy", "keepchannelcasting"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()
@@ -4865,9 +4877,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "detonator_remotecast_trigger",
-            tags = { "doing", "busy" },
+            tags = {"doing", "busy"},
 
             onenter = function(inst, targetfx)
                 inst.components.locomotor:Stop()
@@ -4968,9 +4980,9 @@ env.AddStategraphPostInit("wilson", function(inst)
             end,
         },
 
-        State {
+        State{
             name = "detonator_remotecast_pst",
-            tags = { "doing" },
+            tags = {"doing"},
 
             onenter = function(inst)
                 inst.AnimState:PlayAnimation("remotecast_pst") --7 frames
@@ -4988,9 +5000,9 @@ env.AddStategraphPostInit("wilson", function(inst)
                 inst.AnimState:ClearOverrideSymbol("swap_remote")
             end,
         },
-        State {
+        State{
             name = "um_drinkpotion", -- inspired by wendy drinking state... make it not be forced into a single swap bank, we can't use that without rebuilding it, let it be generalized.
-            tags = { "doing", "busy" },
+            tags = {"doing", "busy"},
 
             onenter = function(inst)
                 inst.components.locomotor:Stop()

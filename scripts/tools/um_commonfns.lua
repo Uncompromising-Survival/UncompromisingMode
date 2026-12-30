@@ -245,8 +245,12 @@ function UMCommonFns.HasRightClickAction(inst, doer, pos, target)
     return rmb and not table.contains(ignoredactions, rmb.action)
 end
 
-function UMCommonFns.DefaultCanCastOnTarget(inst, doer, pos, target, actioncount)
-    return not actioncount
+function UMCommonFns.ComponentActionsCantCastOnTarget(inst, doer, pos, actions, right, target)
+    return inst.um_cantcastontarget and right and inst:um_cantcastontarget(doer, nil, target, UMCommonFns.HasRightClickAction(inst, doer, nil, target))
+end
+
+function UMCommonFns.DefaultCantCastOnTarget(inst, doer, pos, target, actioncount)
+    return doer.components.playercontroller and doer.components.playercontroller:IsControlPressed(TUNING.DSTU.CASTSPELL_OVERRIDECONTROL) and actioncount
 end
 
 function UMCommonFns.SpawnHoundLightning(inst, data)

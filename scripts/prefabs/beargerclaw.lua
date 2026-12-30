@@ -44,7 +44,7 @@ local function SpawnFx(inst, stage, scale)
         dust.Transform:SetScale(i % 2 == 0 and -s or s, s, s)
         theta = theta + dtheta
     end
-    inst.SoundEmitter:PlaySoundWithParams("dontstarve/creatures/together/antlion/sfx/ground_break", { size = math.pow(stage / 3, 2) })
+    inst.SoundEmitter:PlaySoundWithParams("dontstarve/creatures/together/antlion/sfx/ground_break", {size = math.pow(stage / 3, 2)})
 end
 
 local function LaunchSpit(caster, pos)
@@ -182,7 +182,7 @@ local function staff_fn()
     reticule.ease = true
     reticule.ispassableatallpoints = true
 
-    inst.um_cancastontarget = UMCommonFns.DefaultCanCastOnTarget
+    inst.um_cantcastontarget = UMCommonFns.DefaultCantCastOnTarget
 
     MakeInventoryFloatable(inst)
 

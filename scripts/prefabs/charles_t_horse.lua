@@ -132,7 +132,7 @@ local function fn()
     local swap_data = {
         sym_build = "swap_charles_nightmare",
         bank = "nightmare_charles_t_horse"
-    }
+   }
     MakeInventoryFloatable(inst, "med", 0.05, {0.85, 0.45, 0.85}, true, 1, swap_data)
 
     inst.entity:SetPristine()
@@ -419,7 +419,7 @@ local function realfn()
     inst.components.reticule.mouseenabled = true
     inst.components.reticule.ispassableatallpoints = true
 
-    inst.um_cancastontarget = UMCommonFns.DefaultCanCastOnTarget
+    inst.um_cantcastontarget = UMCommonFns.DefaultCantCastOnTarget
 
     local swap_data = {sym_build = "swap_charles", bank = "charles_t_horse"}
     MakeInventoryFloatable(inst, "med", 0.05, {0.85, 0.45, 0.85}, true, 1, swap_data)

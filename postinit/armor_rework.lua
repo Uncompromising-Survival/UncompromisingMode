@@ -22,6 +22,7 @@ GLOBAL.setfenv(1, GLOBAL)
 -- Tunings we change related to the rework. Moved here to keep everything consolidated!
 TUNING.WEREMOOSE_ABSORPTION = .8
 TUNING.SHIELDOFTERROR_DAMAGE = 59.5
+TUNING.SHIELDOFTERROR_ARMOR = TUNING.SHIELDOFTERROR_ARMOR * 2.333
 TUNING.ARMORMARBLE_SLOW = .8
 
 --if not TheNet:GetIsServer() then return end
@@ -55,11 +56,11 @@ ARMOR_ABSORPTION_OVERRIDES = {
 -- Lower bounds are exclusive while upper bounds are inclusive. For example, a Log Suit with a
 -- protection value of .8 will be lowered to .65, not .75.
 local armor_mappings = {
-    { min_val = .9,  max_val = .95, new_absorb = .8 },
-    { min_val = .85, max_val = .9,  new_absorb = .75 },
-    { min_val = .8,  max_val = .85, new_absorb = .7 },
-    { min_val = .7,  max_val = .8,  new_absorb = .65 },
-    { min_val = .6,  max_val = .7,  new_absorb = .6 },
+    {min_val = .9,  max_val = .95, new_absorb = .8},
+    {min_val = .85, max_val = .9,  new_absorb = .75},
+    {min_val = .8,  max_val = .85, new_absorb = .7},
+    {min_val = .7,  max_val = .8,  new_absorb = .65},
+    {min_val = .6,  max_val = .7,  new_absorb = .6},
 }
 
 local function RemapAbsorption(self, absorb)
