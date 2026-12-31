@@ -235,7 +235,6 @@ local function fn()
 
     inst:AddTag("plantcreature")
     inst:AddTag("plantkin")
-    MakeFlyingCharacterPhysics(inst, 1, .5)
 
     inst.entity:SetPristine()
 
