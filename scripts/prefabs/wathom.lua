@@ -986,8 +986,8 @@ local function common_postinit(inst)
     inst:AddTag("playermonster")
     inst:AddTag("nightvision")
 
-    inst.counter_max = GLOBAL.net_shortint(inst.GUID, "counter_max", "counter_maxdirty")
-    inst.counter_current = GLOBAL.net_shortint(inst.GUID, "counter_current", "counter_currentdirty")
+    inst.counter_max = net_shortint(inst.GUID, "counter_max", "counter_maxdirty")
+    inst.counter_current = net_shortint(inst.GUID, "counter_current", "counter_currentdirty")
 
     inst.components.talker.mod_str_fn = Exclamationfy
 
