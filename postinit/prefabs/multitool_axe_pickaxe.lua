@@ -16,8 +16,7 @@ local function Working(inst, data)
 			scale = owner:HasTag("amped") and 1 or owner.components.adrenaline:GetPercent()
 		end
 
-        local ents = TheSim:FindEntities(x, y, z, 4 + 4 * scale, nil, { "INLIMBO", "DIG_workable" }, { "CHOP_workable", "MINE_workable" })
-        if data.target ~= nil then
+        if data.target then
             local ring = SpawnPrefab("groundpoundring_fx")
             x, y, z = data.target.Transform:GetWorldPosition()
             ring.Transform:SetPosition(x, y, z)
@@ -25,13 +24,14 @@ local function Working(inst, data)
         end
 
         inst.um_multitool_axe_pickaxe_aoe = true
-        for k, v in ipairs(TheSim:FindEntities(x, y, z, 4, nil, {"INLIMBO", "DIG_workable"}, {"CHOP_workable", "MINE_workable"})) do
+        for k, v in ipairs(TheSim:FindEntities(x, y, z, 4 + 4 * scale, nil, {"INLIMBO", "DIG_workable"}, {"CHOP_workable", "MINE_workable"})) do
             local workaction = v ~= data.target and v.prefab ~= "moonstorm_glass_nub" and v.components.workable and v.components.workable:GetWorkAction()
             if workaction then
                 if workaction == ACTIONS.MINE then PlayMiningFX(inst, v) end
                 v.components.workable:WorkedBy(inst, 1)
             end
         end
+        inst.um_multitool_axe_pickaxe_aoe = nil
     end
 end
 
