@@ -68,19 +68,10 @@ local function DoDespawn(inst)
     local home = inst.components.homeseeker and inst.components.homeseeker.home or nil
     if home then
         home.components.childspawner:GoHome(inst)
-        inst:AddTag("home")
-
-        if home.components.timer:TimerExists("reroll_cocoons") then
-            home.components.timer:ResumeTimer("reroll_cocoons")
-        else
-            home.components.timer:StartTimer("reroll_cocoons", TUNING.TOTAL_DAY_TIME * 20)
-        end
     else
         inst:Remove() --Hooded Widow was probably debug spawned in?
     end
 end
-
-
 
 local function ShouldDodge(inst)
     --TheNet:Announce("Redefining")
@@ -96,7 +87,7 @@ local function ShouldDodge(inst)
         xtest = x + 10 * math.cos(3.14 * i / 4 + .01 * math.random(-50, 50))
         ztest = z + 10 * math.sin(3.14 * i / 4 + .01 * math.random(-50, 50))
         --SpawnPrefab("maxwell_smoke").Transform:SetPosition(xtest,y,ztest) --For testing which points widow will dodge to with visuals
-        if mindist > inst:GetDistanceSqToPoint(xtest, y, ztest) and TheWorld.Map:IsAboveGroundAtPoint(xtest, y, ztest) and #TheSim:FindEntities(xtest, y, ztest, 3, { "giant_tree" }) == 0 then --We're looking for the dodge position closest to widow
+        if mindist > inst:GetDistanceSqToPoint(xtest, y, ztest) and TheWorld.Map:IsAboveGroundAtPoint(xtest, y, ztest) and #TheSim:FindEntities(xtest, y, ztest, 3, { "um_giant_tree" }) == 0 then --We're looking for the dodge position closest to widow
             mindist = inst:GetDistanceSqToPoint(xtest, y, ztest)
             xnew = xtest
             znew = ztest
@@ -370,8 +361,8 @@ local function fn()
 
     inst:SetStateGraph("SGhoodedwidow")
 
-    inst:AddComponent("lootdropper")
-    inst.components.lootdropper:SetLoot(loot)
+    local lootdropper = inst:AddComponent("lootdropper")
+    lootdropper:SetLoot(loot)
 
     inst:AddComponent("drownable")
 
@@ -380,53 +371,51 @@ local function fn()
     inst.components.burnable.flammability = TUNING.SPIDER_FLAMMABILITY
 
     ------------------
-    inst:AddComponent("health")
-    inst.components.health:SetMaxHealth(TUNING.DSTU.WIDOW_HEALTH)
-    inst:AddComponent("healthtrigger")
+    local health = inst:AddComponent("health")
+    health:SetMaxHealth(TUNING.DSTU.WIDOW_HEALTH)
 
-
-    inst.components.healthtrigger:AddTrigger(.75, InitializeTreeShaking) -- Also enables shaking
+    local healthtrigger = inst:AddComponent("healthtrigger")
+    healthtrigger:AddTrigger(.75, InitializeTreeShaking) -- Also enables shaking
 
     ------------------
     inst:AddComponent("knownlocations")
-    inst:AddComponent("combat")
-    inst.components.combat.battlecryenabled = false -- We want to taunt in only specific instances
-    inst.components.combat:SetRange(TUNING.SPIDERQUEEN_ATTACKRANGE)
-    inst.components.combat:SetDefaultDamage(150)
-    inst.components.combat.customdamagemultfn = function(inst, target)
-        return target:HasTag("player") and .5 or 1
-    end
-    inst.components.combat:SetAttackPeriod(3)
+
+    local combat = inst:AddComponent("combat")
+    combat.battlecryenabled = false -- We want to taunt in only specific instances
+    combat:SetRange(TUNING.SPIDERQUEEN_ATTACKRANGE)
+    combat:SetDefaultDamage(150)
+    combat.playerdamagepercent = .5
+    combat:SetAttackPeriod(3)
     inst.Retarget = Retarget
-    inst.components.combat:SetRetargetFunction(1, Retarget)
+    combat:SetRetargetFunction(1, Retarget)
     ------------------
 
-    inst:AddComponent("sanityaura")
-    inst.components.sanityaura.aurafn = CalcSanityAura
+    local sanityaura = inst:AddComponent("sanityaura")
+    sanityaura.aurafn = CalcSanityAura
 
     ------------------
 
-    inst:AddComponent("sleeper")
-    inst.components.sleeper:SetResistance(4)
+    local sleeper = inst:AddComponent("sleeper")
+    sleeper:SetResistance(4)
     ------------------
 
-    inst:AddComponent("locomotor")
-    inst.components.locomotor:SetSlowMultiplier(1)
-    inst.components.locomotor:SetTriggersCreep(false)
-    inst.components.locomotor.pathcaps = { ignorecreep = true }
-    inst.components.locomotor.walkspeed = 3
-    inst.components.locomotor.runspeed = 3
+    local locomotor = inst:AddComponent("locomotor")
+    locomotor:SetSlowMultiplier(1)
+    locomotor:SetTriggersCreep(false)
+    locomotor.pathcaps = {ignorecreep = true}
+    locomotor.walkspeed = 3
+    locomotor.runspeed = 3
 
     ------------------
 
     inst:AddComponent("inspectable")
 
-    inst:AddComponent("groundpounder")
-    inst.components.groundpounder.destroyer = true
-    inst.components.groundpounder.damageRings = 0
-    inst.components.groundpounder.destructionRings = 2
-    inst.components.groundpounder.platformPushingRings = 2
-    inst.components.groundpounder.numRings = 3
+    local groundpounder = inst:AddComponent("groundpounder")
+    groundpounder.destroyer = true
+    groundpounder.damageRings = 0
+    groundpounder.destructionRings = 2
+    groundpounder.platformPushingRings = 2
+    groundpounder.numRings = 3
     ------------------
 
     inst.investigated = false -- Dictates Widow's urge to leave if she hasn't seen any people, will eventually be made true after no action.
@@ -435,19 +424,16 @@ local function fn()
     inst.OnLoad = OnLoad
     inst:ListenForEvent("attacked", OnAttacked)
 
-
     inst:AddComponent("timer")
-
 
     inst:ListenForEvent("timerdone", TryPowerMove)
     UMCommonFns.RestartTimer(inst, { name = "special", time = 15})
-    
+
     inst:DoPeriodicTask(3, EpicsCheck)
 
     -- Called from SG to check if Widow should be dodging.
     inst.ShouldDodge = ShouldDodge
 
-    
     -- Charge Variables
     inst.turn_speed = 0
     inst.turns = 0
@@ -486,7 +472,6 @@ local function fn()
             inst.eatin_stuff = {} -- Reset the table      
         end
     end)
-
 
     -- Make Widow pause her summon timer if she's stunned
     inst:ListenForEvent("newstate", OnNewState)
