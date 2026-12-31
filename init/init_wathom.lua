@@ -154,19 +154,13 @@ for k1, v1 in pairs(SGWilson.actionhandlers) do
     end
 end
 
-local special_staff = {
-    "staff_lunarplant",
-    "icestaff",
-    "firestaff"
-}
-
 local function Attack_New(inst, action, ...)
     local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
-    if weapon and not ((weapon:HasTag("blowdart") or weapon:HasTag("thrown") or (weapon:HasTag("rangedweapon") and not table.contains(special_staff, weapon.prefab)))) and inst:HasTag("wathom") and
-        not inst.sg:HasStateTag("attack") and not (inst.components.rider and inst.components.rider:IsRiding()) then
-        return ("wathomleap")
-    elseif not weapon and HasSkill(inst,"devour_2") then
-        return ("wathombite")
+    if not (inst.components.rider and inst.components.rider:IsRiding()) and not inst.sg:HasStateTag("attack") and inst:HasTag("wathom")
+        and weapon and not (weapon:HasAnyTag("blowdart", "thrown") or weapon:HasTag("rangedweapon") and not table.contains(inst.um_special_staves, weapon.prefab)) then
+        return "wathomleap"
+    elseif not weapon and HasSkill(inst, "devour_2") then
+        return "wathombite"
     else
         return Attack_Old(inst, action, ...)
     end
@@ -182,12 +176,12 @@ end
 
 local function AttackClient_New(inst, action, ...)
     local weapon = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
-    if weapon and not ((weapon:HasTag("blowdart") or weapon:HasTag("thrown"))) and inst:HasTag("wathom") and
-        not inst.sg:HasStateTag("attack") and (inst.components.rider ~= nil and not inst.components.rider:IsRiding() or inst.replica.rider ~= nil and not inst.replica.rider:IsRiding()) then
-        return ("wathomleap_pre")
-    elseif not weapon and HasSkill(inst,"devour_2") then
-        return ("wathombite")
-    else    
+    if not (inst.replica.rider and inst.replica.rider:IsRiding()) and not inst.sg:HasStateTag("attack") and inst:HasTag("wathom")
+        and weapon and not (weapon:HasAnyTag("blowdart", "thrown") or weapon:HasTag("rangedweapon") and not table.contains(inst.um_special_staves, weapon.prefab)) then
+        return "wathomleap_pre"
+    elseif not weapon and HasSkill(inst, "devour_2") then
+        return "wathombite"
+    else
         return ClientAttack_Old(inst, action, ...)
     end
 end
@@ -199,12 +193,8 @@ GLOBAL.package.loaded["stategraphs/SGwilson"] = nil
 
 AddStategraphActionHandler("wilson_client", ActionHandler(GLOBAL.ACTIONS.ATTACK, AttackClient_New))
 GLOBAL.package.loaded["stategraphs/SGwilson_client"] = nil
-
-AddStategraphActionHandler("wilson", ActionHandler(GLOBAL.ACTIONS.ATTACK, Attack_New))
 ------------------------
 -- the MEAT
-
-
 -- This could be refined, it's only called by SGs that Wathom uses.
 local function ConfigureRunState(inst)
     if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
@@ -257,7 +247,7 @@ if BuildSkillsData then
     skilltree_defs.SKILLTREE_ORDERS["wathom"] = data.ORDERS
 
     --RegisterSkilltreeBGForCharacter(GLOBAL.resolvefilepath("images/wathom_skilltree.xml"), "wathom")
-    
+
     for k, v in pairs(data.SKILLS) do
         if v.icon then
             RegisterSkilltreeIconsAtlas("images/wathom_skilltree.xml", v.icon .. ".tex")
@@ -265,7 +255,6 @@ if BuildSkillsData then
     end
 end
 
-    
 local function GetAdrenalShove(inst)
     if inst.components.adrenaline then
         return inst:HasTag("amped") and 1 or .5 + inst.components.adrenaline:GetPercent() * .5
@@ -273,7 +262,7 @@ local function GetAdrenalShove(inst)
         return .5
     end
 end
-    
+
 -- This is Scrimble's Shove Code, it's used for both Charles T. Horse and Wixie, be appreciative, swine.
 local NO_SHOVE_TAGS = {"stageusher", "toadstool"}
 local function Check_Bowling(inst, target)
@@ -284,7 +273,7 @@ local function Check_Bowling(inst, target)
             v:AddTag("wixieshoved")
             SpawnPrefab("round_puff_fx_sm").Transform:SetPosition(v.Transform:GetWorldPosition())
 
-            if not (v.components.health and v.components.health:IsDead()) then        
+            if not (v.components.health and v.components.health:IsDead()) then
                 local damage = HasSkill(inst, "rampage_3") and inst.components.adrenaline and (inst:HasTag("amped") and 68 or 50 * inst.components.adrenaline:GetPercent()) or 0  
                 v.components.combat:GetAttacked(inst, damage,nil,"wathom_aoe")
             end
@@ -292,7 +281,7 @@ local function Check_Bowling(inst, target)
             if v.components.locomotor ~= nil and not v:HasAnyTag(NO_SHOVE_TAGS) then
                 for i = 1, 50 do
                     v:DoTaskInTime((i - 1) / 50, function(v)
-                        if v ~= nil and inst ~= nil then
+                        if v and v:IsValid() and inst then
                             local x, y, z = inst.Transform:GetWorldPosition()
                             local tx, ty, tz = v.Transform:GetWorldPosition()
 
@@ -329,7 +318,7 @@ local function Check_Bowling(inst, target)
             end
         end
     end
-end    
+end
 
 local function AddEnemyDebuffFx(fx, target)
     target:DoTaskInTime(math.random() * .25, function()
@@ -377,7 +366,7 @@ end
 
 AddStategraphPostInit("wilson", function(inst)
     local _RunOnEnter = inst.states["run_start"].onenter
-    local function NewOnEnter(inst, ...)
+    inst.states["run_start"].onenter = function(inst, ...)
         if (inst:HasTag("wathom") and inst:HasTag("wathomrun") and inst.components.rider ~= nil and not inst.components.rider:IsRiding()) or (inst:HasTag("wathom") and inst:HasTag("wathomrun") and inst.components.rider == nil) then
             inst.sg.mem.footsteps = 0
             inst.sg:GoToState("run_wathom")
@@ -387,31 +376,26 @@ AddStategraphPostInit("wilson", function(inst)
         end
     end
 
-    inst.states["run_start"].onenter = NewOnEnter
-
     local actionhandlers =
     {
-        ActionHandler(GLOBAL.ACTIONS.WATHOMBARK,
-            function(inst, action)
-                if not inst.bark_cd then
-                    if ShouldLeap(inst) and ((inst.components.adrenaline and inst.components.adrenaline:GetPercent() > 0.05) or inst:HasTag("amped")) then -- I have a leap
-                        return "wathom_hunterleap"
-                    elseif HasSkill(inst,"glutton_3") and inst.chargecounter and inst.chargecounter > 5 and inst.sg.currentstate.name == "wathombark_charge" then
-                        return "wathombark_charge_release"
-                    elseif HasSkill(inst,"glutton_3") and inst.sg.currentstate.name ~= "wathombark_charge" and (inst.components.adrenaline and inst.components.adrenaline:GetPercent() >= 0.5) then
-                        return "wathombark_charge"
-                    elseif (inst.components.adrenaline and inst.components.adrenaline:GetPercent() >= 0.5) or inst:HasTag("amped") then
-                        return "wathombark"
-                    else
-                        return "cantbark"
-                    end
+        ActionHandler(GLOBAL.ACTIONS.WATHOMBARK, function(inst, action)
+            if not inst.bark_cd then
+                if ShouldLeap(inst) and ((inst.components.adrenaline and inst.components.adrenaline:GetPercent() > 0.05) or inst:HasTag("amped")) then -- I have a leap
+                    return "wathom_hunterleap"
+                elseif HasSkill(inst,"glutton_3") and inst.chargecounter and inst.chargecounter > 5 and inst.sg.currentstate.name == "wathombark_charge" then
+                    return "wathombark_charge_release"
+                elseif HasSkill(inst,"glutton_3") and inst.sg.currentstate.name ~= "wathombark_charge" and (inst.components.adrenaline and inst.components.adrenaline:GetPercent() >= 0.5) then
+                    return "wathombark_charge"
+                elseif (inst.components.adrenaline and inst.components.adrenaline:GetPercent() >= 0.5) or inst:HasTag("amped") then
+                    return "wathombark"
                 else
                     return "cantbark"
                 end
-            end),
+            else
+                return "cantbark"
+            end
+        end),
     }
-
-
 
     local states = {
         GLOBAL.State {
@@ -423,7 +407,7 @@ AddStategraphPostInit("wilson", function(inst)
                 --            inst.components.health:SetInvincible(true) -- I wonder why Tiddler did this?
                 --inst.AnimState:PlayAnimation("atk_leap_pre", false)
                 inst.AnimState:PlayAnimation("umrun", true)
-                
+
                 inst.components.locomotor:Stop()
                 inst.components.locomotor:EnableGroundSpeedMultiplier(false)
                 if inst.components.playercontroller ~= nil then
@@ -443,7 +427,7 @@ AddStategraphPostInit("wilson", function(inst)
                     inst.bark_cd:Cancel()
                     inst.bark_cd = nil
                 end)
-                
+
                 inst.sg:SetTimeout(14 * FRAMES)
             end,
 
@@ -477,42 +461,44 @@ AddStategraphPostInit("wilson", function(inst)
                         local buffaction = inst:GetBufferedAction()
                         local target = buffaction ~= nil and buffaction.target or nil
                         Check_Bowling(inst,target)
-                    end   
+                    end
                 end),
                 TimeEvent(4 * FRAMES,function(inst)
                     if HasSkill(inst,"rampage_2") then
                         local buffaction = inst:GetBufferedAction()
                         local target = buffaction ~= nil and buffaction.target or nil
                         Check_Bowling(inst,target)
-                    end   
+                    end
                 end),
                 TimeEvent(8 * FRAMES,function(inst)
                     if HasSkill(inst,"rampage_2") then
                         local buffaction = inst:GetBufferedAction()
                         local target = buffaction ~= nil and buffaction.target or nil
                         Check_Bowling(inst,target)
-                    end   
+                    end
                 end),
                 TimeEvent(12 * FRAMES,function(inst)
                     if HasSkill(inst,"rampage_2") then
                         local buffaction = inst:GetBufferedAction()
                         local target = buffaction ~= nil and buffaction.target or nil
                         Check_Bowling(inst,target)
-                    end   
+                    end
                 end),
                 TimeEvent(16 * FRAMES,function(inst)
                     if HasSkill(inst,"rampage_2") then
                         local buffaction = inst:GetBufferedAction()
                         local target = buffaction ~= nil and buffaction.target or nil
                         Check_Bowling(inst,target)
-                    end   
+                    end
                 end),
             },
+
             onupdate = function(inst)
                 if inst.leapvelocity then
                     inst.Physics:SetMotorVel(inst.leapvelocity, 0, 0)
                 end
             end,
+
             ontimeout = function(inst)
                 inst.sg:GoToState("idle")
             end,
@@ -529,7 +515,7 @@ AddStategraphPostInit("wilson", function(inst)
 
                 --inst.components.hunger:SetRate(TUNING.WILSON_HUNGER_RATE * TUNING.WONKEY_RUN_HUNGER_RATE_MULT)
                 inst.components.locomotor:RunForward()
-                
+
                 if not inst.AnimState:IsCurrentAnimation("umrun") then
                     inst.AnimState:PlayAnimation("umrun", true)
                 end
@@ -549,7 +535,7 @@ AddStategraphPostInit("wilson", function(inst)
                     inst.sg:GoToState("run")
                     return
                 end
-                inst.components.locomotor:RunForward()    
+                inst.components.locomotor:RunForward()
             end,
 
             ontimeout = function(inst)
@@ -585,7 +571,7 @@ AddStategraphPostInit("wilson", function(inst)
             end,
 
             onexit = function(inst)
-                if not inst.components.playercontroller ~= nil then
+                if inst.components.playercontroller then
                     inst.components.playercontroller:Enable(true)
                 end
             end,
@@ -647,7 +633,6 @@ AddStategraphPostInit("wilson", function(inst)
                 else
                     inst.components.hunger.burnratemodifiers:SetModifier(inst.charge_fx, 50) -- Need to tie it to something that's not wathom - he's the source of the Amp burn rate mod 
                 end
-            
             end,
 
             timeline =
@@ -658,13 +643,14 @@ AddStategraphPostInit("wilson", function(inst)
                     inst.sg:RemoveStateTag("abouttoattack")
                     inst.sg:RemoveStateTag("attack")
                     inst.sg:RemoveStateTag("pausepredict")
-                    if not inst.components.playercontroller ~= nil then
+                    if inst.components.playercontroller then
                         inst.components.playercontroller:Enable(true)
                     end
                     inst:ClearBufferedAction()
                     inst.AnimState:SetDeltaTimeMultiplier(0)
                 end),
             },
+
             onexit = function(inst)
                 inst.components.hunger.burnratemodifiers:RemoveModifier(inst.charge_fx) -- Need to tie it to something that's not wathom - he's the source of the Amp burn rate mod
                 if inst.charge_fx then
@@ -684,7 +670,7 @@ AddStategraphPostInit("wilson", function(inst)
                 inst.AnimState:PlayAnimation("sing_fail", false)
                 inst.AnimState:SetFrame(math.floor(inst.AnimState:GetCurrentAnimationNumFrames()/2))
                 inst.components.locomotor:Stop()
-                if inst.components.playercontroller ~= nil then
+                if inst.components.playercontroller then
                     inst.components.playercontroller:RemotePausePrediction()
                 end
                 inst.chargedbark = true
@@ -704,11 +690,12 @@ AddStategraphPostInit("wilson", function(inst)
                     inst:PerformBufferedAction() --Dis is the important part, canis -Axe
                     inst.sg:RemoveStateTag("busy")
                     inst.sg:RemoveStateTag("nointerrupt")
-                    if not inst.components.playercontroller ~= nil then
+                    if inst.components.playercontroller then
                         inst.components.playercontroller:Enable(true)
                     end
                 end),
             },
+
             onexit = function(inst)
                 inst.chargedbark = nil
                 inst.chargecounter = 0
@@ -731,12 +718,14 @@ AddStategraphPostInit("wilson", function(inst)
 
                 inst.SoundEmitter:PlaySound("wathomcustomvoice/wathomvoiceevent/leap") -- maybe make something new later?
             end,
+
             timeline =
             {
                 TimeEvent(12 * FRAMES, function(inst)
                     inst.SoundEmitter:PlaySound("wathomcustomvoice/wathomvoiceevent/leap") --place your funky sounds here
                 end),                                                       --bark twice.
             },
+
             events =
             {
                 EventHandler("animover", function(inst)
@@ -757,15 +746,14 @@ AddStategraphPostInit("wilson", function(inst)
                 Effect(inst)
                 local buffaction = inst:GetBufferedAction()
                 local target = buffaction ~= nil and buffaction.target or nil
-                
+
                 if target ~= nil and (target:HasTag("bird_mutant") or not target:HasTag("bird")) then
                     inst.components.combat:SetTarget(target)
                 else
                     inst.components.combat:SetTarget(nil)
                 end
-                
-                inst.components.combat:StartAttack()
 
+                inst.components.combat:StartAttack()
 
                 inst.AnimState:PlayAnimation("atk_leap", false)
                 inst.Transform:SetEightFaced()
@@ -776,7 +764,6 @@ AddStategraphPostInit("wilson", function(inst)
                 if inst.components.playercontroller ~= nil then
                     inst.components.playercontroller:RemotePausePrediction()
                 end
-
 
                 local buffaction = inst:GetBufferedAction()
                 local hyper_multiplier = 1.33
@@ -852,7 +839,7 @@ AddStategraphPostInit("wilson", function(inst)
                     end
                     inst.sg.currentstate.preserved_timelinetime = nil
                 end
-                if not inst.components.playercontroller ~= nil then
+                if inst.components.playercontroller then
                     inst.components.playercontroller:Enable(true)
                 end
                 if inst.components.drownable and inst.components.drownable:ShouldDrown() then
@@ -883,12 +870,11 @@ AddStategraphPostInit("wilson", function(inst)
                             inst.leapvelocity = 15 * hypermult
                         else
                             local adrenaline_percent = inst.components.adrenaline:GetPercent()
-                            
+
                             inst.leapvelocity = hypermult * (7.5 + (adrenaline_percent)*7.5)
                         end
                     end
                     SpawnPrefab("dirt_puff").Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    
                     if HasSkill(inst,"rampage_2") then
                         local buffaction = inst:GetBufferedAction()
                         local target = buffaction ~= nil and buffaction.target or nil
@@ -921,18 +907,20 @@ AddStategraphPostInit("wilson", function(inst)
                         local target = buffaction ~= nil and buffaction.target or nil
                         Check_Bowling(inst,target)
                     end
-                    if not inst.components.playercontroller ~= nil then
+                    if inst.components.playercontroller then
                         inst.components.playercontroller:Enable(true)
                     end
                     inst:ClearBufferedAction()
                 end),
 
             },
+
             onupdate = function(inst)
                 if inst.leapvelocity then
                     inst.Physics:SetMotorVel(inst.leapvelocity, 0, 0)
                 end
             end,
+
             events =
             {
                 EventHandler("animover", function(inst)
@@ -982,18 +970,20 @@ AddStategraphPostInit("wilson", function(inst)
                     end
                 end
             end,
+
             onupdate = function(inst)
                 if inst.leapvelocity then
                     inst.Physics:SetMotorVel(inst.leapvelocity, 0, 0)
                 end
             end,
+
             onexit = function(inst)
                 inst.AnimState:SetDeltaTimeMultiplier(1)
                 inst.components.locomotor:Stop()
 
                 inst.Physics:ClearMotorVelOverride()
                 inst.components.locomotor:EnableGroundSpeedMultiplier(true)
-            end,    
+            end,
 
             timeline =
             {
@@ -1017,6 +1007,7 @@ AddStategraphPostInit("wilson", function(inst)
                     inst.sg:GoToState("idle")
                 end),
             },
+
             events = -- if somehow he gets stuck
             {
                 EventHandler("animqueueover", function(inst)
@@ -1041,7 +1032,7 @@ end)
 
 AddStategraphPostInit("wilson_client", function(inst)
     local _RunOnEnter = inst.states["run_start"].onenter
-    local function NewOnEnter(inst, ...)
+    inst.states["run_start"].onenter = function(inst, ...)
         if (inst:HasTag("wathom") and inst:HasTag("wathomrun")) then
             inst.sg.mem.footsteps = 0
             inst.sg:GoToState("run_wathom")
@@ -1051,15 +1042,13 @@ AddStategraphPostInit("wilson_client", function(inst)
         end
     end
 
-    inst.states["run_start"].onenter = NewOnEnter
-
     local actionhandlers =
     {
-        ActionHandler(GLOBAL.ACTIONS.WATHOMBARK,
-            function(inst, action)
-                return "wathombark_pre"
-            end),
+        ActionHandler(GLOBAL.ACTIONS.WATHOMBARK, function(inst, action)
+            return "wathombark_pre"
+        end),
     }
+
     local states = {
 
         GLOBAL.State {
@@ -1131,7 +1120,6 @@ AddStategraphPostInit("wilson_client", function(inst)
             end,
         },
 
-        
         GLOBAL.State {
             name = "wathomleap_pre",
             tags = { "busy" },
@@ -1201,6 +1189,7 @@ AddStategraphPostInit("wilson_client", function(inst)
                 inst.sg:GoToState("idle")
             end,
         },
+
         GLOBAL.State {
             name = "wathombark_pre",
             tags = { "busy" },
@@ -1263,7 +1252,6 @@ local function AttachWathomBarkDebuff(inst)
     end)
 end
 
-
 -----------------------------------------------------------------------------------------------------
 local function ShouldVomit(doer)
     return HasSkill(doer, "glutton_3") and doer.chargecounter > 5 and doer.chargedbark
@@ -1294,7 +1282,6 @@ local function CreateBark(inst,doer,act)
         fx1.Transform:SetScale(1.2, 1.2, 1.2)
     end
 
-    
     local range = 12
     local scale = 2.5
     -- Cast the bark to another location
@@ -1309,7 +1296,7 @@ local function CreateBark(inst,doer,act)
     -- Indicator of where the bark is
 
     DoRingFX(doer,scale)
-            
+
     if ShouldVomit(doer) then
         local targetpos = act:GetActionPoint()
         Vomit(doer, targetpos)
@@ -1340,7 +1327,6 @@ local function CreateBark(inst,doer,act)
 
             -- May attack foes via glutton 2
             if doer.num_planar_hits > 0 or doer.num_nightmare_hits > 0 and not (ShouldLeap(doer) and not ShouldVomit(doer)) then
-                
                 doer:DoTaskInTime(0.2,DoRingFX,scale)
                 doer:DoTaskInTime(0.4,DoRingFX,scale)
                 doer.EmpoweredDamage(doer,v)
@@ -1356,27 +1342,19 @@ end
 
 STRINGS.ACTIONS.WATHOMBARK = "Bark"
 
-local wathombark = AddAction(
-    "WATHOMBARK",
-    STRINGS.ACTIONS.WATHOMBARK,
-    function(act)
-        local doer = act.doer
-
-
-
-        if doer and doer.components.adrenaline then -- previously act.target
-            doer.AnimState:AddOverrideBuild("emote_angry")
-            local adrenaline_cost = ShouldLeap(doer) and -5 or -25
-            doer.SoundEmitter:PlaySound("wathomcustomvoice/wathomvoiceevent/bark") --place your funky sounds here
-            doer.components.adrenaline:DoDelta(adrenaline_cost, 2)
-
-            CreateBark(inst,doer,act)
-            return true
-        else
-            return false
-        end
+local wathombark = AddAction("WATHOMBARK",STRINGS.ACTIONS.WATHOMBARK, function(act)
+    local doer = act.doer
+    if doer and doer.components.adrenaline then -- previously act.target
+        doer.AnimState:AddOverrideBuild("emote_angry")
+        local adrenaline_cost = ShouldLeap(doer) and -5 or -25
+        doer.SoundEmitter:PlaySound("wathomcustomvoice/wathomvoiceevent/bark") --place your funky sounds here
+        doer.components.adrenaline:DoDelta(adrenaline_cost, 2)
+        CreateBark(inst,doer,act)
+        return true
+    else
+        return false
     end
-)
+end)
 
 wathombark.priority = HIGH_ACTION_PRIORITY
 wathombark.rmb = true
@@ -1500,11 +1478,9 @@ AddPlayerPostInit(function(inst)
     if inst:HasTag("wathom") then
         inst.counter_max = GLOBAL.net_shortint(inst.GUID, "counter_max", "counter_maxdirty")
         inst.counter_current = GLOBAL.net_shortint(inst.GUID, "counter_current", "counter_currentdirty")
-    
-        
         if _G.TheWorld.ismastersim then
             inst.HoundTask = HoundTask
-            inst:AddComponent("adrenaline")    
+            inst:AddComponent("adrenaline")
         end
         --inst:ListenForEvent("onattackother", AttackOther)
     end
@@ -1595,44 +1571,36 @@ table.insert(GLOBAL.FOODGROUP.OMNI.types,GLOBAL.FOODTYPE.LICHEN)
 AddPrefabPostInit("cutlichen", function(inst)
     if not _G.TheWorld.ismastersim then return end
 
-    inst:AddComponent("edible")
-    inst.components.edible.secondaryfoodtype = GLOBAL.FOODTYPE.LICHEN
+    local edible = inst.components.edible or inst:AddComponent("edible")
+    edible.secondaryfoodtype = GLOBAL.FOODTYPE.LICHEN
 end)
-
-
 
 -- Wathom may feast on fuel.
 AddPrefabPostInit("nightmarefuel", function(inst)
     if not _G.TheWorld.ismastersim then return end
 
-    inst:AddComponent("edible")
-    inst.components.edible.foodtype = FOODTYPE.UM_NIGHTMARES
-    inst.components.edible.healthvalue = 8
-    inst.components.edible.hungervalue = 18.8
-    inst.components.edible.sanityvalue = -15
+    local edible = inst.components.edible or inst:AddComponent("edible")
+    edible.foodtype = FOODTYPE.UM_NIGHTMARES
+    edible.healthvalue = 8
+    edible.hungervalue = 18.8
+    edible.sanityvalue = -15
 end)
 
 AddPrefabPostInit("horrorfuel", function(inst)
     if not _G.TheWorld.ismastersim then return end
 
-    inst:AddComponent("edible")
-    inst.components.edible.foodtype = FOODTYPE.UM_NIGHTMARES
-    inst.components.edible.healthvalue = 20
-    inst.components.edible.hungervalue = 37.5
-    inst.components.edible.sanityvalue = -33
+    local edible = inst.components.edible or inst:AddComponent("edible")
+    edible.foodtype = FOODTYPE.UM_NIGHTMARES
+    edible.healthvalue = 20
+    edible.hungervalue = 37.5
+    edible.sanityvalue = -33
 end)
 
-
-
-
-
-
 local UMUpvalueHacker = require("tools/um_upvaluehacker")
-env.AddPrefabPostInit("world", function(inst) -- Supposedly, this is better since it's called once for each "world" prefab, which usually only spawns once per shard.
-    if not _G.TheWorld.ismastersim then return end
-    local _tryproc = UMUpvalueHacker.GetUpvalue(_G.Prefabs.ruinshat.fn, "tryproc")
-    if _tryproc then
-        local _ruinshat_proc = UMUpvalueHacker.GetUpvalue(_tryproc, "ruinshat_proc")
+AddSimPostInit(function()
+    local _tryproc = UMUpvalueHacker.TryGetUpvalue(_G.Prefabs.ruinshat.fn, "tryproc")
+    local _ruinshat_proc = UMUpvalueHacker.TryGetUpvalue(_tryproc, "ruinshat_proc")
+    if _tryproc and _ruinshat_proc then
         local function tryproc(inst, owner, data, ...)
             if HasSkill(owner, "ancient_kinship_2") then
                 if inst._task == nil and (data and not data.redirected) or not data and math.random() < .7 then
@@ -1706,7 +1674,7 @@ local function NewOnAttackClub(inst, attacker, target) -- Reason for convolution
     -- or alternatively use the existing version in any other scenario. This is also why the damagetypebonus tidbit is here.
     -- Since directing to the Wathom if statement means that our other damagetypebonus code will no longer be in the wrap.
     -- They also don't have a "SpawnTentacle" function to grab, all of the actual spawning code is just nested inside the if statement, which is big sad.
-    
+
     local ID = attacker.FindHoneID and attacker.FindHoneID(attacker,inst.prefab) -- Ask what it is incase someone changed it
     if ID and attacker.hone_amounts[ID] >= attacker.hone_tiers[1] then
         -- Bolster the chance to hit by adrenaline, up to 100% at 100 adrenaline
@@ -1730,7 +1698,7 @@ local function NewOnAttackClub(inst, attacker, target) -- Reason for convolution
                 end
             end
         end
-        
+
         -- Other Code from UM
         inst:AddComponent("damagetypebonus")
         inst.components.damagetypebonus:AddBonus("lunar_aligned", inst, 1 + 17 / 59)
@@ -1744,10 +1712,9 @@ AddPrefabPostInit("ruins_bat", function(inst)
 
     local _OnUnequip = inst.components.equippable.onunequipfn
     local _OnEquip = inst.components.equippable.onequipfn
-   
-    local function OnEquip(inst, owner, ...)
 
-        local ID = owner.FindHoneID and owner.FindHoneID(owner,inst.prefab)
+    local function OnEquip(inst, owner, ...)
+        local ID = owner.FindHoneID and owner:FindHoneID(inst.prefab)
         if ID and owner.hone_amounts[ID] >= owner.hone_tiers[2] then
             inst:AddComponent("planardamage")
             inst.components.planardamage:SetBaseDamage(20)
@@ -1769,7 +1736,6 @@ AddPrefabPostInit("ruins_bat", function(inst)
         inst.components.weapon._UMBackup_OnAttack = inst.components.weapon.onattack
         inst.components.weapon:SetOnAttack(NewOnAttackClub) --The old one doesn't have anything that's really useful to this new version. Replacing.
     end
-    
 end)
 
 local MUST_TAGS = {"_combat"}
@@ -1777,7 +1743,7 @@ local CANT_TAGS = {"player", "companion", "abigail", "shadowminion", "playerghos
     "hiding", "notarget", "noattack", "flight", "wall","companion"}
 
 local function AttackingPickAxe(inst, owner, target)
-    local ID = owner.FindHoneID and owner.FindHoneID(owner,inst.prefab) -- Ask what it is incase someone changed it
+    local ID = owner.FindHoneID and owner:FindHoneID(inst.prefab) -- Ask what it is incase someone changed it
     if ID and owner.hone_amounts[ID] >= owner.hone_tiers[1] then
 		local x, y, z = owner.Transform:GetWorldPosition()
 		owner:ShakeCamera(CAMERASHAKE.SIDE, 0.25, 0.02, 0.25)
@@ -1823,7 +1789,7 @@ local function voidcloth_applyitembuff(inst, item, stacks)
 end
 
 local function AttackingReaper(inst, owner, target)
-    local ID = owner.FindHoneID and owner.FindHoneID(owner,inst.prefab) -- Ask what it is incase someone changed it
+    local ID = owner.FindHoneID and owner:FindHoneID(inst.prefab) -- Ask what it is incase someone changed it
     local hat = owner.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
     if ID and hat and hat.prefab == "voidclothhat" then
         if owner.hone_amounts[ID] >= owner.hone_tiers[2] then
@@ -1858,7 +1824,7 @@ local function SapAdrenaline(inst,owner)
 end
 
 local function CheckAdrenlineFeeding(inst,owner)
-    local ID = owner.FindHoneID and owner.FindHoneID(owner,inst.prefab) -- Ask what it is incase someone changed it
+    local ID = owner.FindHoneID and owner:FindHoneID(inst.prefab) -- Ask what it is incase someone changed it
     local hat = owner.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
     if ID then
         if owner.hone_amounts[ID] > owner.hone_tiers[1] and not inst.sap_adrenaline then
@@ -1869,7 +1835,7 @@ end
 
 local function AttackingBattleAxe(inst, owner, target)
     CheckAdrenlineFeeding(inst,owner)
-    local ID = owner.FindHoneID and owner.FindHoneID(owner,inst.prefab) -- Ask what it is incase someone changed it
+    local ID = owner.FindHoneID and owner:FindHoneID(inst.prefab) -- Ask what it is incase someone changed it
     local hat = owner.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
     if ID then
         --Incase we wanna do anything with the hat
@@ -1897,7 +1863,7 @@ local function OnDropped(inst)
 end
 
 local function SayRegularChatLine(inst, list, owner)
-    local ID = owner.FindHoneID and owner.FindHoneID(owner,inst.prefab)
+    local ID = owner.FindHoneID and owner:FindHoneID(inst.prefab)
     if ID and owner.hone_amounts[ID] >= owner.hone_tiers[1] then
         if inst._classified == nil then
             return
@@ -1932,7 +1898,7 @@ end
 local function SetLevel(inst, level, loading)
     inst._UMSetLevel(inst, level, loading)
     local owner = inst._owner
-    local ID = owner and owner.FindHoneID and owner.FindHoneID(owner,inst.prefab)
+    local ID = owner and owner.FindHoneID and owner:FindHoneID(inst.prefab)
     if ID and owner.hone_amounts[ID] >= owner.hone_tiers[2] then
         inst._lifesteal = TUNING.SHADOW_BATTLEAXE.LEVEL[inst.level].LIFE_STEAL
 
@@ -1965,7 +1931,7 @@ AddPrefabPostInit("shadow_battleaxe", function(inst)
 
     inst.components.inventoryitem._UMBackup_ondropfn = inst.components.inventoryitem.ondropfn
     inst.components.inventoryitem:SetOnDroppedFn(OnDropped)
-    
+
     inst._UMSayRegularChatLine = inst.SayRegularChatLine
     inst.SayRegularChatLine = SayRegularChatLine
 
@@ -1985,9 +1951,6 @@ local function BreakWeaponFaster(weapon,damage)
         weapon.components.fueled:DoDelta(-5*damage/weapondamage)
     end
 end
-
-
-
 
 -------------------------------------------------------
 -- The character select screen lines
@@ -2038,7 +2001,6 @@ local function PlanarMassiveAttack(self)
     fx2.SoundEmitter:PlaySound("rifts2/thrall_wings/projectile")
 end
 
-
 local planar_attack = {} -- Klei structures planar damage calculation in this way
 planar_attack["planar"] = 68
 
@@ -2046,14 +2008,12 @@ planar_attack["planar"] = 68
 env.AddComponentPostInit("combat", function(self)
     local _GetAttacked_Internal = self.GetAttacked_Internal
     function self:GetAttacked_Internal(attacker, damage, weapon, stimuli, spdamage, ...)
-
-
         -- The enemy is being damaged further by wathom's bark effect
         if self.inst.um_wathom_barkmod_debuff and attacker and not self.inst.prefab == "wathom" then
             damage = damage * 1.25    
             if spdamage and spdamage["planar"] then --- Buff planar damage
                 spdamage["planar"] = 1.25 * spdamage["planar"] 
-            end       
+            end
         end
 
         -- For Devour 4 wathom
@@ -2064,7 +2024,7 @@ env.AddComponentPostInit("combat", function(self)
                 spdamage["planar"] = 34
             elseif spdamage and spdamage["planar"] then -- I'm attacking with a planar weapon.
                 spdamage["planar"] = 34 + 1.5 * spdamage["planar"] 
-            end 
+            end
 
             -- Some planar FX to show that you were attacked.
             PlanarMassiveAttack(self)
@@ -2079,7 +2039,7 @@ env.AddComponentPostInit("combat", function(self)
             -- A final conditional is that wathom can't have recently ambushed this recepient of damage
 
             self.inst.wathom_shouldnt_ambush = true
-            
+
             if HasSkill(attacker,"stalker_4") then
                 damage = damage * 2.5
             else
@@ -2142,10 +2102,10 @@ env.AddComponentPostInit("health",function(self)
             elseif ad_pct > 0.25 then
                 mod = 1.5
             end
-            
+
             -- Adrenaline is already not nil if this is wathom
             inst.components.adrenaline:DoDelta(-amount)
-            
+
             inst.adrenalpause = true
             if inst.adrenalresume then
                 inst.adrenalresume:Cancel()
@@ -2201,8 +2161,6 @@ STRINGS.SKIN_QUOTES.wathom_triumphant = "\"Pursuit of knowledge; A thousand deat
 STRINGS.SKIN_DESCRIPTIONS.wathom_none = "A crude recreation of those who came before him."
 STRINGS.SKIN_DESCRIPTIONS.wathom_triumphant = "Donned with military attire, Wathom acknowledges and accepts his fate when tracing the Ancients' footsteps. He was born for this."
 
-
-
 local wathom_speeds_up = {"dolongaction","doshortaction","chop_start","chop","chop_start", "chop", "mine_start", "mine", "hammer_start", "hammer", "scythe", "till_start", "till", "pour", "dig_start", "dig", "row" }
 -- HYPER adaptation - Many Actions are Faster
 AddStategraphPostInit("wilson", function(inst) -- Plan on moving this to the other blue mushroomhat states, this is a way cleaner way of making a state play out faster
@@ -2233,7 +2191,7 @@ AddStategraphPostInit("wilson", function(inst) -- Plan on moving this to the oth
                 inst.sg.currentstate.preserved_timelinetime = nil
             end
         end
-    
+
         local _onexit = inst.states[j].onexit
         inst.states[j].onexit = function(inst, ...)
             inst.AnimState:SetDeltaTimeMultiplier(1)

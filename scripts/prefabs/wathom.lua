@@ -664,7 +664,7 @@ local function TryHone(inst,data)
 
     if weapon and target and health and not target:HasAnyTag(no_hone) then
         local amount = 0        
-        local ID = inst.FindHoneID(inst,weapon.prefab)
+        local ID = inst:FindHoneID(weapon.prefab)
 
         -- Should we bother estimating hone
         if ID then
