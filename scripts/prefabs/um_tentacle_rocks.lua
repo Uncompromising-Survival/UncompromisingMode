@@ -131,10 +131,7 @@ local function OnWork(inst, worker, workleft)
         if workleft <= 0 then
             local pt = inst:GetPosition()
             SpawnPrefab("rock_break_fx").Transform:SetPosition(pt.x, pt.y, pt.z)
-            inst.components.lootdropper:DropLoot(pt)
-            if not inst.NoRemove then
-                inst:Remove()
-            end
+            inst:Remove()
         else
             inst.AnimState:PlayAnimation("stiff"..inst.type..GetWorkAnimation(inst))
         end
@@ -457,7 +454,7 @@ end
 
 local function RemoveSpikes(inst)
     if not inst.stinging then
-        inst.SoundEmitter:PlaySound("turnoftides/creatures/together/spider_moon/break")
+        inst.SoundEmitter:PlaySound("turnoftides/creatures/together/spider_moon/break",nil,0.25)
         inst.AnimState:PlayAnimation("spike"..inst.size.."pst")
         inst:ListenForEvent("animover",function(inst) inst:Remove() end)
     else
@@ -469,13 +466,19 @@ local function InitSpike(inst)
     if not inst.time then inst.time = 5 end
     inst:DoTaskInTime(inst.time + 2 * math.random(),RemoveSpikes)
 
-    inst.SoundEmitter:PlaySoundWithParams("turnoftides/creatures/together/spider_moon/spike", {intensity= math.random()})
+    inst.SoundEmitter:PlaySoundWithParams("turnoftides/creatures/together/spider_moon/spike", {intensity= math.random()},0.25)
     inst.size = math.random() > 0.25 and "small_" or "big_"
     inst.components.workable:SetWorkLeft(("small_" and 1 or 3))
     inst.AnimState:PlayAnimation("spike"..inst.size.."pre")
     inst.AnimState:PushAnimation("spike"..inst.size.."idle",false)
 
     inst:ListenForEvent("animqueueover",BeginSting)
+end
+
+local function OnWorkSpike(inst, worker, workleft)
+    local pt = inst:GetPosition()
+    SpawnPrefab("rock_break_fx").Transform:SetPosition(pt.x, pt.y, pt.z)
+    inst:Remove()
 end
 
 local function fnspike()
@@ -507,7 +510,7 @@ local function fnspike()
     -- AXE I think it should be a good idea to allow the player to "work" the spikes to remove it. The AOE from the pick/axe may also come into use.
     inst:AddComponent("workable")
     inst.components.workable:SetWorkAction(ACTIONS.MINE)
-    inst.components.workable:SetOnWorkCallback(OnWork)
+    inst.components.workable:SetOnWorkCallback(OnWorkSpike)
 
 
     inst:AddComponent("um_ripples")

@@ -286,7 +286,7 @@ local function StalactiteInit(inst)
     if not anim then
         anim = "idle"
     end
-    inst.AnimState:PlayAnimation("idle",false)
+    inst.AnimState:PlayAnimation(anim,false)
 end
 
 local function fn_stalactite()
@@ -315,10 +315,8 @@ local function fn_stalactite()
     local colour = math.random(75,100)*0.01
     inst.AnimState:SetMultColour(colour, colour, colour, 1)
 
-    inst.OnSave = function(inst)
-        local data = {}
+    inst.OnSave = function(inst,data)
         data.variant = inst.variant
-        return data
     end
 
     inst.OnLoad = function(inst,data)
