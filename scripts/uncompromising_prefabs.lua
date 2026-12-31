@@ -637,7 +637,6 @@ local prefabs = {
     "um_gem_repair_kit",
     "um_magmastone",
     "um_shoveentity",
-
     "um_goo_spider",
     "um_largefern",
     "um_aphidhole",
@@ -655,7 +654,7 @@ local prefabs = {
     "um_mcrusk_signs",
     "um_mcrusk_townportal",
     "um_mcrusk",
-    "um_cuddles",
+    "um_cuddles"
 }
 
 if UM_CONFIG.WIXIE_WALTER then

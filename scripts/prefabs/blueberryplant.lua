@@ -10,34 +10,31 @@ local function FxAppear(inst)
     inst:AddTag("plant")
 end
 
-local mine_test_tags = { "monster", "character", "animal" }
-local mine_must_tags = { "_combat" }
-local mine_no_tags = { "notraptrigger", "flying", "ghost", "playerghost", "plantkin" }
+local mine_test_tags = {"monster", "character", "animal"}
+local mine_must_tags = {"_combat"}
+local mine_no_tags = {"notraptrigger", "flying", "ghost", "playerghost", "plantkin"}
 
 local function BurnToTheGround(inst)
-    if inst.components.burnable == nil then
-        MakeSmallBurnable(inst)
-    end
-
-    inst.components.burnable:SetBurnTime(0.5)
-    inst.components.burnable.canlight = true
-    inst.components.burnable:SetOnBurntFn(function(inst)
+    local burnable = inst.components.burnable or MakeSmallBurnable(inst)
+    burnable:SetBurnTime(0.5)
+    burnable.canlight = true
+    burnable:SetOnBurntFn(function(inst)
         inst:Remove()
     end)
 
-    if inst.components.propagator ~= nil then
+    if inst.components.propagator then
         inst.components.propagator:StopSpreading()
     end
 end
 
 local function DisableBurn(inst)
-    if inst.components.burnable ~= nil then
+    if inst.components.burnable then
         if inst.components.burnable:IsBurning() then
             inst.components.burnable:Extinguish()
         end
         inst:RemoveComponent("burnable")
     end
-    if inst.components.propagator ~= nil then
+    if inst.components.propagator then
         inst:RemoveComponent("propagator")
     end
 end
@@ -46,29 +43,12 @@ local on_blueberry_mine
 local on_blueberry_dug_up
 
 local function ToDigOrNotToDig(inst)
-    if inst.components.workable == nil then
-        return
-    end
-
-    if TheWorld.state.iswinter then
-        if inst.harvestable == "full" then
-            inst.components.workable:SetWorkAction(ACTIONS.MINE)
-            inst.components.workable:SetWorkLeft(1)
-            inst.components.workable:SetOnFinishCallback(on_blueberry_mine)
-            inst.components.workable:SetWorkable(true)
-            DisableBurn(inst)
-        else
-            inst.components.workable:SetWorkable(false)
-            inst:AddTag("plant")
-            BurnToTheGround(inst)
-        end
-        return
-    end
-
+    if not inst.components.workable then return end
+    local winter = TheWorld.state.iswinter
     if inst.harvestable == "full" then
-        inst.components.workable:SetWorkAction(ACTIONS.DIG)
+        inst.components.workable:SetWorkAction(winter and ACTIONS.MINE or ACTIONS.DIG)
         inst.components.workable:SetWorkLeft(1)
-        inst.components.workable:SetOnFinishCallback(on_blueberry_dug_up)
+        inst.components.workable:SetOnFinishCallback(winter and on_blueberry_mine or on_blueberry_dug_up)
         inst.components.workable:SetWorkable(true)
         DisableBurn(inst)
     else
@@ -137,30 +117,44 @@ end
 
 local function MakeNotWinter(inst)
     inst.components.mine:SetRadius(TUNING.STARFISH_TRAP_RADIUS * 1.1)
+    inst.froze = nil
     ToDigOrNotToDig(inst)
+end
+
+local function MakeWinter(inst)
+    inst.components.mine:SetRadius(TUNING.STARFISH_TRAP_RADIUS * 0)
+    ToDigOrNotToDig(inst)
+end
+
+local function Freeze(inst)
+    if TheWorld.state.iswinter then
+        MakeWinter(inst)
+        if inst.harvestable == "full" then
+            inst.AnimState:PlayAnimation("freeze")
+            inst.froze = true
+        end
+    else
+        MakeNotWinter(inst)
+    end
 end
 
 local function Melt(inst)
     MakeNotWinter(inst)
     inst.AnimState:PlayAnimation("melt")
-    inst.AnimState:PushAnimation("idle" .. math.random(1, 4))
+    inst.AnimState:PushAnimation("idle"..math.random(1, 4))
 end
 
 local function on_anim_over(inst)
-    if inst.components.mine.issprung then
-        return
-    end
+    if inst.components.mine.issprung then return end
+    local winter = TheWorld.state.iswinter
     if inst.froze then
-        if inst.harvestable == "full" and TheWorld.state.iswinter then
-            inst.AnimState:PushAnimation("idle_frozen", true)
-        elseif not TheWorld.state.iswinter then
-            inst.froze = false
+        if inst.harvestable == "full" and winter then
+            inst.AnimState:PushAnimation("idle_frozen")
+        elseif not winter then
             Melt(inst)
-        else
-            inst.AnimState:PushAnimation("trap_idle", true)
         end
-    elseif not TheWorld.state.iswinter then
-        inst.AnimState:PushAnimation("idle" .. math.random(1, 4))
+    elseif not winter then
+        inst.AnimState:PushAnimation("idle"..math.random(1, 4))
     end
 end
 
@@ -173,7 +167,7 @@ end
 local function do_snap(inst)
     if inst.harvestable == "full" then
         inst.AnimState:PushAnimation("spawn")
-        inst.AnimState:PushAnimation("trap_idle", true)
+        inst.AnimState:PushAnimation("trap_idle")
         inst.SoundEmitter:PlaySound("wintersfeast2019/creatures/gingerbread_vargr/splat", nil, 2)
         inst.SoundEmitter:PlaySound("turnoftides/creatures/together/starfishtrap/trap")
 
@@ -186,7 +180,7 @@ local function do_snap(inst)
                 target.components.combat:GetAttacked(inst, TUNING.STARFISH_TRAP_DAMAGE)
             end
         end
-        local otherbombs = TheSim:FindEntities(x, y, z, 3 * TUNING.STARFISH_TRAP_RADIUS, { "blueberrybomb" }, mine_no_tags)
+        local otherbombs = TheSim:FindEntities(x, y, z, 3 * TUNING.STARFISH_TRAP_RADIUS, {"blueberrybomb"}, mine_no_tags)
         for i, target in ipairs(otherbombs) do
             if target ~= inst and target.components.mine and not target.components.mine.issprung and not target.froze then
                 target.components.mine:Explode(target)
@@ -209,11 +203,13 @@ local function Regrow(inst)
     inst:RemoveTag("plant")
 end
 
-local function CheckTimeRegrow(inst)
-    if TheWorld.state.iswinter then
-        inst.pendingregrow = true
-    else
-        Regrow(inst)
+local function CheckTimeRegrow(inst, data)
+    if data and data.name == "regrow" then
+        if TheWorld.state.iswinter then
+            inst.pendingregrow = true
+        else
+            Regrow(inst)
+        end
     end
 end
 
@@ -225,9 +221,8 @@ local function on_explode(inst, target)
     inst.AnimState:PlayAnimation("trap")
     inst.components.mine:SetRadius(TUNING.STARFISH_TRAP_RADIUS * 1.1) --Gotta Reset
     inst:RemoveEventCallback("animover", on_anim_over)
-    if --[[target ~= nil and]] inst._snap_task == nil then
-        local frames_until_anim_snap = 40
-        inst._snap_task = inst:DoTaskInTime(frames_until_anim_snap * FRAMES, do_snap)
+    if not inst._snap_task then
+        inst._snap_task = inst:DoTaskInTime(40 * FRAMES, do_snap)
     end
     start_reset_task(inst)
 end
@@ -236,12 +231,11 @@ local function on_reset(inst)
     inst:ListenForEvent("animover", on_anim_over)
     inst.AnimState:PlayAnimation("reset")
     inst.SoundEmitter:PlaySound("turnoftides/creatures/together/starfishtrap/idle")
-    inst.AnimState:PushAnimation("idle" .. math.random(1, 4), true)
+    inst.AnimState:PushAnimation("idle"..math.random(1, 4))
 end
 
 local function on_sprung(inst)
     inst.AnimState:PlayAnimation("trap_idle", true)
-    inst.AnimState:PushAnimation("trap_idle", true)
     inst.AnimState:SetTime(math.random() * inst.AnimState:GetCurrentAnimationLength())
     inst:RemoveEventCallback("animover", on_anim_over)
     inst:AddTag("plant")
@@ -249,7 +243,7 @@ local function on_sprung(inst)
 end
 
 local function get_status(inst)
-    return (inst.components.mine.issprung and "REGROWING") or (inst.froze and "FROZE") or "READY"
+    return inst.components.mine.issprung and "REGROWING" or inst.froze and "FROZE" or "READY"
 end
 
 local function calculate_mine_test_time()
@@ -257,7 +251,7 @@ local function calculate_mine_test_time()
 end
 
 local function on_save(inst, data)
-    if inst._reset_task ~= nil then
+    if inst._reset_task then
         local remaining_task_time = inst._reset_task_end_time - GetTime()
         if remaining_task_time >= 0 then
             data.reset_task_time_remaining = remaining_task_time
@@ -269,9 +263,12 @@ local function on_save(inst, data)
 end
 
 on_blueberry_mine = function(inst)
+    if not inst.components.mine.issprung then
+        inst.components.mine:Explode()
+    end
     inst.components.lootdropper:SpawnLootPrefab("ice")
     local x, y, z = inst.Transform:GetWorldPosition()
-    local players = TheSim:FindEntities(x, y, z, 1.5, { "player" }, { "ghost" })
+    local players = TheSim:FindEntities(x, y, z, 1.5, {"player"}, {"ghost"})
     for i, v in ipairs(players) do
         if v.components.moisture ~= nil then
             v.components.moisture:DoDelta(5)
@@ -283,11 +280,7 @@ on_blueberry_mine = function(inst)
     inst.AnimState:PushAnimation("spawn")
     inst.AnimState:PushAnimation("trap_idle")
     inst.harvestable = "regrow"
-    ToDigOrNotToDig(inst)
-end
-
-local function MakeWinter(inst)
-    inst.components.mine:SetRadius(TUNING.STARFISH_TRAP_RADIUS * 0)
+    inst.froze = nil
     ToDigOrNotToDig(inst)
 end
 
@@ -307,45 +300,31 @@ local function on_load(inst, data)
             inst.pendingregrow = data.pendingregrow
         end
     end
-    if TheWorld.state.iswinter then
-        inst.froze = true
-        MakeWinter(inst)
-    else
-        inst.froze = false
-        MakeNotWinter(inst)
-    end
-    ToDigOrNotToDig(inst)
+    Freeze(inst)
 end
 
-local function OnSpring(inst)
-    if inst.pendingregrow or (inst.harvestable == "regrow" and not inst.components.timer:TimerExists("regrow")) then
-        Regrow(inst)
-    end
-    if inst.harvestable == "full" and inst.froze then
-        inst:RemoveEventCallback("animover", on_anim_over)
-        inst:DoTaskInTime(3 + math.random(0, 15), function(inst)
-            Melt(inst)
-            inst:ListenForEvent("animover", on_anim_over)
-        end)
-    end
-    inst.froze = false
-end
-
-local function Freeze(inst)
-    if TheWorld.state.iswinter then
-        MakeWinter(inst)
-        if inst.harvestable == "full" then
-            inst.AnimState:PlayAnimation("freeze")
-            inst.froze = true
+local function OnSeasonChange(inst, season)
+    if season == SEASONS.WINTER then
+        if not inst.froze and not inst.freezingtask then
+            inst.freezingtask = inst:DoTaskInTime(3 + math.random(0, 15), function(_inst)
+                Freeze(_inst)
+                _inst.freezingtask = nil
+            end)
         end
     else
-        inst.froze = false
-    end
-end
-
-local function OnWinter(inst)
-    if inst.froze ~= true then
-        inst:DoTaskInTime(3 + math.random(0, 15), Freeze)
+        if inst.pendingregrow or inst.harvestable == "regrow" and not inst.components.timer:TimerExists("regrow") then
+            Regrow(inst)
+        end
+        if inst.harvestable == "full" and inst.froze and not inst.thawingtask then
+            inst:RemoveEventCallback("animover", on_anim_over)
+            inst.thawingtask = inst:DoTaskInTime(3 + math.random(0, 15), function(_inst)
+                if inst.harvestable == "full" and _inst.froze then
+                    Melt(_inst)
+                end
+                _inst:ListenForEvent("animover", on_anim_over)
+                _inst.thawingtask = nil
+            end)
+        end
     end
 end
 
@@ -361,7 +340,7 @@ local function blueberryplant()
 
     inst.AnimState:SetBank("blueberryplant")
     inst.AnimState:SetBuild("blueberryplant")
-    inst.AnimState:PlayAnimation("idle" .. math.random(1, 4), true)
+    inst.AnimState:PlayAnimation("idle"..math.random(1, 4), true)
 
     inst:AddTag("trap")
     inst:AddTag("blueberrybomb")
@@ -418,8 +397,8 @@ local function blueberryplant()
     inst.components.mine:SetOnDeactivateFn(on_deactivate)
     inst.components.mine:SetTestTimeFn(calculate_mine_test_time)
     inst.components.mine:SetReusable(false)
+
     Regrow(inst)
-    ToDigOrNotToDig(inst)
 
     -- Stop the blueberries from idling in unison.
     inst.AnimState:SetTime(math.random(0.1, 0.3) * inst.AnimState:GetCurrentAnimationLength())
@@ -430,13 +409,13 @@ local function blueberryplant()
     inst:ListenForEvent("animover", on_anim_over)
 
     inst:DoTaskInTime(0, function(inst) if not inst.harvestable then inst.harvestable = "full" end end)
+
     inst.OnSave = on_save
     inst.OnLoad = on_load
-    inst.pendingregrow = false
-    inst:WatchWorldState("isspring", OnSpring)
-    inst:WatchWorldState("isautumn", OnSpring) --Include other seasons incase someone is weird and disables spring for reasons unknown?
-    inst:WatchWorldState("issummer", OnSpring)
-    inst:WatchWorldState("iswinter", OnWinter)
+
+    inst:WatchWorldState("season", OnSeasonChange)
+    OnSeasonChange(inst, TheWorld.state.season)
+
     return inst
 end
 
@@ -560,7 +539,7 @@ local function blueberrypuddle()
     inst.AnimState:SetBuild("um_goo_blue")
     inst.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
     inst.AnimState:SetLayer(LAYER_BACKGROUND)
-    inst.AnimState:PlayAnimation("pre_idle", false)
+    inst.AnimState:PlayAnimation("pre_idle")
     inst.AnimState:PushAnimation("idle", false)
 
     inst.Transform:SetRotation(math.random(360))
