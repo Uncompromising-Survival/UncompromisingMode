@@ -2,7 +2,7 @@ require("stategraphs/commonstates")
 
 local function TestIfShouldReHome(inst)
     local x,y,z = inst.Transform:GetWorldPosition()
-    local burrows = TheSim:FindEntities(x,y,z,16,{""})
+    local burrows = TheSim:FindEntities(x, y, z, 16)
     if #burrows > 4 then
         inst.components.knownlocations:RememberLocation("home", Point(self.inst.Transform:GetWorldPosition()))
     end
@@ -62,12 +62,13 @@ local actionhandlers =
 local events=
 {
     EventHandler("attacked", function(inst)
-        if inst.hiding and not inst.components.timer:TimerExists("startregenrock") then -- This shouldn't happen, but if it does!
-            inst.sg:GoToState("hide_pst")
-        else
-            if (not (inst.sg:HasAnyStateTag("busy", "attack") and not inst.sg:HasStateTag("evade") or 
-                inst.components.health and inst.components.health:IsDead())) or CommonHandlers.HitRecoveryDelay(inst, nil, 3) then
-                inst.sg:GoToState("hit") -- can't attack during hit reaction
+        if inst.components.health and not inst.components.health:IsDead() then
+            if inst.hiding and not inst.components.timer:TimerExists("startregenrock") then -- This shouldn't happen, but if it does!
+                inst.sg:GoToState("hide_pst")
+            else
+                if not (inst.sg:HasAnyStateTag("busy", "attack") and not inst.sg:HasStateTag("evade") or CommonHandlers.HitRecoveryDelay(inst, nil, 3)) then
+                    inst.sg:GoToState("hit") -- can't attack during hit reaction
+                end
             end
         end
     end),
@@ -78,7 +79,8 @@ local events=
     end),
     EventHandler("hideunderrock", function(inst)
         local rock = inst.myrock
-        if not (inst.sg:HasStateTag("busy") or inst.components.health and inst.components.health:IsDead()) and rock and rock:IsValid() and rock.AnimState:IsCurrentAnimation("full") then
+        if not (inst.sg:HasStateTag("busy") or inst.components.health and inst.components.health:IsDead())
+            and rock and rock:IsValid() and rock.AnimState:IsCurrentAnimation("full") then
             inst.sg:GoToState("hide_pre")
         end
     end),
@@ -101,7 +103,7 @@ local events=
     EventHandler("death", function(inst) inst.sg:GoToState("death") end),
     CommonHandlers.OnSleep(),
     CommonHandlers.OnFreeze(),
-    EventHandler("locomote", function(inst) 
+    EventHandler("locomote", function(inst)
         if not inst.sg:HasStateTag("busy") then
             local is_moving = inst.sg:HasStateTag("moving")
             local wants_to_move = inst.components.locomotor:WantsToMoveForward()
@@ -159,7 +161,7 @@ local states =
             TimeEvent(3*FRAMES, function(inst) inst.SoundEmitter:PlaySound("UCSounds/Scorpion/walk") end),
             --TimeEvent(3*FRAMES, function(inst) inst.SoundEmitter:PlaySound("UCSounds/Scorpion/mumble") end), -- Crab sounds please?
         },
-        
+
         events =
         {
             EventHandler("animover", function(inst)
@@ -485,6 +487,7 @@ local states =
         onenter = function(inst)
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("hit")
+            CommonHandlers.UpdateHitRecoveryDelay(inst)
         end,
 
         events =
