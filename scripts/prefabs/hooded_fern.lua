@@ -310,12 +310,12 @@ local function BeginAphidStorm(inst,target)
 end
 
 local function onnear(inst, target)
-    if inst.components.pickable and inst.components.pickable:CanBePicked() and not inst.BrushingTest and target and target.components.health ~= nil then
-        if not (WearingThicketResist(target) or PrickAdept(target) or table.contains(UM_CONFIG.NO_THICKET_APHIDS,target.prefab)) then
+    if inst.components.pickable and inst.components.pickable:CanBePicked() and not inst.BrushingTest and target then
+        if not (WearingThicketResist(target) or PrickAdept(target) or table.contains(TUNING.DSTU.NO_THICKET_APHIDS, target.prefab)) then
             local chance_aphids = GetChanceAphidsWithWorldAge(TheWorld.state.cycles) * .01
             if math.random() > chance_aphids and not TheWorld.state.iswinter then
                 if not IsIslandWorld() then
-                    BeginAphidStorm(inst,target)
+                    BeginAphidStorm(inst, target)
                 else
                     SpawnPrefab("snake").Transform:SetPosition(inst.Transform:GetWorldPosition())
                 end
