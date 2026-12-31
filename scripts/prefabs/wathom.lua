@@ -80,7 +80,11 @@ local function UpdateCarnage(inst,killed)
     end
 end
 
-local function ToggleUndeathState(inst, toggle,fake)
+local function ToggleUndeathState(inst, toggle, stats)
+    if inst.components.timer and inst.components.timer:TimerExists("shadowwathomcooldown") then
+        return false
+    end
+
     if toggle then
         if not inst:HasTag("playerghost") then
             inst.AnimState:SetBuild("wathom_shadow")
@@ -106,6 +110,11 @@ local function ToggleUndeathState(inst, toggle,fake)
                 SpawnPrefab("cane_ancient_fx").Transform:SetPosition(x + xoffset, y, z + zoffset)
             end
         end)
+        if stats then
+            inst.components.health:SetCurrentHealth(1)
+            inst.components.health:ForceUpdateHUD()
+            inst:AddTag("deathamp")
+        end
     else
         if inst.helpimleaking ~= nil then
             inst.helpimleaking:Cancel()
@@ -116,6 +125,7 @@ local function ToggleUndeathState(inst, toggle,fake)
         inst:ListenForEvent("animqueueover", TurnOffShadowForm)
         --end
     end
+    return true
 end
 
 local function HealingGlutton(inst)
@@ -125,8 +135,8 @@ local function HealingGlutton(inst)
         if current < health.maxhealth then
             local hunger_mod = 8
             if current == health:GetMaxWithPenalty() then
-                health:DeltaPenalty(-1/TUNING.WATHOM_HEALTH) 
-                hunger_mod = 2 + hunger_mod        
+                health:DeltaPenalty(-1/TUNING.WATHOM_HEALTH)
+                hunger_mod = 2 + hunger_mod
             end
             health:DoDelta(1)
             if not inst.wathom_is_hungy_active then
@@ -139,7 +149,7 @@ local function HealingGlutton(inst)
                 inst.wathom_is_hungy_active = nil
                 inst.components.hunger.burnratemodifiers:RemoveModifier(inst)
                 inst.components.hunger.burnratemodifiers:SetModifier(inst, 6)
-            end       
+            end
         end
     end
 end
@@ -187,7 +197,7 @@ local function UnAmp(inst)
         inst:RemoveEventCallback("hungerdelta",NewAmpHungy)
     end
     inst.components.hunger.burnratemodifiers:RemoveModifier(inst)
-    
+
     inst:RemoveTag("amped") -- Party's over.
     inst.components.combat.attackrange = 2
     inst.AmpDamageTakenModifier = UM_CONFIG.WATHOM_AMPED_VULNERABILITY
@@ -218,7 +228,7 @@ local function UnAmp(inst)
     if HasSkill(inst,"rampage_4") then
         UpdateCarnage(inst,false)
     end 
-    
+
     -- Cancel Regeneration from devour_4
     if inst.devour_regen then
         inst.devour_regen:Cancel()
@@ -257,11 +267,9 @@ local function Amp(inst)
 
         inst.SoundEmitter:PlaySound("wathomcustomvoice/wathomvoiceevent/ampedbark")
         inst.components.combat.attackrange = 7 -- These values are for when Wathom's at 100 Adrenaline, so he should be Amping Up right now.
-        
+
         inst:AddTag("amped")
         inst.components.adrenaline:SetAmped(true)
-        
-
 
         -- Periodic FX
         inst.helpimleaking = inst:DoPeriodicTask(0.33, function(inst)
@@ -296,7 +304,7 @@ local function Amp(inst)
             inst:DoTaskInTime(1, function() inst.components.health.invincible = false end)
         end
         ]]
-        
+
         --AfterImage FX for hyper amp
         if HasSkill(inst,"hyper_4") then
             inst.afterImages = inst:DoPeriodicTask(0.5,function(inst)
@@ -333,7 +341,7 @@ local magic_armor = {"armor_sanity","armorslurper","amulet","blueamulet","purple
 
 local artifact_hands = {"ruins_bat","multitool_axe_pickaxe","orangestaff","yellowstaff"}
 local artifact_armor = {"armorruins","orangeamulet","yellowamulet"}
-local artifact_helmets = {"ruinshat"} 
+local artifact_helmets = {"ruinshat"}
 
 local function SapTask(inst)
     local hands = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
@@ -353,7 +361,7 @@ local function SapTask(inst)
                 if chest.components.armor and chest.components.armor:GetPercent() < 1 then
                     local maxfuel = chest.components.armor.maxcondition
                     chest.components.armor:Repair(0.005*maxfuel)
-                end    
+                end
             end
         end
         for i,v in ipairs(magic_hands) do
@@ -367,7 +375,7 @@ local function SapTask(inst)
                     hands.components.finiteuses:Use(-0.005*maxuses)
                 end
             end
-        end        
+        end
         -- for i,v in ipairs(magic_helmets) do
             -- if v == hat then
                 -- if hat.components.fueled and hat.components.fueled:GetPercent() < 1 then
@@ -384,7 +392,7 @@ local function SapTask(inst)
                 -- end    
             -- end
         -- end            
-    end    
+    end
     if HasSkill(inst,"wathom_artifacts") and inst:HasTag("amped") then
         for i,v in ipairs(artifact_armor) do
             if chest and v == chest.prefab then
@@ -399,7 +407,7 @@ local function SapTask(inst)
                 if chest.components.armor and chest.components.armor:GetPercent() < 1 then
                     local maxfuel = chest.components.armor.maxcondition
                     chest.components.armor:Repair(0.005*maxfuel)
-                end    
+                end
             end
         end
         for i,v in ipairs(artifact_hands) do
@@ -413,7 +421,7 @@ local function SapTask(inst)
                     hands.components.finiteuses:Use(-0.005*maxuses)
                 end
             end
-        end        
+        end
         for i,v in ipairs(artifact_helmets) do
             if hat and v == hat.prefab then
                 if hat.components.fueled and hat.components.fueled:GetPercent() < 1 then
@@ -427,11 +435,10 @@ local function SapTask(inst)
                 if hat.components.armor and hat.components.armor:GetPercent() < 1 then
                     local maxfuel = hat.components.armor.maxcondition
                     hat.components.armor:Repair(0.005*maxfuel)
-                end    
+                end
             end
-        end            
-    end    
-    
+        end
+    end
 end
 
 local function FindSpeed(inst)
@@ -440,12 +447,12 @@ local function FindSpeed(inst)
 
     local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY)
     local equipbody = item and item.components.equippable
- 
+
     local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
     local equiphat = item and item.components.equippable
 
     return (equiphands and equiphands.walkspeedmult and equiphands.walkspeedmult > 1) or
-        (equipbody and equipbody.walkspeedmult and equipbody.walkspeedmult > 1) or 
+        (equipbody and equipbody.walkspeedmult and equipbody.walkspeedmult > 1) or
     (equiphat and equiphat.walkspeedmult and equiphat.walkspeedmult > 1)
 end
 
@@ -472,7 +479,6 @@ local function AmpTimer(inst)
         end
     end
 
-
     local AmpLevel = inst.components.adrenaline:GetPercent()
     local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
     --range updates
@@ -487,7 +493,6 @@ local function AmpTimer(inst)
 end
 
 local function OnKilledFunction(inst,target) -- Target has passed a nil check
-    
     -- Rampage 1 Will allow you to gain adrenaline based upon the kill health
     if HasSkill(inst,"rampage_1") then
         local maxhealth = target.components.health.maxhealth
@@ -542,11 +547,10 @@ local CANT_TAGS = {"player", "companion", "abigail", "shadowminion", "playerghos
     "hiding", "notarget", "noattack", "flight"} -- shadowcreatures should probably get hit by this... allies though, maybe not.
 
 local function EmpoweredDamage(inst,target)
-     
     local regular = false
     local planar = false
     local x, y, z = target.Transform:GetWorldPosition()
-    
+
     if inst.num_nightmare_hits > 0 then 
         local fx1 = SpawnPrefab("wanda_attack_pocketwatch_old_fx")
         fx1.Transform:SetPosition(x,y,z)   
@@ -565,7 +569,7 @@ local function EmpoweredDamage(inst,target)
     end
 
     SetEmpoweredFx(inst)
-    
+
     local ents = TheSim:FindEntities(x, y, z, 2, MUST_TAGS, CANT_TAGS)
     for i, v in ipairs(ents) do
         if inst.components.combat:CanTarget(v) and not inst.components.combat:IsAlly(v) then
@@ -645,7 +649,7 @@ local function ShouldThreshBurst(inst,amount,prev_amount)
         burst_fx.Transform:SetScale(scale,scale,scale)
         --burst_fx:ListenForEvent("animover")
         --burst_fx:Remove()
-        
+
         local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
         if item then
             if item.prefab == "shadow_battleaxe" then
@@ -787,31 +791,31 @@ local function WathomEnterDark(inst)
 end]]
 
 local function CheckLight(inst)
-    if inst:IsInLight() then
+    local x, y, z = inst.Transform:GetWorldPosition()
+    if TheWorld.state.isnight and not TheWorld.state.isfullmoon and TheSim:GetLightAtPoint(x, y, z) <= .9 then
+        if inst.updatewathomvisiontask then
+            inst.updatewathomvisiontask:Cancel()
+            inst.updatewathomvisiontask = nil
+        end
+        --print(NIGHTVISION_CCS, UM_CLIENT_CONFIG.WATHOM_NIGHTVISON, NIGHTVISION_CCS[UM_CLIENT_CONFIG.WATHOM_NIGHTVISON])
+        inst.components.playervision:SetCustomCCTable(NIGHTVISION_CCS[UM_CLIENT_CONFIG.WATHOM_NIGHTVISON])
+        inst.components.playervision:ForceNightVision(true)
+        if TheWorld.ismastersim then
+            inst:AddTag("WathomInDark")
+        end
+    else
         if not inst.updatewathomvisiontask then
             inst.updatewathomvisiontask = inst:DoTaskInTime(2, function()
                 inst.components.playervision:SetCustomCCTable(nil)
                 inst.components.playervision:ForceNightVision(false)
-                inst:RemoveTag("WathomInDark")
-
-                if inst.updatewathomvisiontask ~= nil then
-                    inst.updatewathomvisiontask:Cancel()
+                if TheWorld.ismastersim then
+                    inst:RemoveTag("WathomInDark")
                 end
+                inst.updatewathomvisiontask = nil
             end)
         end
-    else
-        if inst.updatewathomvisiontask then
-            inst.updatewathomvisiontask:Cancel()
-        end
-
-        inst.updatewathomvisiontask = nil
-        --print(NIGHTVISION_CCS, UM_CONFIG.WATHOM_NIGHTVISON_CC, NIGHTVISION_CCS[UM_CONFIG.WATHOM_NIGHTVISON_CC])
-        inst.components.playervision:SetCustomCCTable(NIGHTVISION_CCS[UM_CONFIG.WATHOM_NIGHTVISON_CC])
-        inst.components.playervision:ForceNightVision(true)
-        inst:AddTag("WathomInDark")
     end
 end
-
 
 -- Boss Saving/Loading Mechanics
 local function SaveHealthAndHunger(inst,data)
@@ -820,6 +824,7 @@ local function SaveHealthAndHunger(inst,data)
 
     data.health_current = inst.components.health.currenthealth
     data.health_max = inst.components.health.maxhealth
+
     return data
 end
 
@@ -831,10 +836,7 @@ local function LoadHealthAndHunger(inst,data)
         inst.components.health.currenthealth = data.health_current
         inst.components.health.maxhealth = data.health_max
     end
-
 end
-
-
 
 -- When loading or spawning the character
 local function onload(inst, data)
@@ -876,8 +878,6 @@ local function onload(inst, data)
     end
 end
 
-
-
 local function CheckForCaneRun(inst)
     local AmpLevel = inst.components.adrenaline:GetPercent()
     if inst:HasTag("amped") or AmpLevel >= (HasSkill(inst,"hyper_1") and 0.48 or 0.75) and
@@ -886,6 +886,22 @@ local function CheckForCaneRun(inst)
     elseif inst:HasTag("wathomrun") and not (inst:HasTag("amped") or AmpLevel >= (HasSkill(inst,"hyper_1") and 0.48 or 0.75)) or inst.components.rider and inst.components.rider:IsRiding() then
         inst:RemoveTag("wathomrun")
     end
+end
+
+local special_staves = {
+    "staff_lunarplant",
+    "icestaff",
+    "icestaff2",
+    "icestaff3",
+    "firestaff",
+    "king_cane"
+}
+
+local function ShouldNotRangeAttack(inst, data)
+    local item = data.weapon
+    local weapon = item and item.components.weapon
+    return not (inst.components.rider and inst.components.rider:IsRiding()) and inst:HasTag("wathom")
+        and weapon and weapon.projectile and table.contains(inst.um_special_staves, item.prefab) and item:HasTag("rangedweapon") and weapon
 end
 
 local function EquipChecks(inst)
@@ -916,7 +932,6 @@ local function UpdateAdrenaline(inst, data)
         SendModRPCToClient(GetClientModRPC("UncompromisingSurvival", "WathomAdrenalineStinger"), inst.userid, "wathom_breathe")
     end]]
 
-
     CheckForCaneRun(inst)
 
     if inst.components.rider and inst.components.rider:IsRiding() then
@@ -926,7 +941,7 @@ local function UpdateAdrenaline(inst, data)
     else
         inst.components.combat.attackrange = item and (4 + AmpLevel*3) or 2
     end
-    
+
     if AmpLevel <= 0 and inst:HasTag("amped") then
         UnAmp(inst)
     elseif AmpLevel >= 1 then
@@ -937,7 +952,6 @@ end
 local function CustomCombatDamage(inst, target, weapon, multiplier, mount)
     return mount and 1 or ((inst:HasTag("amped") and 4 or 2) + inst.carnage_multiplier)
 end
-
 
 local function Exclamationfy(string)
     if not ThePlayer or not ThePlayer:HasAnyTag("amped", "groggy") then
@@ -972,7 +986,12 @@ local function common_postinit(inst)
     inst:AddTag("playermonster")
     inst:AddTag("nightvision")
 
+    inst.counter_max = GLOBAL.net_shortint(inst.GUID, "counter_max", "counter_maxdirty")
+    inst.counter_current = GLOBAL.net_shortint(inst.GUID, "counter_current", "counter_currentdirty")
+
     inst.components.talker.mod_str_fn = Exclamationfy
+
+    inst.um_special_staves = special_staves
 
     inst.OnLoad = onload
     inst.OnNewSpawn = onload
@@ -1020,6 +1039,17 @@ local function WathomWarnsEarly(inst, threattype)
     inst.owner.components.talker:Say("Others can't hear, "..threattype.." is coming.")
 end
 
+local function redirect_to_adrenaline(inst, amount, overtime, cause, ignore_invincible, afflicter, ignore_absorb)
+    return inst.components.adrenaline and inst.components.adrenaline:OnTakeDamage(amount, overtime, cause, ignore_invincible, afflicter, ignore_absorb)
+end
+
+local function CanSleepInBagFn(wathom, bed)
+    if not wathom:HasAnyTag("amped", "deathamp") then
+        return true
+    else
+        return false, "ANNOUNCE_NOHUNGERSLEEP"
+    end
+end
 
 local function AttachEmpoweredHits(inst,pct,planar)
     if planar then
@@ -1062,7 +1092,6 @@ local function AttachRegenAdrenaline(inst,type)
         end
         inst.horror_regen = 120
     end
-
 end
 
 local function OnDeath(inst)
@@ -1074,8 +1103,9 @@ local function OnDeath(inst)
 end
 
 local ancients = {"ruinshat","yellowamulet","greenamulet","orangeamulet","yellowstaff","greenstaff","orangestaff","um_magnifier",
-"multitool_axe_pickaxe","armorruins","ruins_bat","ancient_amulet_red",
-"voidcloth_umbrella","saddle_shadow","voidcloth_scythe","beeswax_spray","shadow_battleaxe","voidcloth_boomerang","armor_voidcloth","voidclothhat"}
+    "multitool_axe_pickaxe","armorruins","ruins_bat","ancient_amulet_red", "voidcloth_umbrella","saddle_shadow","voidcloth_scythe",
+    "beeswax_spray","shadow_battleaxe","voidcloth_boomerang","armor_voidcloth","voidclothhat"}
+
 -- both ancient AND shadow planar
 local function IsAncientItem(item)
     for i,v in ipairs(ancients) do
@@ -1086,10 +1116,8 @@ local function IsAncientItem(item)
     return false
 end
 
-
 local magics = {"nightsword","armor_sanity","icestaff","firestaff","telestaff","armordreadstone","dreadstonehat","um_magnifier_purplegem",
-"batbat","um_ice_sicle","um_hat_pepperdragon","antlionhat","amulet","blueamulet","purpleamulet","onemanband","um_feather_totem","panflute"}
-
+    "batbat","um_ice_sicle","um_hat_pepperdragon","antlionhat","amulet","blueamulet","purpleamulet","onemanband","um_feather_totem","panflute"}
 
 local function IsMagicItem(item)
     for i,v in ipairs(magics) do
@@ -1127,9 +1155,6 @@ local function Artifice(inst,data)
         if augmented == true then
             inst.components.adrenaline:SetPercent(0)
         end
-
-
-
     end
 end
 
@@ -1148,7 +1173,6 @@ end
 
 -- This initializes for the server only. Components are added here.
 local function master_postinit(inst)
-
     inst.adrenalinecheck = 0 -- I have no idea what this does. It's left over from SCP-049.
 
     -- Set starting inventory
@@ -1163,24 +1187,23 @@ local function master_postinit(inst)
         inst.components.eater:SetDiet({FOODGROUP.OMNI}, {FOODTYPE.MEAT, FOODTYPE.GOODIES})
         inst.components.eater:SetCanEatRawMeat(true) -- Comment out when we want to invert insanity.
     end
-    if UM_CONFIG.BONESTEW == "bone_appetit" then
-        inst.components.foodaffinity:AddPrefabAffinity("um_kebab", 20)
-    else
-        inst.components.foodaffinity:AddPrefabAffinity("bonestew", 20)
-    end
+
+    inst.components.foodaffinity:AddPrefabAffinity(UM_CONFIG.BONESTEW_NERF == "bone_appetit" and "um_kebab" or "bonestew", 20)
     -- Stats
     inst.components.health:SetMaxHealth(TUNING.WATHOM_HEALTH)
+    inst.components.health.redirect = redirect_to_adrenaline
     inst.components.hunger:SetMax(TUNING.WATHOM_HUNGER)
     inst.components.sanity:SetMax(TUNING.WATHOM_SANITY)
 
-    --    inst.components.sanity.neg_aura_absorb = TUNING.ARMOR_HIVEHAT_SANITY_ABSORPTION -- Reverses insanity auras and reduces by 50%
+    inst.components.sleepingbaguser:SetCanSleepFn(CanSleepInBagFn)
+
+    --inst.components.sanity.neg_aura_absorb = TUNING.ARMOR_HIVEHAT_SANITY_ABSORPTION -- Reverses insanity auras and reduces by 50%
 
     -- Damage multiplier (In reality, Wathom won't deal double damage. The time it takes for him to attack is about twice as long as other characters.
     --inst.components.combat.damagemultiplier = 2
     inst.components.combat.customdamagemultfn = CustomCombatDamage
 
-    -- Hunger rate (optional)
-    inst.components.hunger.hungerrate = 1 * TUNING.WILSON_HUNGER_RATE
+    inst:AddComponent("adrenaline")
 
     -- Idle animation
     inst.customidleanim = "spooked"
@@ -1196,7 +1219,7 @@ local function master_postinit(inst)
     -- stuff relating to Wathom's adrenaline timer. This can most likely be optimized.
     inst:DoPeriodicTask(1.5, function() AmpTimer(inst) end)
     inst:DoPeriodicTask(1, function() SapTask(inst) end)
-    
+
     inst:ListenForEvent("onattackother", OnAttackOther)
     if TheWorld.ismastersim then
         inst:ListenForEvent("adrenalinedelta", UpdateAdrenaline)
@@ -1231,7 +1254,6 @@ local function master_postinit(inst)
 
     inst.components.sanity.night_drain_mult = 0
 
-
     local _onsave = inst.OnSave
     local function onsave(inst, data)
         if inst:HasTag("amped") then
@@ -1249,7 +1271,7 @@ local function master_postinit(inst)
         if #data.um_bosses_killed > 0 then
             data = SaveHealthAndHunger(inst,data)
         end
-    
+
         if _onsave ~= nil then
             return _onsave(inst, data)
         end
@@ -1261,6 +1283,7 @@ local function master_postinit(inst)
     inst.OnNewSpawn = onload
     inst.ToggleUndeathState = ToggleUndeathState
 
+    inst.UMShouldNotRangeAttack = ShouldNotRangeAttack
     inst.SetEmpoweredFx = SetEmpoweredFx
     inst.EmpoweredDamage = EmpoweredDamage
     inst.HealingGlutton = HealingGlutton
