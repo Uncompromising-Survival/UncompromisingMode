@@ -1,12 +1,9 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
-
--- AXE I believe I just added a nil check because it crashed once because debuffable was nil on the target being healed.
--- Another possibility is that this was removed in the current version of utw-beta, but I wouldn't know why that would be done.
+-----------------------------------------------------------------
 
 local function OnUse(inst, target)
-	if target.components.debuffable and target.components.health and not target.components.health:IsDead() then
+	if target.components.health and not target.components.health:IsDead() then
 		target:AddDebuff("confighealbuff_"..inst.prefab, "confighealbuff", {time = 10})
 	end
 end
