@@ -129,7 +129,7 @@ local function Init(inst)
 end
 
 local function TossVine(inst,target)
-    if target and target.components.health and not target.components.health:IsDead() and
+    if target and target:IsValid() and target.components.health and not target.components.health:IsDead() and
         inst and inst.components.health and not inst.components.health:IsDead() then -- Check the condition of both the canopeer and the thing it's sending this particular vine to attack
         local x,y,z = target.Transform:GetWorldPosition()
         local offset = FindWalkableOffset(Vector3(x, y, z), math.random() * PI2, 4 + math.random() * 4, 12 + math.random() * 4)
