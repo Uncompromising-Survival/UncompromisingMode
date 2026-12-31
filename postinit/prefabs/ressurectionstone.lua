@@ -1,34 +1,34 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 -- AXE The purpose of this postinit is to allow Chalky Bones HF trinket to "repair" a touch stone.
 -- Touch stones store player ids in touchstonetracker. This makes it look for the player's ID then remove it from that list,
 -- allowing for the player to use the touch stone again.
 
 local function OnActivateResurrection(inst, guy)
-	if math.random() < .69 and UM_CONFIG.DATES.APRIL_FOOLS then
-		SpawnPrefab("balloonparty_confetti_cloud").Transform:SetPosition(inst.Transform:GetWorldPosition())
-	end
+    if math.random() < .69 and UM_CONFIG.DATES.APRIL_FOOLS then
+        SpawnPrefab("balloonparty_confetti_cloud").Transform:SetPosition(inst.Transform:GetWorldPosition())
+    end
 end
 
 local function OnGetItemFromPlayer(inst, giver, item)
-	local id = inst:GetTouchStoneID()
-	table.remove(giver.components.touchstonetracker.used,id)
-	item:Remove()
-	inst.SoundEmitter:PlaySound("dontstarve/common/together/draw")
+    local id = inst:GetTouchStoneID()
+    table.remove(giver.components.touchstonetracker.used,id)
+    item:Remove()
+    inst.SoundEmitter:PlaySound("dontstarve/common/together/draw")
 
-	local x,y,z = inst.Transform:GetWorldPosition()
-	SpawnPrefab("small_puff").Transform:SetPosition(x+math.random(1,2),y,z)
-	SpawnPrefab("small_puff").Transform:SetPosition(x,y,z+math.random(1,2))
-	SpawnPrefab("small_puff").Transform:SetPosition(x-math.random(1,2),y,z)
+    local x,y,z = inst.Transform:GetWorldPosition()
+    SpawnPrefab("small_puff").Transform:SetPosition(x+math.random(1,2),y,z)
+    SpawnPrefab("small_puff").Transform:SetPosition(x,y,z+math.random(1,2))
+    SpawnPrefab("small_puff").Transform:SetPosition(x-math.random(1,2),y,z)
 end
 
 --[[local function OnRefuseItem(inst, giver, item)
-	-- Cannot
+    -- Cannot
 end]]
 
 local function GiverHasUsedMe(inst,giver)
-	return not giver:CanUseTouchStone(inst)
+    return not giver:CanUseTouchStone(inst)
 end
 
 local function AcceptTest(inst, item, giver)
@@ -36,13 +36,11 @@ local function AcceptTest(inst, item, giver)
 end
 
 env.AddPrefabPostInit("resurrectionstone", function(inst)
-	if not TheWorld.ismastersim then
-		return
-	end
+    if not TheWorld.ismastersim then return end
 
-	inst:ListenForEvent("activateresurrection", OnActivateResurrection) -- Add New max health recovery, this is not a penalty, you get your max health back via using touch stones (net zero)
+    inst:ListenForEvent("activateresurrection", OnActivateResurrection) -- Add New max health recovery, this is not a penalty, you get your max health back via using touch stones (net zero)
 
-	local trader = inst:AddComponent("trader")
+    local trader = inst:AddComponent("trader")
     trader:SetAbleToAcceptTest(AcceptTest)
     trader:SetAcceptTest(AcceptTest)
     trader:SetOnAccept(OnGetItemFromPlayer)
