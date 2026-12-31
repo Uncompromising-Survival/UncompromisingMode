@@ -145,8 +145,8 @@ local function OnWorkRock(inst,worker,workleft,numworks)
     end
 end
 
-local size_xz = {500,320,450}
-local size_y = {300,200,250}
+local size_xz = {5,3,5}
+local size_y = {3,2,3}
 local function InitRock(inst)
     if not inst.variant then
         inst.variant = math.random(0,2)
