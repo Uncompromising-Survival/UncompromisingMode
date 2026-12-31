@@ -371,7 +371,7 @@ return {
         },        
         {
           name = "",
-          type = "um_tentacle_rocks",
+          type = "um_tentacle_rocks_statue",
           shape = "rectangle",
           x = 320, -- This was in the middle of a 4 x 4, so it's 2 tiles right and up
           y = 276,
@@ -382,7 +382,7 @@ return {
         },
         {
           name = "",
-          type = "um_tentacle_rocks",
+          type = "um_tentacle_rocks_statue",
           shape = "rectangle",
           x = 236, -- This was in the middle of a 4 x 4, so it's 2 tiles right and up
           y = 276,
@@ -393,7 +393,7 @@ return {
         },
         {
           name = "",
-          type = "um_tentacle_rocks",
+          type = "um_tentacle_rocks_statue",
           shape = "rectangle",
           x = 266, -- This was in the middle of a 4 x 4, so it's 2 tiles right and up
           y = 76,
@@ -404,7 +404,7 @@ return {
         },
         {
           name = "",
-          type = "um_tentacle_rocks",
+          type = "um_tentacle_rocks_statue",
           shape = "rectangle",
           x = 126, -- This was in the middle of a 4 x 4, so it's 2 tiles right and up
           y = 266,
@@ -415,7 +415,7 @@ return {
         },
         {
           name = "",
-          type = "um_tentacle_rocks",
+          type = "um_tentacle_rocks_statue",
           shape = "rectangle",
           x = 110, -- This was in the middle of a 4 x 4, so it's 2 tiles right and up
           y = 320,
@@ -426,7 +426,7 @@ return {
         },
         {
           name = "",
-          type = "um_tentacle_rocks",
+          type = "um_tentacle_rocks_statue",
           shape = "rectangle",
           x = 300, -- This was in the middle of a 4 x 4, so it's 2 tiles right and up
           y = 146,
@@ -438,7 +438,7 @@ return {
 
         {
           name = "",
-          type = "um_tentacle_rocks",
+          type = "um_tentacle_rocks_statue",
           shape = "rectangle",
           x = 60, -- This was in the middle of a 4 x 4, so it's 2 tiles right and up
           y = 30,
@@ -449,7 +449,7 @@ return {
         },
         {
           name = "",
-          type = "um_tentacle_rocks",
+          type = "um_tentacle_rocks_statue",
           shape = "rectangle",
           x = 216, -- This was in the middle of a 4 x 4, so it's 2 tiles right and up
           y = 80,
@@ -460,7 +460,7 @@ return {
         },
         {
           name = "",
-          type = "um_tentacle_rocks",
+          type = "um_tentacle_rocks_statue",
           shape = "rectangle",
           x = 60, -- This was in the middle of a 4 x 4, so it's 2 tiles right and up
           y = 270,
