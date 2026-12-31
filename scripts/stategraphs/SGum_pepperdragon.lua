@@ -103,7 +103,7 @@ local function ShootFire(inst, total_flame)
             projectile.Transform:SetRotation(rot)
             projectile.speed = 15
             projectile.scale = 1 + math.random(0, 10) / 100 -- scale up sometimes.
-            projectile.damage = 3
+            projectile.damage = 4
             projectile.um_damager = inst
             if inst.coldfire then
                 projectile.chilly = true
@@ -114,6 +114,7 @@ local function ShootFire(inst, total_flame)
     end
 end
 
+local function DoSpecialAreaAttack(inst)
     local x,y,z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x,y,z,4,{"_combat","_health"},UMCommonFns.GHOSTLIKE_TAGS)
     for i,v in ipairs(ents) do
