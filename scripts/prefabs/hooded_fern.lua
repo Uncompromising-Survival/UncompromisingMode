@@ -294,9 +294,9 @@ local function GetNumAphidsWithWorldAge(age)
     return math.clamp(math.random(age / 10, age / 5), 4, 9) -- min 4, max 9 guaranteed around 90 days in. 25 days where number is always the same (4).
 end
 
-local function GetChanceAphidsWithWorldAge(age)
+--[[ocal function GetChanceAphidsWithWorldAge(age)
     return math.clamp(100-(age/6), 95, 99) -- max .95, min .85 achieved 90 days in. 30 days where chance is the same (.95).
-end
+end]]
 
 local function BeginAphidStorm(inst,target)
     local total_aphids = GetNumAphidsWithWorldAge(TheWorld.state.cycles)
