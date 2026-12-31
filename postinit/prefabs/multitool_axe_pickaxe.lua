@@ -9,11 +9,11 @@ local function Working(inst, data)
         end
 
 		-- AXE Wathom's hone ability allows expanding the size of this AOE work ring based upon adrenaline
-		local tool = owner.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-		local ID = owner.FindHoneID and tool and owner:FindHoneID(tool.prefab) -- Ask what it is incase someone changed it
+		local tool = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+		local ID = inst.FindHoneID and tool and inst:FindHoneID(tool.prefab) -- Ask what it is incase someone changed it
 		local scale = 0
-    	if ID and owner.hone_amounts[ID] >= owner.hone_tiers[2] then
-			scale = owner:HasTag("amped") and 1 or owner.components.adrenaline:GetPercent()
+    	if ID and inst.hone_amounts[ID] >= inst.hone_tiers[2] then
+			scale = inst:HasTag("amped") and 1 or inst.components.adrenaline:GetPercent()
 		end
 
         if data.target then
