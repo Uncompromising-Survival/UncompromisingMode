@@ -597,7 +597,7 @@ end
 --AddRecipe2("pact_armor_sanity", { Ingredient("nightmarefuel", 2) }, TECH.LOST, { builder_tag = "codexmantrareader", sg_state = "pact_armor_craft", image = "armor_sanity.tex" }, { "CHARACTER", "ARMOUR" })
 --AddRecipe2("pact_sword_sanity", { Ingredient("nightmarefuel", 2) }, TECH.LOST, { builder_tag = "codexmantrareader", sg_state = "pact_sword_craft", image = "nightsword.tex" }, { "CHARACTER", "WEAPONS" })
 
-AddRecipe2("um_astral_projector", { Ingredient("purplemooneye", 1), Ingredient("thulecite", 4), Ingredient("moonrocknugget", 4) }, TECH.LOST, {
+AddRecipe2("um_astral_projector", { Ingredient("purplemooneye", 1), Ingredient("thulecite", 4), Ingredient("moonrocknugget", 4), Ingredient("moon_tear", 1)}, TECH.LOST, {
     placer = "um_astral_projector_placer",
     testfn = function(pt, rot, builder)
         local x, y, z = pt:Get()
@@ -638,7 +638,9 @@ ChangeSortKey("beakbasher", "hambat", "WEAPONS", true)
 if UM_CONFIG.HOODEDFOREST then
     AddRecipe2("um_hat_leafwing", { Ingredient("um_leafwing", 2), Ingredient("um_moss", 4), Ingredient("log", 3) }, TECH.SCIENCE_TWO, nil, { "CLOTHING" })
     ChangeSortKey("um_hat_leafwing", "beehat", "CLOTHING", true)
-
+    
+    AddRecipe2("um_peertrap", {Ingredient("log", 1), Ingredient("rope", 1),Ingredient("um_peertendril", 1)}, TECH.SCIENCE_TWO, nil, { "WEAPONS" })
+    ChangeSortKey("um_peertrap", "trap_tooth", "WEAPONS", true)
 
     AddRecipe2("um_feather_totem", { Ingredient("boards", 3), Ingredient("um_moss", 4), Ingredient("woodpecker", 1) }, TECH.MAGIC_TWO, {}, { "RESTORATION", "MAGIC" })
     ChangeSortKey("um_feather_totem", "reviver", "RESTORATION", true)

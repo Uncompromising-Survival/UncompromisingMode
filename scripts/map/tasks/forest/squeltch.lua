@@ -15,6 +15,11 @@ AddRoomPreInit("Marsh", function(room)
         marsh_grass = function() return math.random(2, 6) end,
         marshmist = function() return math.random(4, 6) end
     }
+    -- AXE adjust the distribution of mushrooms. These are previously definined in vanilla, which is why I have to set the last to 0. 
+    -- They just don't generate normally because klei's terrain filter prevents it.
+	room.contents.distributeprefabs.red_mushroom = 0.5
+    room.contents.distributeprefabs.green_mushroom = 0.5
+    room.contents.distributeprefabs.blue_mushroom = 0
 end)
 
 AddRoomPreInit("SpiderMarsh", function(room)

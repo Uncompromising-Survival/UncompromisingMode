@@ -91,6 +91,9 @@ local function ShootFire(inst, total_flame)
         inst:DoTaskInTime(0 + math.random(1, 15) * FRAMES, function(inst)
             local x,y,z = inst.Transform:GetWorldPosition()
             local projectile = SpawnPrefab("um_fire_projectile")
+            if inst.coldfire then
+                projectile.chilly = true
+            end
             local rot = inst.Transform:GetRotation() 
             local degrand = 5
             local dx = 4 * math.sin((rot + 90 + degrand) * DEGREES)
@@ -108,6 +111,15 @@ local function ShootFire(inst, total_flame)
                 PoofNearby(inst)
             end
         end)
+    end
+end
+
+    local x,y,z = inst.Transform:GetWorldPosition()
+    local ents = TheSim:FindEntities(x,y,z,4,{"_combat","_health"},UMCommonFns.GHOSTLIKE_TAGS)
+    for i,v in ipairs(ents) do
+        if v:IsValid() and v.prefab ~= inst.prefab then -- Hit burrowed creatures
+            v.components.combat:GetAttacked(inst,150)
+        end
     end
 end
 
@@ -131,6 +143,7 @@ local events=
             else
                 inst.sg:GoToState("attack")
             end
+            
         end
     end),
     EventHandler("death", function(inst) inst.sg:GoToState("death") end),
@@ -154,7 +167,7 @@ local states=
             RemovePhysicsColliders(inst)
             inst.components.lootdropper:DropLoot(Vector3(inst.Transform:GetWorldPosition()))
         end,
-
+        
         timeline=
         {
             TimeEvent(20*FRAMES, function(inst) 
@@ -163,7 +176,7 @@ local states=
             end),
         },
     },
-
+                
     State{
         name = "idle",
         tags = {"idle", "canrotate"},
@@ -302,7 +315,7 @@ local states=
                 if inst.flamecount > inst.flamecount_total or (inst.components.combat and not inst.components.combat.target) then -- no target condition or after you're tired of breathing fire.
                     inst.sg:GoToState("flame_pst")
                 else
-                    inst.sg:GoToState("flame")
+                    inst.sg:GoToState("flame") 
                 end
             end),
         },
@@ -324,12 +337,12 @@ local states=
         {
             TimeEvent(8*FRAMES, function(inst) 
                 inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/bearger/step_stomp")
-                inst.SoundEmitter:PlaySound("dontstarve/creatures/together/toad_stool/roar")
+                inst.SoundEmitter:PlaySound("dontstarve/creatures/together/toad_stool/roar") 
                 PoofMouthFire(inst)
             end),
             TimeEvent(14*FRAMES, function(inst) 
                 inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/bearger/step_stomp")
-                inst.SoundEmitter:PlaySound("dontstarve/creatures/together/toad_stool/roar")
+                inst.SoundEmitter:PlaySound("dontstarve/creatures/together/toad_stool/roar") 
                 PoofMouthFire(inst)
             end),
         },
@@ -381,6 +394,7 @@ local states=
             end),
         },
     },
+
 
     State{
         name = "gohome",
@@ -435,8 +449,6 @@ local states=
             inst.components.combat:StartAttack()
             inst.components.locomotor:StopMoving()
             inst.AnimState:PlayAnimation("pound", false)
-            inst.components.combat:SetAreaDamage(4, 1)
-            inst.components.combat:SetDefaultDamage(225) -- AXE He's being killed by worms AAAA
         end,
 
         timeline=
@@ -447,21 +459,18 @@ local states=
                 SpawnPrefab("ground_chunks_breaking").Transform:SetPosition(inst.Transform:GetWorldPosition())
                 SpawnPrefab("ground_chunks_breaking").Transform:SetPosition(inst.Transform:GetWorldPosition())
                 inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/bearger/groundpound")
-                inst.components.combat:DoAttack(inst.sg.statemem.target) 
                 local ring = SpawnPrefab("groundpoundring_fx")
                 ring.Transform:SetPosition(inst.Transform:GetWorldPosition())
                 ring.Transform:SetScale(.7, .7, .7)
                 TheWorld:PushEvent("ms_miniquake", { rad = 20, num = 20, duration = 2.5, target = inst })
                 BounceStuff(inst)
-                
+                DoSpecialAreaAttack(inst)
             end),
         },
 
         events =
         {
             EventHandler("animqueueover", function(inst)
-                inst.components.combat:SetAreaDamage()
-                inst.components.combat:SetDefaultDamage(75)
                 inst.sg:GoToState("idle")
             end),
         },

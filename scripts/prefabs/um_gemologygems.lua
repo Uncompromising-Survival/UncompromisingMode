@@ -187,10 +187,12 @@ local function MakeGem(gem, bank, build, anim, postfn)
 
         inst:AddComponent("inspectable")
 
+        --[[ -- AXE Don't work them anymore, trade them instead! (If we do gem dust in the future, it should probably be through the scrapper or something special instead)
         inst:AddComponent("workable")
         inst.components.workable:SetWorkAction(ACTIONS.HAMMER)
         inst.components.workable:SetWorkLeft(1)
         inst.components.workable:SetOnFinishCallback(OnWorked)
+        ]]
 
         inst:AddComponent("inventoryitem")
         inst:AddComponent("stackable")

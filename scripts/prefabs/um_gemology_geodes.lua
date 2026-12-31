@@ -11,6 +11,7 @@ local ruinsassets = { Asset("ANIM", "anim/um_geode_ruins.zip") }
 local sinksassets = { Asset("ANIM", "anim/um_geode_sink.zip") }
 local ventassets = { Asset("ANIM", "anim/um_geode_vent.zip") }
 local magmaassets = { Asset("ANIM", "anim/um_geode_magma.zip") }
+local tentacleassets = { Asset("ANIM", "anim/um_geode_tentacle.zip") }
 
 local loot_table = require("um_gemology_geode_defs")
 
@@ -161,6 +162,10 @@ local function magma()
     return geodemain("um_geode_magma")
 end
 
+local function tentacle()
+    return geodemain("um_geode_tentacle")
+end
+
 return Prefab("um_gemology_geode_red", mushred, mushredassets),
     Prefab("um_gemology_geode_green", mushgreen, mushgreenassets),
     Prefab("um_gemology_geode_blue", mushblue, mushblueassets),
@@ -171,4 +176,5 @@ return Prefab("um_gemology_geode_red", mushred, mushredassets),
     Prefab("um_gemology_geode_ruins", ruins, ruinsassets),
     Prefab("um_gemology_geode_sink", sink, sinksassets),
     Prefab("um_gemology_geode_vent", vent, ventassets),
-    Prefab("um_gemology_geode_magma", magma, magmaassets)
+    Prefab("um_gemology_geode_magma", magma, magmaassets),
+    Prefab("um_gemology_geode_tentacle", tentacle, tentacleassets)

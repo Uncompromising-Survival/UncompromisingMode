@@ -67,6 +67,7 @@ local function fn()
     inst:AddTag("hasplaguemask")
     inst:AddTag("goggles")
     inst:AddTag("donotautopick")
+    inst:AddTag("miasmaimmune") -- AXE We really need a common for gas masks now... I think I'll do that after the branch is available for the rest of you to check out.
 
     inst.Transform:SetScale(1.25, 1.25, 1.25)
 

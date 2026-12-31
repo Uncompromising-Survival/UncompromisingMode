@@ -135,8 +135,14 @@ if grottoConfig ~= "off" then
         keys_given = { KEYS.ARCHIVE },
         level_set_piece_blocker = true,
         room_choices = {
-            ["GrottoDarknessWorms"] = 6,
+            ["GrottoDarknessWorms"] = 2, -- repeated entries
+            ["GrottoWhirlpool"] = 1,
+            ["GrottoDarknessGlass"] = 2,
+            -- AXE Add the Himalaya room
+            ["Himalayas"] = 1,	
+            ["GrottoDarknessWorms"] = 1,
             ["GrottoDarknessTentacles"] = 1,
+            
         },
         background_room = "GrottoLightFlood",
         room_bg = WORLD_TILES.UM_GROTTO_LIGHTFLOODED,
@@ -162,6 +168,8 @@ if grottoConfig ~= "off" then
         end
     end)
 
+
+    local um_mush_required_prefabs = { "cave_exit_moon","um_moontear_core_base","um_grotto_whirlpool_exit"}
     AddTaskSetPreInitAny(function(tasksetdata)
         if tasksetdata.location ~= "cave" then
             return
@@ -171,10 +179,10 @@ if grottoConfig ~= "off" then
         table.insert(tasksetdata.tasks, "VeryFloodedGrotto")
         table.insert(tasksetdata.tasks, "DarkFloodedGrotto")
         if lunarCave then
-            if tasksetdata.required_prefabs ~= nil then
-                table.insert(tasksetdata.required_prefabs, "cave_exit_moon")
+            if tasksetdata.required_prefabs then
+                tasksetdata.required_prefabs = GLOBAL.JoinArrays(tasksetdata.required_prefabs,um_mush_required_prefabs) 
             else
-                tasksetdata.required_prefabs = { "cave_exit_moon" }
+                tasksetdata.required_prefabs = um_mush_required_prefabs
             end
         end
     end)

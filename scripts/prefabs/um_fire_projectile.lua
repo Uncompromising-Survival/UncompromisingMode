@@ -139,14 +139,17 @@ local function ShootFire(inst)
     end
     inst.scalemax = inst.scale
     BeginScaleUp(inst)
+
+    -- AXE Slow down the damage procs to once every 3 frames instead of once every frame
     if inst.chilly then
         SetupColdLight(inst)
-        inst:DoPeriodicTask(FRAMES, ChillSurroundings)
+        inst:DoPeriodicTask(3*FRAMES, ChillSurroundings)
     elseif inst.cursed then
         -- ADD CURSED
         -- What?
+        -- Cursed flames for Spazmatism - see Terraria
     else
-        inst:DoPeriodicTask(FRAMES, BurnSurroundings)
+        inst:DoPeriodicTask(3*FRAMES, BurnSurroundings)
     end
 end
 
@@ -177,6 +180,7 @@ local function fnfire()
         return inst
     end
 
+    inst.doer = nil
     inst.Light:Enable(false)
 
     inst.Physics:SetMass(1)
@@ -234,11 +238,11 @@ local function GenerateArcs(inst)
     local current_tile = TheWorld.Map:GetTileAtPoint(x,y,z)
     local flooded
     if current_tile == WORLD_TILES.UM_FLOODWATER or current_tile == WORLD_TILES.UM_FLOODWATER_GROTTO or current_tile == WORLD_TILES.UM_FLOODWATER_BROILING then
-        inst.lifetime = inst.lifetime - 1
+        inst.lifetime = inst.lifetime - 0.3 -- Longer projectile lifetime on flooded tiles
         flooded = true
     else
-        inst.lifetime = inst.lifetime - 0.7 -- Longer projectile lifetime on flooded tiles
-    end    
+        inst.lifetime = inst.lifetime - 0.7 
+    end	
 
     if inst.counter then -- AXE The purpose of this is to make this function only do the damage and search every 0.33 seconds, where the sparking fx generates every 0.167 seconds. Keeping only 1 DoTaskInTime for this function
         SpawnPrefab("electricchargedfx").Transform:SetPosition(inst.Transform:GetWorldPosition())
@@ -306,7 +310,7 @@ local function fnshock()
     inst.dont_hit_tags = JoinArrays(UMCommonFns.GHOSTLIKE_TAGS, {"INLIMBO", "notarget", "noattack", "invisible", "worm", "structure"})
     inst.shocked = {}
 
-    inst.speed = 10
+    inst.speed = 11
     inst.persists = false
 
     return inst

@@ -261,7 +261,9 @@ local function TryShockingTargets(inst)
     local ents = TheSim:FindEntities(x, y, z, 32, { "_combat" }, cant_target)
     for i, v in ipairs(ents) do
         if v:IsValid() then
-            shocking:ForceFacePoint(inst.components.combat.target:GetPosition())
+            if inst.components.combat.target and inst.components.combat.target:IsValid() then
+                shocking:ForceFacePoint(inst.components.combat.target:GetPosition())
+            end
             table.insert(inst.shock_targets, v)
             return
         end
@@ -291,6 +293,10 @@ end
 
 local preferred_rotations = { 0, PI / 6, -PI / 6 }
 local function TryDetermineShockPoint(inst)
+    if inst.sg:HasStateTag("busy") then
+        inst.components.timer:StartTimer("prepare_shock",1) -- Try again in a second
+        return
+    end
     if inst.components.combat and inst.components.combat.target then
         local point = inst.components.combat.target:GetPosition()
         local rot = inst.components.combat.target:GetRotation()
@@ -304,11 +310,14 @@ local function TryDetermineShockPoint(inst)
         if offset then
             inst.shocktargetpoint = Vector3(point.x + offset.x, 0, point.z + offset.z)
             inst.components.locomotor:SetExternalSpeedMultiplier(inst, "about_to_special_shock", 4)
-            inst:DoTaskInTime(3, function(inst)
+            inst:DoTaskInTime(3,function(inst) -- Give the worm 3 seconds to make it to it, if they don't then it's probably inaccessible
                 inst.components.locomotor:RemoveExternalSpeedMultiplier(inst, "about_to_special_shock")
+                if inst.shocktargetpoint then
+                    inst.shocktargetpoint = nil
+                end
             end)
 
-            local current_tile = TheWorld.Map:GetTileAtPoint(inst.Transform:GetWorldPosition())
+            local current_tile = TheWorld.Map:GetTileAtPoint(inst.Transform:GetWorldPosition()) 
             if current_tile == WORLD_TILES.UM_FLOODWATER or current_tile == WORLD_TILES.UM_FLOODWATER_GROTTO or current_tile == WORLD_TILES.UM_FLOODWATER_BROILING then
                 SpawnPrefab("splash_green").Transform:SetPosition(inst.Transform:GetWorldPosition())
             else
@@ -461,8 +470,9 @@ local function fn()
     inst:AddComponent("timer")
 
 
-    --inst:ListenForEvent("newcombattarget",TryBeginTimer)
-    --inst:ListenForEvent("timerdone",TryDetermineShockPoint)
+    inst:ListenForEvent("newcombattarget",TryBeginTimer)
+    inst:ListenForEvent("timerdone",TryDetermineShockPoint)
+    
     return inst
 end
 
@@ -470,5 +480,5 @@ local function onruinsrespawn(inst)
     inst.sg:GoToState("lure_enter")
 end
 
-return Prefab("shockworm", fn, assets, prefabs),
-    RuinsRespawner.Inst("shockworm", onruinsrespawn), RuinsRespawner.WorldGen("shockworm", onruinsrespawn)
+return Prefab("shockworm", fn, assets, prefabs)--,
+    --RuinsRespawner.Inst("shockworm", onruinsrespawn), RuinsRespawner.WorldGen("shockworm", onruinsrespawn)

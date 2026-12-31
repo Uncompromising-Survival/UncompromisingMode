@@ -525,6 +525,10 @@ TUNING.DSTU = {
     MAGMATILE_REFRESH_THRESHOLD = 25,
     MAGMATILE_DEFAULT_COOL_TIME = 30,
     MAGMATILE_ICE_STAFF_COOL_TIME = 120,
+
+    -- Canopeer
+    PEERTRAP_DAMAGE = 20,
+
 }
 
 -- [              DST Related Overrides              ]

@@ -27,6 +27,13 @@ local fx = {
             inst.AnimState:SetDeltaTimeMultiplier(.85)
         end,
     },
+    {
+        name = "um_rusk_bundle_unwrap",
+        bank = "macruskbundle",
+        build = "macruskbundle",
+        anim = "unwrap",
+        nofaced = true,
+    },
 }
 
 return fx

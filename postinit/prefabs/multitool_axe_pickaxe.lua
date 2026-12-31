@@ -8,7 +8,16 @@ local function Working(inst, data)
             inst:ShakeCamera(CAMERASHAKE.SIDE, .25, .02, .25)
         end
 
-        if data.target then
+		-- AXE Wathom's hone ability allows expanding the size of this AOE work ring based upon adrenaline
+		local tool = owner.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+		local ID = owner.FindHoneID and tool and owner.FindHoneID(owner,tool.prefab) -- Ask what it is incase someone changed it
+		local scale = 0
+    	if ID and owner.hone_amounts[ID] >= owner.hone_tiers[2] then
+			scale = owner:HasTag("amped") and 1 or owner.components.adrenaline:GetPercent()
+		end
+
+        local ents = TheSim:FindEntities(x, y, z, 4 + 4 * scale, nil, { "INLIMBO", "DIG_workable" }, { "CHOP_workable", "MINE_workable" })
+        if data.target ~= nil then
             local ring = SpawnPrefab("groundpoundring_fx")
             x, y, z = data.target.Transform:GetWorldPosition()
             ring.Transform:SetPosition(x, y, z)
@@ -23,7 +32,6 @@ local function Working(inst, data)
                 v.components.workable:WorkedBy(inst, 1)
             end
         end
-        inst.um_multitool_axe_pickaxe_aoe = nil
     end
 end
 

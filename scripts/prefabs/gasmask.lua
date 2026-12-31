@@ -75,6 +75,9 @@ local function fn()
     inst:AddTag("goggles")
     inst:AddTag("donotautopick")
 
+    -- AXE DST Uses this tag on items that provide immunity to miasma
+    inst:AddTag("miasmaimmune")
+    
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then

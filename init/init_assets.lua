@@ -443,6 +443,7 @@ local inventoryitems =
     "um_gemology_geode_sink",
     "um_gemology_geode_vent",
     "um_gemology_geode_magma",
+    "um_gemology_geode_tentacle",
 
     "um_flamethrower",
     "um_firecream",
@@ -464,6 +465,30 @@ local inventoryitems =
     "um_blueprinting_kit",
     "um_cookpot_wagstaff_lever",
     "um_cookpot_wagstaff_lever2",
+
+    -- AXE These new assets are for the new HF trinkets
+    "um_rubbleloot_rainometer",
+    "um_rubbleloot_thermometer",
+    "um_rubbleloot_bloodbag",
+    "um_rubbleloot_researchlab1",
+    "um_rubbleloot_researchlab2",
+    "um_rubbleloot_goldacorn",
+    "um_rubbleloot_petrifier",
+    "um_rubbleloot_garlicbraid",
+    "um_rubbleloot_bones",
+    "um_rubbleloot_rimeseed",
+    "um_rubbleloot_preservecan",
+    "um_rubbleloot_multitool",
+    "um_rubbleloot_pocketforge",
+    "um_rubbleloot_mrnoisy",
+
+    -- Canopeer related
+    "um_peertendril",
+    "um_peertrap",
+
+    -- McRusk
+    "um_rusk_bundle",
+    
     "um_feather_totem",
     "um_gem_repair_kit"
 }
@@ -557,7 +582,10 @@ local minimap_icons = {
     "um_hotspring",
     "um_feather_totem",
     "um_magmastone",
-    "um_magmastone_outcrop"
+    "um_magmastone_outcrop",
+    "moonpillar_icon",
+    "moontear_icon",
+    "um_rubbleicon"
 }
 
 for _, item in ipairs(inventoryitems) do
@@ -1027,6 +1055,7 @@ Assets = {
     Asset("ANIM", "anim/widow2_backup.zip"),
 
     Asset("ANIM", "anim/um_silken_bundle.zip"),
+    Asset("ANIM", "anim/macruskbundle.zip"),
 
     Asset("ANIM", "anim/sheeplet.zip"),
     Asset("ANIM", "anim/sheepletbomb.zip"),
@@ -1647,6 +1676,10 @@ Assets = {
 
     Asset("ANIM", "anim/ui_um_cookpot_wagstaff_1x4.zip"),
 
+    -- AXE Likewise some new GUI elements were required for the new HF trinkets
+    Asset("ANIM", "anim/ui_rubblecan_1x1.zip"),
+    Asset("ANIM", "anim/ui_rubbleforge_1x2.zip"),
+
     Asset("ATLAS", "images/wortox_lunar_stealer.xml"),
     Asset("IMAGE", "images/wortox_lunar_stealer.tex"),
 
@@ -1840,6 +1873,9 @@ Assets = {
     --Asset("SOUND", "sound/um_detonator_bank00.fsb"),
     Asset("SOUND", "sound/um_detonator_bank01.fsb"),
 
+    -- AXE A new sound was also added for one of the special HF trinkets: Mr Noisy.
+    Asset("SOUNDPACKAGE", "sound/um_mrnoisy.fev"),
+    Asset("SOUND", "sound/um_mrnoisy_bank00.fsb"),
 
 
 

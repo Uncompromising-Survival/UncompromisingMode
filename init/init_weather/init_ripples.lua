@@ -70,6 +70,14 @@ AddRipples("driftwood_tall", 1.5)
 AddRipples("rock1", 3.5, 1.5, 3.5)
 AddRipples("rock2", 3.5, 1.5, 3.5)
 AddRipples("skeleton", 2.25, 2, 2.25, .2)
+AddRipples("rock_moon", 2.5, 2.5, 1.5)
+
+--Incase the mushrooms somehow appear in floodwater in the underground swamp
+AddRipples("red_mushroom", 1, 1, 1)
+AddRipples("green_mushroom", 1, 1, 1)
+AddRipples("blue_mushroom", 1, 1, 1)
+
+AddRipples("um_mcrusk_signs", 1, 1, 1)
 
 -- Tuned Ripples on Creatures
 AddRipples("hound", 2, 1, 2)

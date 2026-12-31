@@ -65,7 +65,8 @@ local events=
         if inst.hiding and not inst.components.timer:TimerExists("startregenrock") then -- This shouldn't happen, but if it does!
             inst.sg:GoToState("hide_pst")
         else
-            if not (inst.sg:HasAnyStateTag("busy", "attack") and not inst.sg:HasStateTag("evade") or inst.components.health and inst.components.health:IsDead()) then
+            if (not (inst.sg:HasAnyStateTag("busy", "attack") and not inst.sg:HasStateTag("evade") or 
+                inst.components.health and inst.components.health:IsDead())) or CommonHandlers.HitRecoveryDelay(inst, nil, 3) then
                 inst.sg:GoToState("hit") -- can't attack during hit reaction
             end
         end
@@ -273,6 +274,8 @@ local states =
         onenter = function(inst, start_anim)
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("fuck", true)
+            inst.components.locomotor.walkspeed = 5
+            inst.components.locomotor.runspeed = 5
         end,
 
         events =
@@ -550,6 +553,8 @@ local states =
             --inst.Transform:SetNoFaced()
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("emerge_pop")
+            inst.components.locomotor.walkspeed = 3
+            inst.components.locomotor.runspeed = 3
         end,
 
         timeline =

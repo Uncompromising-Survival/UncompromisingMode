@@ -114,6 +114,7 @@ else
     --RegisterInventoryItemAtlas("images/inventoryimages/um_monsteregg_cooked.xml", "um_monsteregg_cooked.tex")
 end
 
+AddIngredientValues({ "foliage" }, { decoration = 1, foliage = 1 })
 AddIngredientValues({ "forgetmelots" }, { decoration = 1, foliage = 1 })
 AddIngredientValues({ "aphid" }, { insectoid = .5, meat = .5, monster = GLOBAL.TUNING.DSTU.MONSTER_MEAT_COOKED_MONSTER_VALUE, fat = .5, magic = .25 })
 AddIngredientValues({ "rabbit" }, { meat = .5 })

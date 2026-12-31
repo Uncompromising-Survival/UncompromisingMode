@@ -263,7 +263,7 @@ NAMES.GIANT_BLUEBERRY = "Boomberry"
 NAMES.BLUEBERRYPLANT = "Boomberry Plant"
 NAMES.BLUEBERRYFLOWER = "Boomberry Flower"
 NAMES.HOODEDTRAPDOOR = "Flat Stone"
-NAMES.HOODED_FERN = "Thicket"
+NAMES.HOODED_FERN = "Thicket" -- Gonna fix this in the great renaming, it will become UM_HOODED_THICKET or similar
 NAMES.FALLINGBEEHIVE = NAMES.BEEHIVE
 NAMES.FRUITBAT = "Fruit Bat"
 NAMES.PITCHERPLANT = "Pitcherplant"
@@ -820,7 +820,7 @@ NAMES.UM_MOSS = "Hooded Moss"
 
 NAMES.WATHGRITHR_SHIELD_DREADSTONE = "Dread Rönd"
 NAMES.UM_FERN_FOX = "Ferned Fox"
-NAMES.UM_FERN_FOX_DEN = "Fox Hole"
+NAMES.UM_FERN_FOX_DEN = "Fox Den"
 
 NAMES.UM_PEPPERDRAGON = "Capsidragon"
 NAMES.UM_PEPPERDRAGON_BLADDER = "Fire Bladder"
@@ -839,6 +839,7 @@ NAMES.UM_GEMOLOGY_GEODE_RUINS = "Junk Geode"
 NAMES.UM_GEMOLOGY_GEODE_VENT = "Pumice Geode"
 NAMES.UM_GEMOLOGY_GEODE_SINK = "Mossy Geode"
 NAMES.UM_GEMOLOGY_GEODE_MAGMA = "Molten Geode"
+NAMES.UM_GEMOLOGY_GEODE_TENTACLE = "Entombed Geode"
 
 NAMES.UM_BOOMBERRY_BOMB = "Boomberry Bomb"
 NAMES.UM_BOOMBERRYPIE = "Boomberry Pie"
@@ -883,3 +884,64 @@ NAMES.UM_BLUEPRINTING_KIT = "Blueprinting Kit"
 NAMES.UM_GEM_REPAIR_KIT = "Mending Kit"
 NAMES.UM_MAGMASTONE = "Magmatic Boulder"
 NAMES.UM_MAGMASTONE_OUTCROP = "Magmatic Outcrop"
+
+-- AXE These are all new names for the many prefabs that have been added, mainly pertaining to HF
+NAMES.UM_APHIDHOLE = "Aphid Barrow"
+NAMES.UM_LARGEFERN = "Hooded Fern" -- This is the old version of the fern.
+NAMES.UM_BLT = "Steamed Ham Sandwich"
+
+NAMES.UM_CANOPEER = "Canopeer"
+NAMES.UM_CANOPEERVINE = "Canopeer Vine"
+NAMES.UM_PEERTENDRIL = "Peering Husk"
+NAMES.UM_PEERTRAP = "Spinning Trap"
+NAMES.UM_HOODED_RUBBLE = "Crumbling Remains" -- Hooded rubble has many appearances, but mostly use the same prefab
+
+NAMES.UM_RUBBLELOOT_RAINOMETER = "Miniature Rain-o-meter"
+NAMES.UM_RUBBLELOOT_THERMOMETER = "Pocket Thermal Measurer"
+NAMES.UM_RUBBLELOOT_RESEARCHLAB1 = "Tiny Science Machine"
+NAMES.UM_RUBBLELOOT_RESEARCHLAB2 = "Small Alchemy Engine"
+NAMES.UM_RUBBLELOOT_BLOODBAG = "Blood bag"
+NAMES.UM_RUBBLELOOT_GOLDACORN = "Golden Acorn"
+NAMES.UM_RUBBLELOOT_PETRIFIER = "Petrifying Visage"
+NAMES.UM_RUBBLELOOT_GARLICBRAID = "Garlic Braid"
+NAMES.UM_RUBBLELOOT_BONES = "Chalky Bones"
+NAMES.UM_RUBBLELOOT_RIMESEED = "Rimeweed Seed"
+NAMES.UM_RUBBLELOOT_PRESERVECAN_EMPTY = "Empty Tin Can"
+NAMES.UM_RUBBLELOOT_PRESERVECAN_FULL = "Full Tin Can"
+NAMES.UM_RUBBLELOOT_MULTITOOL = "Tool Satchel"
+NAMES.UM_RUBBLELOOT_POCKETFORGE = "Mini Forging Kit"
+NAMES.UM_RUBBLELOOT_MRNOISY = "Mr Noisy"
+
+-- AXE These pertain to Himalaya
+NAMES.UM_MOONTEAR_CORE_BASE = "Lachrymal Font"
+NAMES.UM_MOONTEAR_CORE_STALACTITE = "Lachrymal Font"
+NAMES.UM_MOONTEAR_ROCK = "Hardy Moonglass"
+
+-- And the teleporter to the marble swamp
+NAMES.UM_GROTTO_WHIRLPOOL_EXIT = "Above-average Whirlpool"
+
+-- AXE These are for the marble swamp underground
+NAMES.UM_ROCKSWAMP_ROCK = "Marble Fragment"
+NAMES.UM_ROCKSWAMP_EGG = "Entombed Spider Den"
+NAMES.UM_ROCKSWAMP_MERM = "Entombed Merm"
+NAMES.UM_ROCKSWAMP_REEDS = "Entombed Reeds"
+NAMES.UM_ROCKSWAMP_PILLAR = "Stray Pillar"
+NAMES.UM_TENTACLE_ROCKS = "Entombed Tentacle"
+NAMES.UM_TENTACLE_ROCKS_STATUE = NAMES.UM_TENTACLE_ROCKS
+NAMES.UM_TENTACLE_ROCKS_SPIKE = "Rocky Spike"
+
+
+
+-- AXE These are some McRusk prefabs I snuck in
+NAMES.UM_MCRUSK_TROPHIES_GROUND = "Offputting Trophy"
+NAMES.UM_MCRUSK_TROPHIES_BARREL = "Familiar Trophy"
+NAMES.UM_MCRUSK_TROPHIES_SHELF = "Knick Knacks"
+NAMES.UM_MCRUSK_SCALE = "Iron Scale"
+NAMES.UM_RUSK_BUNDLE = "Rusk's Sack"
+NAMES.UM_MCRUSK_TOWNPORTAL = "Rusk's Deserter"
+NAMES.UM_MCRUSK_SIGNS = "Sign of Trade"
+NAMES.UM_MCRUSK = "MacRusk"
+NAMES.UM_CUDDLES = "Cuddles"
+
+
+

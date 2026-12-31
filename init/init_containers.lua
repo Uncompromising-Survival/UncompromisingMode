@@ -1002,20 +1002,99 @@ function containers.params.um_gemologyforge.widget.buttoninfo.validfn(inst)
     return inst.replica.container ~= nil and inst.replica.container:IsFull() and tool ~= nil and gem ~= nil
 end
 
-local ICEBOX_TWEAKS = UM_CONFIG.UM_ICEBOX_TWEAKS
-if ICEBOX_TWEAKS then
+containers.params.um_rusk_bundle = GLOBAL.deepcopy(containers.params.bundle)
+-- Portable Forge
+containers.params.um_rubbleloot_pocketforge = GLOBAL.deepcopy(containers.params.um_gemologyforge)
+containers.params.um_rubbleloot_pocketforge.widget.animbank = "ui_rubbleforge_1x2"
+containers.params.um_rubbleloot_pocketforge.widget.animbuild = containers.params.um_rubbleloot_pocketforge.widget.animbank
+
+
+modparams.um_rubbleloot_preservecan_container =
+{
+    widget =
+    {
+        slotpos =
+        {
+            Vector3(0, 16, 0),
+            --Vector3(0, -(64 + 32 + 8 + 4), 0),
+        },
+        slotbg =
+        {
+            { image = "inv_slot_morsel.tex" },
+        },
+        buttoninfo =
+        {
+            text = STRINGS.ACTIONS.WRAPBUNDLE,
+            position = Vector3(0, -50, 0),
+        },
+        animbank = "ui_rubblecan_1x1",
+        animbuild = "ui_rubblecan_1x1",
+        pos = Vector3(0, 0, 0),
+        side_align_tip = 160,
+    },
+    type = "chest",
+}
+
+modparams.um_rubbleloot_preservecan_container.itemtestfn = function(container, item, slot)
+    for i, v in ipairs(GLOBAL.FOODGROUP.OMNI.types) do
+        if item:HasAnyTag("fresh", "stale", "spoiled", "spice", "edible_" .. v) or cooking.IsCookingIngredient(item.prefab) then return true end
+    end
+end
+
+function modparams.um_rubbleloot_preservecan_container.widget.buttoninfo.fn(inst, doer)
+    if inst.components.container ~= nil then
+        GLOBAL.BufferedAction(doer, inst, ACTIONS.WRAPBUNDLE):Do()
+    elseif inst.replica.container ~= nil and not inst.replica.container:IsBusy() then
+        GLOBAL.SendRPCToServer(RPC.DoWidgetButtonAction, ACTIONS.WRAPBUNDLE.code, inst, ACTIONS.WRAPBUNDLE.mod_name)
+    end
+end
+
+function modparams.um_rubbleloot_preservecan_container.widget.buttoninfo.validfn(inst)
+    return inst.replica.container ~= nil and not inst.replica.container:IsEmpty() and not inst.replica.container:IsReadOnlyContainer()
+end
+
+local function CheckToolboxItemMultitool(container, item, slot)
+    return item:HasTag("tool") or item:HasTag("toolbox_item")
+end
+
+containers.params.um_rubbleloot_multitool =
+{
+    widget =
+    {
+        slotpos =
+        {
+            Vector3(64, 0, 0),
+            Vector3(0, 0, 0),
+            Vector3(-64, 0, 0),
+        },
+        slotbg =
+        {
+            { image = "wardrobe_tool_slot.tex", atlas = "images/wardrobe_tool_slot.xml" },
+            { image = "wardrobe_tool_slot.tex", atlas = "images/wardrobe_tool_slot.xml" },
+            { image = "wardrobe_tool_slot.tex", atlas = "images/wardrobe_tool_slot.xml" },
+        },
+        animbank = "ui_chest_3x1",
+        animbuild = "ui_chest_3x1",
+        pos = Vector3(0, 220, 0),
+        side_align_tip = 160,
+    },
+    type = "chest",
+    itemtestfn = CheckToolboxItemMultitool,
+}
+
+
+if UM_CONFIG.UM_ICEBOX_TWEAKS then
     containers.params.saltbox.lowpriorityselection = true
     containers.params.icebox.lowpriorityselection = true
     containers.params.treasurechest.lowpriorityselection = true
-end
+    local oldicebox = containers.params.icebox.itemtestfn
+    function containers.params.icebox.itemtestfn(container, item, slot, ...)
+        if cooking.IsCookingIngredient(item.prefab) and not item:HasTag("smallcreature") or item.replica.gem_enchantable ~= nil and item.replica.gem_enchantable:HasEnchantment("um_gemologybluegem2") then
+            return true
+        end
 
-local icebox_itemtestfn = containers.params.icebox.itemtestfn
-function containers.params.icebox.itemtestfn(container, item, slot, ...)
-    if ICEBOX_TWEAKS and cooking.IsCookingIngredient(item.prefab) and not item:HasTag("smallcreature") or item:HasTag("um_chilled") then
-        return true
+        return oldicebox(container, item, slot, ...)
     end
-
-    return icebox_itemtestfn(container, item, slot, ...)
 end
 
 containers.params.um_antlionstaff =

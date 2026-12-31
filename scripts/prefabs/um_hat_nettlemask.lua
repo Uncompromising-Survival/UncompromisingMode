@@ -70,11 +70,12 @@ local function fn()
 
     inst:AddTag("hat")
     inst:AddTag("goggles")
-    inst:AddTag("has_gasmask")
     inst:AddTag("show_spoilage")
     inst:AddTag("icebox_valid")
-
-    MakeInventoryFloatable(inst, "small", .2, .8)
+    inst:AddTag("has_gasmask")
+    inst:AddTag("miasmaimmune")
+    
+    MakeInventoryFloatable(inst, "small", 0.2, 0.80)
 
     inst.entity:SetPristine()
 
@@ -82,28 +83,31 @@ local function fn()
         return inst
     end
 
-    inst:AddComponent("inspectable")
-
     inst:AddComponent("inventoryitem")
 
-    local waterproofer = inst:AddComponent("waterproofer")
-    waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL / 2)
+    inst:AddComponent("inspectable")
 
-    local equippable = inst:AddComponent("equippable")
-    equippable.equipslot = EQUIPSLOTS.HEAD
-    equippable:SetOnEquip(OnEquip)
-    equippable:SetOnUnequip(OnUnequip)
-    equippable.dapperness = TUNING.CRAZINESS_SMALL -- It is not comfortable.
+    inst:AddComponent("equippable")
+    inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
+    inst.components.equippable:SetOnEquip(OnEquip)
+    inst.components.equippable:SetOnUnequip(OnUnequip)
+    inst.components.equippable.dapperness = TUNING.CRAZINESS_SMALL -- It is not comfortable.
 
-    local edible = inst:AddComponent("edible")
-    edible.foodtype = FOODTYPE.HORRIBLE
+    inst:AddComponent("edible")
+    inst.components.edible.foodtype = FOODTYPE.HORRIBLE
 
-    local perishable = inst:AddComponent("perishable")
-    perishable:SetPerishTime(TUNING.PERISH_TWO_DAY * 4)
-    perishable:StartPerishing()
-    perishable.onperishreplacement = "goldnugget"
+    inst:AddComponent("perishable")
+    inst.components.perishable:SetPerishTime(4 * TUNING.PERISH_TWO_DAY)
+    inst.components.perishable:StartPerishing()
+    inst.components.perishable.onperishreplacement = "goldnugget"
 
     MakeHauntableLaunch(inst)
+    --------------------------------------------------------------
+
+    -- AXE Nettle Mask now has a minor amount of waterproofing
+    inst:AddComponent("waterproofer")
+    inst.components.waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL / 2)
+
 
     return inst
 end

@@ -153,6 +153,7 @@ RECIPE_DESC.OAR_MONKEY = "Now you can do the monkey paddle."
 --
 RECIPE_DESC.UM_BOATBOTTLE = "Put away an entire boat for later use."
 RECIPE_DESC.UM_HAT_LEAFWING = "Embody the fleeting fruit bat."
+RECIPE_DESC.UM_PEERTRAP = "Wound tight to hack and slash for quite a while."
 RECIPE_DESC.SCRAP_MONOCLEHAT = "Explore the horizon."
 RECIPE_DESC.TURF_UM_HOTSPRING_GRASS = "A patch of steamy wet grass."
 RECIPE_DESC.TURF_UM_HOTSPRING_WHITEROCK = "The warm white rocky floor of the Broiling Hills."
@@ -1215,3 +1216,30 @@ STRINGS.MINERAL_LOGBOOK = {
     EFFECTS = "Effects",
     GEMS = "Gems",
 }
+
+-- AXE Wathom's Hone ability can be used with the shadow maul to make it feed off your adrenaline
+-- after you've honed it for a bit. I've tried to make the quotes reflect it.
+STRINGS.SHADOW_BATTLEAXE_TALK.overtime_wathomhone_l2 =
+    {
+        "Fff.. illed..",
+        "Ss... at... ..ed",
+    }
+
+STRINGS.SHADOW_BATTLEAXE_TALK.overtime_wathomhone_l3 = -- And level 4 too!
+    {
+        "Your umbral well almost makes me forget murder.",
+        "You may satisfy my hunger. But we could have more.",
+        "It is unorthodox for me to devour my wielder",
+        "Tasty.",
+        "What are you waiting for, wielder?",
+        "My form will hunger eventually.",
+        "Don't you hunger for bloodshed?",
+        "Boundless shadows, why not use them to rule?",
+    }
+    
+STRINGS.SHADOW_BATTLEAXE_TALK.overtime_wathomhone_l4 =
+    {
+        "It's been a journey.",
+        "Sated in some ways, starving in others.",
+        "After all this, you still choose for me to devour you?",
+    }

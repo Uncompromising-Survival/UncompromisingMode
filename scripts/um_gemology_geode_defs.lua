@@ -178,6 +178,23 @@ GEODE_LOOT_TABLE = {
             um_fyrite = 0.5,
         },
     },
+    ["um_gemology_geode_tentacle"] =
+    {
+        notgemloot = {
+            rocks = 2,
+            marble = 1,
+            flint = 1,
+            boneshard = 1,
+        },
+        gemloot = {
+            um_gemologypurplegem2 = 2,
+            um_gemologyredgem2 = 1,
+            um_gemologybluegem2 = 1,
+            redgem = 0.2,
+            bluegem = 0.2,
+            purplegem = 0.4,
+        },
+    },
 }
 function GetGeodeSourcesFromGem(gem_name)
     local sources = {}

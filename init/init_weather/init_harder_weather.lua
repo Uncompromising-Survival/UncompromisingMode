@@ -59,6 +59,8 @@ env.AddPrefabPostInit("cave", function(inst)
     end
     inst:AddComponent("um_guano_rain")
     inst:AddComponent("um_tilelogger")
+    inst:AddComponent("um_mcrusk_manager")
+    
     --inst:AddComponent("um_tentacle_repopulator") -- Causes lag, needs to be looked into. See postinit/prefabs/forest.lua for another version.
     --inst:AddComponent("um_poofshroom_repopulator")
     -- if TUNING.DSTU.CAVECLOPS then

@@ -60,10 +60,9 @@ local function fn()
     inst.AnimState:PlayAnimation("anim")
 
     inst:AddTag("hat")
-    inst:AddTag("show_spoilage")
-    inst:AddTag("icebox_valid")
-
-    MakeInventoryFloatable(inst, "small", .2, .8)
+    inst:AddTag("donotautopick")
+	
+    MakeInventoryFloatable(inst, "small", 0.2, 0.80)
 
     inst.entity:SetPristine()
 
@@ -71,36 +70,36 @@ local function fn()
         return inst
     end
 
-    inst:AddComponent("inspectable")
-
     inst:AddComponent("inventoryitem")
 
-    local waterproofer = inst:AddComponent("waterproofer")
-    waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL)
+    inst:AddComponent("inspectable")
 
-    local fuel = inst:AddComponent("fuel")
-    fuel.fuelvalue = TUNING.LARGE_FUEL
+    inst:AddComponent("equippable")
+    inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
+    inst.components.equippable:SetOnEquip(OnEquip)
+    inst.components.equippable:SetOnUnequip(OnUnequip)
+	inst.components.equippable.walkspeedmult = 1.15
+
+    inst:AddComponent("fueled")
+    inst.components.fueled.fueltype = FUELTYPE.USAGE
+    inst.components.fueled:InitializeFuelLevel(3 * TUNING.PERISH_TWO_DAY)
+    inst.components.fueled:SetDepletedFn(function(inst) inst:Remove() end)
+    inst.components.fueled.no_sewing = true
+
+    inst:AddComponent("fuel")
+    inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL
 
     MakeSmallBurnable(inst, TUNING.SMALL_BURNTIME)
     MakeSmallPropagator(inst)
 
-    local equippable = inst:AddComponent("equippable")
-    equippable.equipslot = EQUIPSLOTS.HEAD
-    equippable:SetOnEquip(OnEquip)
-    equippable:SetOnUnequip(OnUnequip)
-	equippable.walkspeedmult = 1.15
-
-    local perishable = inst:AddComponent("perishable")
-    perishable:SetPerishTime(TUNING.PERISH_TWO_DAY * 3)
-    perishable:StartPerishing()
-    perishable.onperishreplacement = "spoiled_food"
-
-    local forcecompostable = inst:AddComponent("forcecompostable")
-    forcecompostable.green = true
+    inst:AddComponent("waterproofer")
+    inst.components.waterproofer:SetEffectiveness(TUNING.WATERPROOFNESS_SMALL)
 
     MakeHauntableLaunch(inst)
+    --------------------------------------------------------------
 
     return inst
 end
+
 
 return Prefab("um_hat_leafwing", fn, assets)

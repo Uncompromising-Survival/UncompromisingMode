@@ -797,6 +797,22 @@ local um_preparedfoods =
         card_def = { ingredients = { { "giant_blueberry", 1 }, { "giant_blueberry", 1 }, { "giant_blueberry", 1 } } },
         oneatenfn = BoomPieGo,
     },
+    um_blt =
+    {
+        test = function(cooker, names, tags) return (names.meat) and (names.tomato or names.tomato_cooked) and names.foliage and (tags.veggie and tags.veggie >= 1.5) end, -- 1 Bacon (Raw), 1 Tomato, 1 Fern, and a requirement of 1.5 veg
+        hunger = 37.5,
+        health = 40,
+        sanity = 15,
+        priority = 30,
+        weight = 1,
+        cooktime = 2,
+        foodtype = FOODTYPE.MEAT,
+        perishtime = 4 * TUNING.PERISH_TWO_DAY, -- 8 day spoiltime instead of 6 day, since it's a bit more expensive
+        floater = { "med", .05, .65 },
+        oneat_desc = STRINGS.UI.COOKBOOK.UM_BOOMBERRYPIE,
+        card_def = { ingredients = { { "meat", 1 }, { "tomato", 1 }, { "foliage", 1 } } },
+        oneatenfn = BoomPieGo,
+    },
 }
 
 

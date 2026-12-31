@@ -431,21 +431,34 @@ local function GetTileForHoodedForest(noise)
     return WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK
 end
 
+
+-- AXE Tuning of the noise values
 local function GetTileForHoodedForestSparse(noise)
-    if noise < 0.6 then
+    if noise < 0.5 then
         return WORLD_TILES.HOODEDFOREST_FOLIAGE
     end
     return WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK
 end
 
 local function GetTileForRockyHoodedForest(noise)
-    if noise < 0.4 then
+    if noise < 0.8 then
         return WORLD_TILES.ROCKY
     end
-    if noise < 0.5 then
-        return WORLD_TILES.HOODEDFOREST_FOLIAGE
+    return WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK
+end
+
+local function GetTileForSavannaHoodedForest(noise)
+    if noise < 0.6 then
+        return WORLD_TILES.SAVANNA
     end
     return WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK
+end
+
+local function GetTileForMuddyHoodedForest(noise)
+    if noise < 0.4 then
+        return WORLD_TILES.MUD
+    end
+    return WORLD_TILES.HOODEDFOREST
 end
 
 local function GetTileForHotspringIA(noise)
@@ -504,8 +517,10 @@ end
 local function GetTileForGrottoPatchy(noise)
     if noise < 0.4 then
         return WORLD_TILES.UM_FLOODWATER_GROTTO
+    elseif noise < 0.7 then
+        return WORLD_TILES.PEBBLEBEACH
     end
-    return WORLD_TILES.PEBBLEBEACH
+    return WORLD_TILES.METEOR
 end
 
 local function GetTileForGrottoFloodLight(noise)
@@ -529,9 +544,45 @@ end
 local function GetTileForGrottoFloodHeavySandy(noise)
     if noise < 0.6 then
         return WORLD_TILES.UM_FLOODWATER_GROTTO
+    elseif noise < 0.9 then
+        return WORLD_TILES.PEBBLEBEACH
+    end
+    return WORLD_TILES.METEOR
+end
+
+local function GetTileForMoltenMagma(noise)
+    if noise < 0.75 then
+        return WORLD_TILES.UM_MAGMA_LAVATEMP
     end
 
     return WORLD_TILES.PEBBLEBEACH
+end
+
+local function GetTileForUnderGroundSwamp(noise)
+    if noise < 0.4 then
+        return WORLD_TILES.ROCKY
+    elseif noise < 0.8 then
+        return WORLD_TILES.MARSH
+    end
+    return WORLD_TILES.ROCKY
+end
+
+local function GetTileForUnderGroundLightFloodedSwamp(noise)
+    if noise < 0.3 then
+        return WORLD_TILES.UM_FLOODWATER_GROTTO
+    elseif noise < 0.6 then
+        return WORLD_TILES.MARSH
+    end
+    return WORLD_TILES.ROCKY
+end
+
+local function GetTileForUnderGroundFloodedSwamp(noise)
+    if noise < 0.5 then
+        return WORLD_TILES.UM_FLOODWATER_GROTTO
+    elseif noise < 0.7 then
+        return WORLD_TILES.MARSH
+    end
+    return WORLD_TILES.ROCKY
 end
 
 
@@ -541,6 +592,9 @@ AddTile("UM_HOTSPRING_FORESTY", "NOISE")
 AddTile("UM_HOODED_FOREST", "NOISE")
 AddTile("UM_HOODED_FOREST_SPARSE", "NOISE")
 AddTile("UM_HOODED_ROCKY", "NOISE")
+AddTile("UM_HOODED_FOREST_MUDDY", "NOISE")
+AddTile("UM_HOODED_SAVANNA", "NOISE")
+
 AddTile("UM_MAGMA_JUNGLY", "NOISE")
 AddTile("UM_MAGMA_FUMAROLE", "NOISE")
 AddTile("UM_MAGMA_MIX", "NOISE")
@@ -551,7 +605,9 @@ AddTile("UM_GROTTO_LIGHTFLOODED", "NOISE")
 AddTile("UM_GROTTO_HEAVYFLOODED", "NOISE")
 AddTile("UM_GROTTO_HEAVYFLOODED_SANDY", "NOISE")
 AddTile("UM_MAGMA_MOLTEN", "NOISE")
-
+AddTile("UM_ROCKSWAMP", "NOISE")
+AddTile("UM_ROCKSWAMP_LIGHTFLOODED", "NOISE")
+AddTile("UM_ROCKSWAMP_FLOODED", "NOISE")
 
 local NoiseTileFunctions = require("noisetilefunctions")
 
@@ -565,11 +621,22 @@ NoiseTileFunctions[WORLD_TILES.UM_HOODED_FOREST_SPARSE] = GetTileForHoodedForest
 
 NoiseTileFunctions[WORLD_TILES.UM_HOODED_ROCKY] = GetTileForRockyHoodedForest
 
+-- AXE Additional noise tiles for expanded HF
+NoiseTileFunctions[WORLD_TILES.UM_HOODED_FOREST_MUDDY] = GetTileForMuddyHoodedForest
+NoiseTileFunctions[WORLD_TILES.UM_HOODED_SAVANNA] = GetTileForSavannaHoodedForest
+
+
 NoiseTileFunctions[WORLD_TILES.UM_MAGMA_JUNGLY] = GetTileForLushMagma
 NoiseTileFunctions[WORLD_TILES.UM_MAGMA_FUMAROLE] = GetTileForMagmaRole
 NoiseTileFunctions[WORLD_TILES.UM_MAGMA_MIX] = GetTileForMagmaMix
 
 NoiseTileFunctions[WORLD_TILES.UM_MAGMAVOLCANO_IA] = GetTileForVolcanoMagma
+
+NoiseTileFunctions[WORLD_TILES.UM_MAGMA_MOLTEN] = GetTileForMoltenMagma
+
+NoiseTileFunctions[WORLD_TILES.UM_ROCKSWAMP] = GetTileForUnderGroundSwamp
+NoiseTileFunctions[WORLD_TILES.UM_ROCKSWAMP_LIGHTFLOODED] = GetTileForUnderGroundLightFloodedSwamp
+NoiseTileFunctions[WORLD_TILES.UM_ROCKSWAMP_FLOODED] = GetTileForUnderGroundFloodedSwamp
 
 NoiseTileFunctions[WORLD_TILES.UM_GROTTO_PATCHY] = GetTileForGrottoPatchy
 NoiseTileFunctions[WORLD_TILES.UM_GROTTO_LIGHTFLOODED] = GetTileForGrottoFloodLight
@@ -580,7 +647,7 @@ require("map/terrain")
 --require("map/torreniv_terrain")
 
 local filters = {
-
+    -- AXE These evergreen ones are being overriden... maybe this shouldn't be.
     ["evergreen_sparse"] = { WORLD_TILES.ROAD, WORLD_TILES.WOODFLOOR, WORLD_TILES.SCALE, WORLD_TILES.CARPET, WORLD_TILES.CHECKER, WORLD_TILES.ROCKY, WORLD_TILES.DIRT, WORLD_TILES.DESERT_DIRT, WORLD_TILES.MONKEY_DOCK, WORLD_TILES.UM_HOTSPRING_WHITEROCK, WORLD_TILES.UM_HOTSPRING_YELLOWROCK, WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK },
     ["evergreen_sparse_normal"] = { WORLD_TILES.ROAD, WORLD_TILES.WOODFLOOR, WORLD_TILES.SCALE, WORLD_TILES.CARPET, WORLD_TILES.CHECKER, WORLD_TILES.ROCKY, WORLD_TILES.DIRT, WORLD_TILES.DESERT_DIRT, WORLD_TILES.MONKEY_DOCK, WORLD_TILES.UM_HOTSPRING_WHITEROCK, WORLD_TILES.UM_HOTSPRING_YELLOWROCK, WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK },
     ["evergreen_sparse_short"] = { WORLD_TILES.ROAD, WORLD_TILES.WOODFLOOR, WORLD_TILES.SCALE, WORLD_TILES.CARPET, WORLD_TILES.CHECKER, WORLD_TILES.ROCKY, WORLD_TILES.DIRT, WORLD_TILES.DESERT_DIRT, WORLD_TILES.MONKEY_DOCK, WORLD_TILES.UM_HOTSPRING_WHITEROCK, WORLD_TILES.UM_HOTSPRING_YELLOWROCK, WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK },
@@ -612,6 +679,14 @@ local filters = {
     ["um_reeds_lunar"] = { WORLD_TILES.PEBBLEBEACH, WORLD_TILES.FUNGUSMOON },
     ["um_tentacle_moon"] = { WORLD_TILES.FUNGUSMOON },
     ["um_mushroom_moon"] = { WORLD_TILES.PEBBLEBEACH, WORLD_TILES.UM_FLOODWATER_GROTTO },
+    ["um_largefern"] = { WORLD_TILES.MUD}, -- AXE disallow ferns spawning on mud tiles
+     
+    -- Cave Swamp Flooded Region
+    ["riceplant"] = { WORLD_TILES.MARSH,WORLD_TILES.ROCKY},
+    ["um_rockswamp_rock"] = { WORLD_TILES.UM_FLOODWATER_GROTTO},
+    ["um_rockswamp_egg"] = { WORLD_TILES.UM_FLOODWATER_GROTTO},
+    ["um_rockswamp_pillar"] = { WORLD_TILES.UM_FLOODWATER_GROTTO},
+
 }
 
 for k, v in pairs(filters) do
@@ -623,6 +698,12 @@ table.insert(GLOBAL.terrain.filter["rock1"], WORLD_TILES.HOODEDFOREST_FOLIAGE)
 table.insert(GLOBAL.terrain.filter["rock2"], WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK)
 table.insert(GLOBAL.terrain.filter["rock2"], WORLD_TILES.HOODEDFOREST_FOLIAGE)
 
+-- Cave Swamp Flooded Region
+table.insert(GLOBAL.terrain.filter["tentacle"], WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK)
+table.insert(GLOBAL.terrain.filter["red_mushroom"], WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK)
+table.insert(GLOBAL.terrain.filter["green_mushroom"], WORLD_TILES.HOODEDFOREST_FOLIAGE)
+table.insert(GLOBAL.terrain.filter["blue_mushroom"], WORLD_TILES.HOODEDFOREST_FOLIAGE_DARK)
+
 GLOBAL.HOODED_GROUND_TYPES = {
     WORLD_TILES.HOODEDFOREST, WORLD_TILES.ANCIENTHOODEDFOREST, WORLD_TILES.HOODEDFOREST_FOLIAGE, -- 1,2,3
 }
@@ -632,7 +713,13 @@ GLOBAL.PYRE_THICKET_GROUND_TYPES = {
 GLOBAL.HOODED_ARENA_GROUND_TYPES = {
     WORLD_TILES.HOODEDFOREST, WORLD_TILES.ROCKY, -- 1,2
 }
-
+-- AXE Added another ground type set for the Himalaya setpiece
+GLOBAL.FLOODED_GROTTO_GROUND_TYPES = {
+    WORLD_TILES.UM_FLOODWATER_GROTTO,WORLD_TILES.METEOR,WORLD_TILES.PEBBLEBEACH -- 1,2
+}
+GLOBAL.ROCKSWAMP_GROUND_TYPES = {
+        WORLD_TILES.UM_FLOODWATER_GROTTO,WORLD_TILES.MARSH,WORLD_TILES.ROCKY -- 1,2
+}
 -- Setup lava tiles
 if not GLOBAL.WORLDGEN_MAIN and not GLOBAL.TileGroups.UMLavaTiles then
     GLOBAL.TileGroups.UMLavaTiles = GLOBAL.TileGroupManager:AddTileGroup()

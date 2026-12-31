@@ -3,7 +3,11 @@ local assets =
     Asset("ANIM", "anim/um_gemforge.zip"),
     Asset("IMAGE", "images/map_icons/um_gemologyforge.tex"),
     Asset("ATLAS", "images/map_icons/um_gemologyforge.xml"),
+
+    Asset("ANIM", "anim/um_rubbleloot_pocketforge.zip"),
 }
+
+-- AXE I add the HF pocket forge trinket in this file instead because it uses a lot of the same functions from the main forge itself.
 
 local GEM_DEFS = UMGemologyFns.GEM_DEFS
 
@@ -47,14 +51,26 @@ local function ForgeGem(inst)
                 end
             end
 
-            tool.components.gem_enchantable:AddEnchantment(gem.prefab, gem:GetTier())
+            -- Forges now can have an ecosystem for their max tiers that they can implement
+            local tier = math.min(inst.um_forge_maxtier,gem:GetTier())
+            tool.components.gem_enchantable:AddEnchantment(gem.prefab, tier)
             tool.components.gem_enchantable:SetDurability(gem.prefab, 1)
 
             LearnGem(inst, gem.prefab)
             gem:Remove()
             inst.components.container.canbeopened = true
             --inst.components.container:DropEverything()
+            if inst.should_break then
+                inst.components.container:DropEverything()
+                local fx = SpawnPrefab("collapse_small")
+                fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                fx:SetMaterial("wood")
+                inst:Remove()
+            end
         end)
+        if inst.components.finiteuses then
+            inst.components.finiteuses:Use(1)
+        end
         return true
     end
 
@@ -89,7 +105,8 @@ local function ShowItems(inst, data)
             inst.tool_fx.AnimState:SetBuild(tool.AnimState:GetBuild())
             inst.tool_fx:AddTag("FX")
             inst.tool_fx.entity:SetParent(inst.entity)
-            --inst.tool_fx:AddComponent("highlightchild")
+            inst.tool_fx:AddComponent("highlightchild")
+
 
             local follower = inst.tool_fx.entity:AddFollower()
             follower:FollowSymbol(inst.GUID, "smithed_tool", 0, 40, 0)
@@ -104,7 +121,7 @@ local function ShowItems(inst, data)
             inst.gem_fx.AnimState:SetBank(gem.AnimState:GetCurrentBankName())
             inst.gem_fx.AnimState:SetBuild(gem.AnimState:GetBuild())
             inst.gem_fx:AddTag("FX")
-            --inst.gem_fx:AddComponent("highlightchild")
+            inst.gem_fx:AddComponent("highlightchild")
 
             inst.gem_fx.entity:SetParent(inst.entity)
             local follower = inst.gem_fx.entity:AddFollower()
@@ -159,8 +176,64 @@ local function fn()
     inst:ListenForEvent("itemlose", ShowItems)
 
     ShowItems(inst)
+    inst.um_forge_maxtier = 3
 
     return inst
 end
 
-return Prefab("um_gemologyforge", fn, assets)
+local function Broken(inst, worker)
+    inst.should_break = true
+end
+
+local function fnpocket()
+    local inst = CreateEntity()
+
+    inst.entity:AddTransform()
+    inst.entity:AddAnimState()
+    inst.entity:AddSoundEmitter()
+    inst.entity:AddNetwork()
+
+    MakeInventoryPhysics(inst)
+
+    inst.AnimState:SetBank("um_rubbleloot_pocketforge")
+    inst.AnimState:SetBuild("um_rubbleloot_pocketforge")
+    inst.AnimState:PlayAnimation("idle", false)
+
+    inst:AddTag("structure")
+    inst:AddTag("gem_forge")
+
+    inst.entity:SetPristine()
+
+    if not TheWorld.ismastersim then
+        return inst
+    end
+
+    inst:AddComponent("inspectable")
+    inst:AddComponent("gem_forge")
+
+    inst.ForgeGem = ForgeGem
+
+    inst:AddComponent("container")
+    inst.components.container:WidgetSetup("um_rubbleloot_pocketforge")
+    inst.components.container.skipclosesnd = true
+    inst.components.container.skipopensnd = true
+    inst.components.container.acceptsstacks = false
+    inst:ListenForEvent("itemget", ShowItems)
+    inst:ListenForEvent("itemlose", ShowItems)
+
+    ShowItems(inst)
+    inst.um_forge_maxtier = 1
+    inst:AddComponent("inventoryitem")
+    inst.components.inventoryitem:SetOnDroppedFn(function(inst)
+        inst.AnimState:PlayAnimation("idle",false) -- If forged in inventory reset the queued animation
+    end)
+    inst:AddComponent("finiteuses")
+    local uses = 5
+    inst.components.finiteuses:SetMaxUses(5)
+    inst.components.finiteuses:SetUses(5)
+    inst.components.finiteuses:SetOnFinished(Broken)
+    return inst
+end
+
+return Prefab("um_gemologyforge", fn, assets),
+Prefab("um_rubbleloot_pocketforge",fnpocket,assets)

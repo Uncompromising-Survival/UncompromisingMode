@@ -1,0 +1,165 @@
+require "behaviours/chaseandattack"
+require "behaviours/wander"
+require "behaviours/faceentity"
+require "behaviours/follow"
+require "behaviours/standstill"
+require "behaviours/runaway"
+require "behaviours/doaction"
+require "behaviours/leash"
+local BrainCommon = require("brains/braincommon")
+
+local RUN_START_DIST = 5
+local RUN_STOP_DIST = 15
+
+local SEE_FOOD_DIST = 10
+local MAX_WANDER_DIST = 40
+local MAX_CHASE_TIME = 10
+
+local MIN_FOLLOW_DIST = 3
+local MAX_FOLLOW_DIST = 15
+local TARGET_FOLLOW_DIST = (MAX_FOLLOW_DIST+MIN_FOLLOW_DIST)/2
+local MAX_PLAYER_STALK_DISTANCE = 25
+
+local LEASH_RETURN_DIST = 8
+local LEASH_MAX_DIST = 16
+
+local MIN_FOLLOW_LEADER = 2
+local MAX_FOLLOW_LEADER = 4
+local TARGET_FOLLOW_LEADER = (MAX_FOLLOW_LEADER+MIN_FOLLOW_LEADER)/2
+
+local START_FACE_DIST = MAX_FOLLOW_DIST
+local KEEP_FACE_DIST = MAX_FOLLOW_DIST
+
+local function GetFaceTargetFn(inst)
+    local target = FindClosestPlayerToInst(inst, START_FACE_DIST, true)
+    return target ~= nil and not target:HasTag("notarget") and target or nil
+end
+
+local function KeepFaceTargetFn(inst, target)
+    return not target:HasTag("notarget") and inst:IsNear(target, KEEP_FACE_DIST)
+end
+
+local function GetLeader(inst)
+    return inst.components.follower and inst.components.follower:GetLeader()
+end
+
+local function GetNoLeaderFollowTarget(inst)
+    return GetLeader(inst) == nil
+        and FindClosestPlayerToInst(inst, MAX_PLAYER_STALK_DISTANCE, true)
+        or nil
+end
+
+local function GetHome(inst)
+    return inst.components.homeseeker ~= nil and inst.components.homeseeker.home or nil
+end
+
+local HUNTER_PARAMS =
+{
+	oneoftags = { "character", "monster" },
+	notags = { "walrus", "hound", "notarget" },
+}
+
+local EATFOOD_MUST_TAGS = { "edible_MEAT" }
+local EATFOOD_CANT_TAGS = { "INLIMBO", "outofreach" }
+local CHARACTER_TAGS = {"character"}
+local function EatFoodAction(inst)
+	local target = FindEntity(inst, SEE_FOOD_DIST, nil, EATFOOD_MUST_TAGS, EATFOOD_CANT_TAGS)
+    --check for scary things near the food, or if it's in the water
+    if target ~= nil and (not target:IsOnValidGround() or GetClosestInstWithTag(CHARACTER_TAGS, target, RUN_START_DIST) ~= nil) then
+        target = nil
+    end
+    if target ~= nil then
+        local act = BufferedAction(inst, target, ACTIONS.EAT)
+        act.validfn = function() return target.components.inventoryitem == nil or target.components.inventoryitem.owner == nil or target.components.inventoryitem.owner == inst end
+        return act
+    end
+end
+
+local function ShouldGoHomeAtNight(inst)
+    return TheWorld.state.isnight
+        and GetLeader(inst) == nil
+        and GetHome(inst) ~= nil
+        and inst.components.combat.target == nil
+end
+
+local function ShouldGoHomeScared(inst)
+    if not inst:HasTag("taunt_attack") or inst.components.leader:CountFollowers() ~= 0 then
+        return false
+    end
+    local leader = GetLeader(inst)
+    return leader == nil or not leader:IsValid()
+end
+
+local function GoHomeAction(inst)
+    local home = GetHome(inst)
+    return home ~= nil
+        and home:IsValid()
+        and BufferedAction(inst, home, ACTIONS.GOHOME, nil, home:GetPosition())
+        or nil
+end
+
+local function GetHomeLocation(inst)
+    local home = GetHome(inst)
+    return home ~= nil and home:GetPosition() or nil
+end
+
+local function GetNoLeaderLeashPos(inst)
+    if not inst:HasTag("flare_summoned") then
+        return GetLeader(inst) == nil and GetHomeLocation(inst) or nil
+    end
+end
+
+local function CanAttackNow(inst)
+    return inst.components.combat.target == nil or not inst.components.combat:InCooldown()
+end
+
+local function PlaceGemAction(inst)
+    if inst.sg:HasStateTag("busy") then return end
+    local home = GetHome(inst)
+    if home then
+        return BufferedAction(inst, home, ACTIONS.HAIRBALL) -- Use Hairball, it's close enough.
+    end
+end
+
+local function ShouldPlaceGem(inst)
+    return inst.should_place
+end
+
+local function ShouldStandBy(inst)
+    return inst.components.homeseeker.home and inst.components.homeseeker.home.bundle
+end
+
+local McruskBrain = Class(Brain, function(self, inst)
+    Brain._ctor(self, inst)
+end)
+
+function McruskBrain:OnStart()
+    local root = PriorityNode(
+    {
+		BrainCommon.PanicTrigger(self.inst),
+        BrainCommon.ElectricFencePanicTrigger(self.inst),
+
+
+        IfNode(function() return ShouldPlaceGem(self.inst) end, "hairball",
+            DoAction(self.inst, PlaceGemAction, "hairballact", true)), -- Reusing hairball since it's pretty close to what we need to do
+
+        IfNode(function() return ShouldStandBy(self.inst) end, "stay_near", -- There's a trade happening, I'm gonna stand by my bundle
+            Leash(self.inst, GetNoLeaderLeashPos, 1, 3)),
+
+        Leash(self.inst, GetNoLeaderLeashPos, LEASH_MAX_DIST, LEASH_RETURN_DIST),
+
+
+        Follow(self.inst, GetNoLeaderFollowTarget, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
+
+        DoAction(self.inst, EatFoodAction, "Eat Food"),
+
+        FaceEntity(self.inst, GetFaceTargetFn, KeepFaceTargetFn),
+        FaceEntity(self.inst, GetLeader, GetLeader),
+
+        Wander(self.inst, GetHomeLocation, MAX_WANDER_DIST),
+    }, .25)
+
+    self.bt = BT(self.inst, root)
+end
+
+return McruskBrain

@@ -390,8 +390,7 @@ local prefabs = {
     "wathom_none",
     "wathom_heartbeat_ringfx",
     "wathom_puddle",
-    "wathom_corpse",
-
+    "um_wathom_trace",
 
     "um_shadowarena",
 
@@ -637,7 +636,26 @@ local prefabs = {
     "minerstatue",
     "um_gem_repair_kit",
     "um_magmastone",
-    "um_shoveentity"
+    "um_shoveentity",
+
+    "um_goo_spider",
+    "um_largefern",
+    "um_aphidhole",
+    "um_hooded_rubble",
+    "um_rubbleloot_common",
+    "um_canopeer",
+    "um_peertrap",
+    "um_yoinker",
+    "um_moontear_rock",
+    "um_rockswamp_rocks",
+    "um_tentacle_rocks",
+    "um_grotto_whirlpool_exit",
+    "um_mcrusk_trophies",
+    "um_mcrusk_scale",
+    "um_mcrusk_signs",
+    "um_mcrusk_townportal",
+    "um_mcrusk",
+    "um_cuddles",
 }
 
 if UM_CONFIG.WIXIE_WALTER then

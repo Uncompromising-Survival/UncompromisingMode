@@ -89,7 +89,7 @@ local function Flamethrower(inst, caster, pos)
             projectile.Transform:SetRotation(rot + interval_rot + random_rotation)
             projectile.speed = 15
             projectile.scale = 1 + math.random(0, 10) / 100 -- scale up sometimes.
-            projectile.damage = 3
+            projectile.damage = 9 -- AXE fire is triggering 3 times less often, so I triple the damage the player does here.
             projectile.um_damager = caster
         end
     end

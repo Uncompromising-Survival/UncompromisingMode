@@ -25,12 +25,8 @@ local function TemperatureChange(owner)
 	local hat = owner.components.inventory and owner.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
 	if hat and owner.components.temperature then
 		local temp = owner.components.temperature.current
-		local defense = 0.85 - 0.01*(temp)
-		if defense < 0.4 then
-			defense = 0.4
-		elseif defense > 0.75 then
-			defense = 0.75
-		end
+        -- Axe Adjust the defense threshholds to be between 0.6 and 0.8 instead of 0.4 and 0.75
+		local defense = math.clamp(0.85 - 0.01*(temp),0.6,0.8)
 		hat.components.armor:InitIndestructible(defense)
 	end
 end

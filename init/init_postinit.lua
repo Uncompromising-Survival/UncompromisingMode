@@ -82,7 +82,8 @@ local component_post = {
     "grottowarmanager",
     "quaker",
     --"oldager",
-    "sheltered"
+    "sheltered",
+    "sanityaura" -- AXE The purpose of this postinit is to make the garlic braid HF trinket modify sanity auras.
 }
 
 local prefab_post = {
@@ -263,7 +264,12 @@ local prefab_post = {
     "cursed_monkey_token",
     "slurtle_shellpieces",
     "fused_shadeling",
-    "eyeturret"
+    "eyeturret",
+
+    -- AXE The purposes of these postinits are as follows
+    "wateringcan", -- Make watering items not change temperature
+    "honey_trail", -- Add washable tags to both Vanilla and Cherry Forest Honey Trails - allows washing away
+    "spider_healer_item" -- Add to the existing capabilities, make it apply a health buff to all spider-kind it influences
 }
 
 local stategraph_post = {

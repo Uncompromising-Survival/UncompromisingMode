@@ -12,33 +12,31 @@ if WORLD_TILES.MAGMA_ASH then
     HOLE_TILES[WORLD_TILES.MAGMAFIELD] = true
 end
 
+-- AXE Nerfing their loot pool, making them not be destroyed when blown up
+
 SetSharedLootTable('um_pyre_nettles_1',
     {
-        { 'firenettles', 1.0 }
+        { 'firenettles', 0.33 }
     })
 SetSharedLootTable('um_pyre_nettles_2',
     {
-        { 'firenettles', .75 }
+        { 'firenettles', 0.33 }
     })
 SetSharedLootTable('um_pyre_nettles_3',
     {
-        { 'firenettles', .75 },
-        { 'firenettles', .25 }
+        { 'firenettles', .33 },
+        { 'firenettles', .33 }
     })
 SetSharedLootTable('um_pyre_nettles_4',
     {
         { 'firenettles', 1.0 },
-        { 'firenettles', 1.0 },
-        { 'firenettles', .75 },
-        { 'firenettles', .25 }
+        { 'firenettles', .33 }
     })
 SetSharedLootTable('um_pyre_nettles_5',
     {
         { 'firenettles', 1.0 },
         { 'firenettles', 1.0 },
-        { 'firenettles', .75 },
-        { 'firenettles', .5 },
-        { 'firenettles', .25 }
+        { 'firenettles', .33 }
     })
 
 local function TrySpawnSpore(inst)
@@ -147,7 +145,7 @@ local function SetStage(inst)
     -- Loot selector.
     inst.components.lootdropper:SetChanceLootTable("um_pyre_nettles_" .. inst.stage)
 
-    inst.components.pickable.remove_when_picked = inst.stage == 1 or false
+    inst.components.pickable.remove_when_picked = false
 
     -- Flammability stage properties.
     -- inst.components.burnable:SetFXLevel(inst.stage > 3 and 3 or 2)
@@ -188,22 +186,6 @@ local function OnPicked(inst)
     SmallPyreNettleGrowthTimerReset(inst, true)
     inst:ListenForEvent("animover", QueueSetStage)
     StopSpores(inst)
-end
-
--- Make the plant destroyable instantly with explosives, dropping the current stage's loot and all below it.
-local function OnExplosion(inst)
-    for i = 1, inst.stage do
-        inst.components.lootdropper:SetChanceLootTable("um_pyre_nettles_" .. i)
-        inst.components.lootdropper:DropLoot(inst:GetPosition())
-    end
-
-    if inst.stage == 4 or inst.stage == 5 then
-        for i = 1, math.random(2, 5) do
-            TrySpawnSpore(inst)
-        end
-    end
-
-    inst:DoTaskInTime(0, function() inst:Remove() end)
 end
 
 local function OnTimerDone(inst, data)
@@ -292,8 +274,6 @@ local function StageSpawner(name, SpawnAtStage)
         end
 
         inst:AddComponent("combat")
-
-        inst:ListenForEvent("explosion", OnExplosion)
 
         inst:AddComponent("hauntable")
         inst.components.hauntable:SetOnHauntFn(OnPicked)
