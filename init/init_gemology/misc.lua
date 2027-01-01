@@ -233,7 +233,6 @@ env.AddPrefabPostInit("monkey", function(inst)
     inst:ListenForEvent("entitysleep", OnMONKEYSleep)
 end)
 
-
 --IMPORTANT: THIS SHOULD BE ALWAYS *AFTER* init_gemology/common.
 env.AddPrefabPostInitAny(function(inst)
     inst.um_cangemrepair = net_bool(inst.GUID, inst.prefab .. ".um_cangemrepair")
@@ -245,23 +244,19 @@ env.AddPrefabPostInitAny(function(inst)
         inst.um_repaircount = 1
 
         local _OnSave = inst.OnSave
-        local function OnSave(inst, data, ...)
-            local ret = _OnSave and _OnSave(inst, data, ...)
-            data.um_repaircount = inst.um_repaircount
+        inst.OnSave = function(_inst, data, ...)
+            local ret = _OnSave and _OnSave(_inst, data, ...)
+            data.um_repaircount = _inst.um_repaircount
             return ret
         end
 
         local _OnLoad = inst.OnLoad
-        local function OnLoad(inst, data, ...)
-            local ret = _OnLoad and _OnLoad(inst, data, ...)
-            if data and data.um_repaircount then
-                inst.um_repaircount = data.um_repaircount
-            end
+        inst.OnLoad = function(_inst, data, ...)
+            local ret = _OnLoad and _OnLoad(_inst, data, ...)
+            if data and data.um_repaircount then _inst.um_repaircount = data.um_repaircount end
             return ret
         end
 
-        inst.OnSave = OnSave
-        inst.OnLoad = OnLoad
         if not (inst.components.armor and not inst.components.armor:IsIndestructible()
                 or inst.components.finiteuses) then
             --only show repairable when enchanted if the item is indestructible.
