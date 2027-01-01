@@ -326,7 +326,6 @@ local function DoArcAttack(inst, dist, heavymult, mult, forcelanded, targets, we
     local rot = inst.Transform:GetRotation() * DEGREES
     local x0, z0
     local web_other
-
     local eaten = 5
     if dist ~= 0 then
         if dist > 0 and ((mult ~= nil and mult > 1) or (heavymult ~= nil and heavymult > 1)) then
@@ -336,17 +335,15 @@ local function DoArcAttack(inst, dist, heavymult, mult, forcelanded, targets, we
         z = z - dist * math.sin(rot)
     end
     for i, v in ipairs(TheSim:FindEntities(x, y, z, radius + AOE_RANGE_PADDING, AOE_TARGET_MUST_TAGS, AOE_TARGET_CANT_TAGS)) do
-        if inst.ThisIsEdible(v) and eaten > 0 and not web then
-            v.components.combat:GetAttacked(inst,1)
-            inst.OnEatOther(inst,v)
+        if inst:ThisIsEdible(v) and eaten > 0 and not web then
+            v.components.combat:GetAttacked(inst, 1)
+            inst:OnEatOther(v)
             eaten = eaten - 1
         elseif v ~= inst and
             not (targets ~= nil and targets[v]) and
             v:IsValid() and not v:IsInLimbo()
             and not (v.components.health ~= nil and v.components.health:IsDead())
         then
-
-
             local range = radius + v:GetPhysicsRadius(0)
             local x1, y1, z1 = v.Transform:GetWorldPosition()
             local dx = x1 - x
@@ -369,6 +366,8 @@ local function DoArcAttack(inst, dist, heavymult, mult, forcelanded, targets, we
                             v:DoTaskInTime(1, function(v) v.components.pinnable:Unstick() end)
                         end
                         web_other = true
+                    else
+                        inst.components.combat:DoAttack(v)
                     end
                 end
                 inst.hit_other = true
@@ -381,7 +380,6 @@ local function DoArcAttack(inst, dist, heavymult, mult, forcelanded, targets, we
     end
     inst.components.combat.ignorehitrange = false
 end
-
 
 local states =
 {

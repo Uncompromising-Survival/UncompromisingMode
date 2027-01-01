@@ -125,7 +125,7 @@ end
 
 local edible_creatures = { "spider", "aphid", "hound", "spider_trapdoor", "spider_trapdoor_hooded" }
 
-local function ThisIsEdible(other)
+local function ThisIsEdible(inst, other)
     return table.contains(edible_creatures, other.prefab)
 end
 
