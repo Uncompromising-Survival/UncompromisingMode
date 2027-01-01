@@ -42,7 +42,7 @@ env.AddSimPostInit(function()
                     or Vector3(SPAWN_OFFSET * math.cos(angle), 0, SPAWN_OFFSET * math.sin(angle))
                 local spawn_position = player_pt + spawn_offset
 
-                if inst.eyeofterror ~= nil and inst.eyeofterror:IsInLimbo() then
+                if inst.eyeofterror and inst.eyeofterror:IsInLimbo() then
                     inst.eyeofterror:ReturnToScene()
                     -- Needs to be done so the spawn fx spawn in the right place
                     inst.eyeofterror.Transform:SetPosition(spawn_position:Get())
