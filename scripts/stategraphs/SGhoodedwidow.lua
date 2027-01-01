@@ -436,7 +436,7 @@ local states =
                 inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/swipe")
             end),
             TimeEvent(30 * FRAMES, function(inst)
-                DoArcAttack(inst, 0, TUNING.SPIDERQUEEN_ATTACKRANGE, nil, nil, nil, inst.sg.statemem.targets)
+                DoArcAttack(inst, 0, nil, nil, nil, inst.sg.statemem.targets)
                 if not inst.hit_other then
                     inst:PushEvent("onmissother", { target = inst.sg.statemem.original_target })
                 end
@@ -655,7 +655,7 @@ local states =
         timeline =
         {
             TimeEvent(47 * FRAMES / 1.5, function(inst)
-                DoArcAttack(inst, 0, TUNING.SPIDERQUEEN_ATTACKRANGE, nil, nil, nil, inst.sg.statemem.targets, true)
+                DoArcAttack(inst, 0, nil, nil, nil, inst.sg.statemem.targets, true)
                 if not inst.hit_other then
                     inst:PushEvent("onmissother", { target = inst.sg.statemem.original_target })
                 end
