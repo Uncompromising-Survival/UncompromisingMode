@@ -1,6 +1,6 @@
 local env = env
 GLOBAL.setfenv(1, GLOBAL)
-
+-----------------------------------------------------------------
 local UMUpvalueHacker = require("tools/um_upvaluehacker")
 
 local function DuskIsNight(fn)
@@ -16,12 +16,9 @@ end
 local summoning_patched = false
 
 env.AddPrefabPostInit("terrarium", function(inst)
-
-    if not TheWorld.ismastersim then
-        return
-    end
-
     inst:AddTag("terrarium")
+
+    if not TheWorld.ismastersim then return end
 
     inst.components.activatable.OnActivate = DuskIsNight(inst.components.activatable.OnActivate)
 
