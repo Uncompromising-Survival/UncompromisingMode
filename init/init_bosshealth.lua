@@ -343,6 +343,34 @@ AddComponentPostInit("klaussackloot", function(self)
 	end
 end)
 
+AddPrefabPostInit("sharkboi", function(inst)
+	if not TheWorld.ismastersim then return end
+
+	local _GiveReward = inst.GiveReward
+	inst.GiveReward = function(inst, target, ...)
+		local reward = inst.pendingreward
+		local sketchgiven = inst.sketchgiven
+		_GiveReward(inst, target, ...)
+
+		local n = UM_CONFIG.SHARKBOI_HEALTH or 1
+		local mult = 1 + (n - 1) / 2
+
+		if reward == nil or mult <= 1 then
+			return
+		end
+
+		local stock = inst.stock
+
+		for i = 1, ExtraRoll(mult) do
+			inst.pendingreward = reward
+			inst.sketchgiven = sketchgiven
+			_GiveReward(inst, target, ...)
+		end
+
+		inst.stock = stock
+	end
+end)
+
 for _, bossname in ipairs(bosses) do
 	AddPrefabPostInit(string.lower(bossname), function(inst)
 		if not TheWorld.ismastersim then return end
