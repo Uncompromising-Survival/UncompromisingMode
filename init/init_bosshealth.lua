@@ -35,13 +35,12 @@ local bosses = {
 }
 
 for _, v in pairs(bosses) do
-
     if v == "ALTERGUARDIAN_PHASE1" then
         TUNING.ALTERGUARDIAN_PHASE1_HEALTH = TUNING.ALTERGUARDIAN_PHASE1_HEALTH * GetModConfigData("alterguardian_health_")
-    elseif v == "ALTERGUARDIAN_PHASE2" then    
+    elseif v == "ALTERGUARDIAN_PHASE2" then
         TUNING.ALTERGUARDIAN_PHASE2_MAXHEALTH = TUNING.ALTERGUARDIAN_PHASE2_MAXHEALTH * GetModConfigData("alterguardian_health_")
         TUNING.ALTERGUARDIAN_PHASE2_STARTHEALTH = TUNING.ALTERGUARDIAN_PHASE2_STARTHEALTH * GetModConfigData("alterguardian_health_")
-    elseif v == "ALTERGUARDIAN_PHASE3" then        
+    elseif v == "ALTERGUARDIAN_PHASE3" then
         TUNING.ALTERGUARDIAN_PHASE3_STARTHEALTH = TUNING.ALTERGUARDIAN_PHASE3_STARTHEALTH * GetModConfigData("alterguardian_health_")
         TUNING.ALTERGUARDIAN_PHASE3_MAXHEALTH = TUNING.ALTERGUARDIAN_PHASE3_MAXHEALTH * GetModConfigData("alterguardian_health_")
     elseif v == "TWINOFTERROR1" then
@@ -49,16 +48,16 @@ for _, v in pairs(bosses) do
     elseif v == "TWINOFTERROR2" then
         TUNING.TWIN2_HEALTH = TUNING.TWIN2_HEALTH * GetModConfigData("twinofterror_health_")
     elseif v == "MUTATEDBEARGER" then
-        TUNING.MUTATED_BEARGER_HEALTH = TUNING.MUTATED_BEARGER_HEALTH * GetModConfigData("mutated_bearger_health_")        
+        TUNING.MUTATED_BEARGER_HEALTH = TUNING.MUTATED_BEARGER_HEALTH * GetModConfigData("mutated_bearger_health_")
     elseif v == "MUTATEDDEERCLOPS" then
-        TUNING.MUTATED_DEERCLOPS_HEALTH = TUNING.MUTATED_DEERCLOPS_HEALTH * GetModConfigData("mutated_deerclops_health_")        
+        TUNING.MUTATED_DEERCLOPS_HEALTH = TUNING.MUTATED_DEERCLOPS_HEALTH * GetModConfigData("mutated_deerclops_health_")
     elseif v == "MUTATEDWARG" then
         TUNING.MUTATED_WARG_HEALTH = TUNING.MUTATED_WARG_HEALTH * GetModConfigData("mutated_warg_health_")
     elseif v == "ALTERGUARDIAN_PHASE1_LUNARRIFT" then
         TUNING.ALTERGUARDIAN_PHASE1_LUNARRIFT_HEALTH = TUNING.ALTERGUARDIAN_PHASE1_LUNARRIFT_HEALTH * GetModConfigData("wagboss_robot_health_")
-    elseif v == "ALTERGUARDIAN_PHASE4_LUNARRIFT" then        
+    elseif v == "ALTERGUARDIAN_PHASE4_LUNARRIFT" then
         TUNING.ALTERGUARDIAN_PHASE4_LUNARRIFT_HEALTH = TUNING.ALTERGUARDIAN_PHASE4_LUNARRIFT_HEALTH * GetModConfigData("wagboss_robot_health_")
-    elseif v == "STALKER" then        
+    elseif v == "STALKER" then
         TUNING.STALKER_HEALTH = TUNING.STALKER_HEALTH * GetModConfigData("stalker_atrium_health_")
     else
         TUNING[v.."_HEALTH"] = TUNING[v.."_HEALTH"] * GetModConfigData(string.lower(v).."_health_")
@@ -81,7 +80,7 @@ local function BossMultiplier(inst)
         elseif name == "ALTERGUARDIAN_PHASE1_LUNARRIFT" or name == "ALTERGUARDIAN_PHASE4_LUNARRIFT" then
             m = GetModConfigData("wagboss_robot_health_")
         elseif name == "STALKER" then
-            m = GetModConfigData("stalker_atrium_health_")        
+            m = GetModConfigData("stalker_atrium_health_")
         elseif name == "TWINOFTERROR1" or name == "TWINOFTERROR2" then
             m = GetModConfigData("twinofterror_health_")
         elseif name == "MUTATEDBEARGER" then
@@ -89,7 +88,7 @@ local function BossMultiplier(inst)
         elseif name == "MUTATEDDEERCLOPS" then
             m = GetModConfigData("mutated_deerclops_health_")
         elseif name == "MUTATEDWARG" then
-            m = GetModConfigData("mutated_warg_health_")            
+            m = GetModConfigData("mutated_warg_health_")
         end
     end
 
@@ -110,7 +109,7 @@ local spookyskeletons_items = {
 local unique_loot = { 
     "fruitflyfruit",
     "um_cookpot_wagstaff_lever",
-    "um_cookpot_wagstaff_lever2", 
+    "um_cookpot_wagstaff_lever2",
 }
 
 local function MultiplyLoot(inst, mult)
@@ -134,7 +133,7 @@ local function MultiplyLoot(inst, mult)
             if table.contains(unique_loot, prefab) then
                 multiply = false
             end
-                
+
             if multiply then
                 local whole = math.floor(mult - 1)
                 local frac = (mult - 1) % 1
@@ -286,15 +285,8 @@ AddPrefabPostInit("minotaurchest", function(inst)
 end)
 
 AddComponentPostInit("klaussackloot", function(self)
-    if self._bosslootmult_klaus_patched then
-        return
-    end
-
-    self._bosslootmult_klaus_patched = true
-
     local _GetLoot = self.GetLoot
-
-    self.GetLoot = function(self, ...)
+    function self:GetLoot(...)
         local loot = _GetLoot(self, ...)
 
         local n = GetModConfigData("klaus_health_") or 1
