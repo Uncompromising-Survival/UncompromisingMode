@@ -13,7 +13,7 @@ local function OnWashAway(inst, fast)
         inst.um_fading = true
         inst.AnimState:PlayAnimation(inst.trailname.."_pre")
         inst.duration = 0
-        inst:PushEvent("animover") -- Probably causes knockons.
+        inst:PushEvent("animover") -- Probably causes knock-ons.
     end
 end
 
