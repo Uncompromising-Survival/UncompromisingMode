@@ -85,13 +85,13 @@ local events =
                 return
             elseif inst.components.sleeper and inst.components.sleeper:IsAsleep() then
                 inst.components.sleeper:WakeUp()
-            elseif inst.should_taunt_health_thresh and not inst.sg:HasAnyStateTag("eating","ability","attack") then
+            elseif inst.should_taunt_health_thresh and not inst.sg:HasAnyStateTag("eating", "ability", "attack") then
                 inst.should_taunt_health_thresh = nil
                 inst.sg:GoToState("taunt")
             elseif inst.sg:HasStateTag("charge") and (inst.um_bear_trapped or inst.components.sleeper.sleepiness > 0) then
                 inst.sg:GoToState("chargeover")
             elseif not inst.sg:HasStateTag("electrocute") then
-                if not inst.sg:HasAnyStateTag("eating","ability","attack") and not ReadyToLeapOrStick(inst) then
+                if not inst.sg:HasAnyStateTag("eating", "ability", "attack") and not ReadyToLeapOrStick(inst) then
                     inst.sg:GoToState("hit")
                 end
                 if inst.sg:HasStateTag("eating") and not inst.sg:HasStateTag("busy") then -- If eating webbed creature, go to hit.
@@ -240,7 +240,7 @@ local function ChargeTurn(inst)
                 elseif not inst.go_up_fucking_tree then
                     inst.sg:GoToState("chargeover")
                 elseif not inst.treetarget then
-                    inst.ChooseTreeTarget(inst)
+                    inst:ChooseTreeTarget()
                     if inst.treetarget then
                         inst.sg:GoToState("chargeturnaround")
                     else
@@ -317,7 +317,7 @@ end
 
 local ARC = 90 * DEGREES --degrees to each side
 local AOE_RANGE_PADDING = 3
-local MAX_SIDE_TOSS_STR = 0.8
+local MAX_SIDE_TOSS_STR = .8
 
 local function DoArcAttack(inst, dist, heavymult, mult, forcelanded, targets, web)
     inst.components.combat.ignorehitrange = true
@@ -384,7 +384,7 @@ end
 local states =
 {
 
-    State {
+    State{
         name = "idle",
         tags = { "idle", "canrotate" },
         onenter = function(inst, playanim)
@@ -406,7 +406,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "attack",
         tags = { "attack", "busy" },
 
@@ -445,13 +445,11 @@ local states =
 
         events =
         {
-            EventHandler("animover", function(inst)
-                inst.sg:GoToState("idle")
-            end),
+            EventHandler("animover", function(inst) inst.sg:GoToState("idle") end),
         },
     },
 
-    State {
+    State{
         name = "hit",
         tags = { "hit" },
 
@@ -472,7 +470,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "tired",
         tags = {"busy", "ability", "noelectrocute"},
 
@@ -488,7 +486,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "taunt",
         tags = { "busy" },
 
@@ -504,7 +502,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "eat_pre",
         tags = { "busy", "eating" },
 
@@ -523,7 +521,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "eat_loop",
         tags = { "eating" }, --not busy! we want the player to hit widow out of this
 
@@ -551,21 +549,20 @@ local states =
 
         events =
         {
-            EventHandler("animover",
-                function(inst)
-                    if inst.components.health and inst.components.health:GetPercent() < 1 then
-                        inst.sg:GoToState("eat_loop")
-                    else
-                        if inst.prey then
-                            inst.prey = nil
-                        end
-                        inst.sg:GoToState("idle")
+            EventHandler("animover", function(inst)
+                if inst.components.health and inst.components.health:GetPercent() < 1 then
+                    inst.sg:GoToState("eat_loop")
+                else
+                    if inst.prey then
+                        inst.prey = nil
                     end
-                end),
+                    inst.sg:GoToState("idle")
+                end
+            end),
         },
     },
 
-    State {
+    State{
         name = "eat_chew_pre",
         tags = { "busy", "eating" }, -- don't get taken out of the animation
 
@@ -576,21 +573,19 @@ local states =
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("eat_chewing_pre",false)
             inst.AnimState:PushAnimation("eat_chewing_pre_2",false)
-            
-        end,
-        onexit = function(inst)
-            inst.Transform:SetFourFaced()
         end,
 
         events =
         {
-        EventHandler("animqueueover",
-            function(inst)
-                inst.sg:GoToState("eat_chew")
-            end),
+            EventHandler("animqueueover", function(inst) inst.sg:GoToState("eat_chew") end),
         },
+
+        onexit = function(inst)
+            inst.Transform:SetFourFaced()
+        end,
     },
-    State {
+
+    State{
         name = "eat_chew",
         tags = { "busy", "ability", "eating" }, -- don't get taken out of the animation
 
@@ -599,7 +594,7 @@ local states =
                 v:Remove()
             end
             inst.eatin_stuff = {} -- Reset the table
-            
+
             inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/scream")
             inst.AnimState:HideSymbol("c1")
             inst.AnimState:SetBank("widow")
@@ -610,19 +605,18 @@ local states =
 
             inst.DoChewingHeal(inst)
         end,
-        onexit = function(inst)
-            inst.Transform:SetFourFaced()
-        end,
 
         events =
         {
-            EventHandler("animqueueover",
-                function(inst)
-                    inst.sg:GoToState("idle")
-                end),
+            EventHandler("animqueueover", function(inst) inst.sg:GoToState("idle") end),
         },
+
+        onexit = function(inst)
+            inst.Transform:SetFourFaced()
+        end,
     },
-    State {
+
+    State{
         name = "death",
         tags = { "busy" },
 
@@ -635,7 +629,7 @@ local states =
         end,
     },
 
-    State {
+    State{
         name = "lobprojectile",
         tags = {"attack", "busy", "ability", "noelectrocute"},
 
@@ -667,20 +661,18 @@ local states =
             end),
         },
 
+        events =
+        {
+            EventHandler("animqueueover", function(inst) inst.sg:GoToState("idle") end),
+        },
+
         onexit = function(inst)
             inst.AnimState:SetDeltaTimeMultiplier(1)
             UMCommonFns.RestartTimer(inst, { name = "special", time = 15})
         end,
-
-        events =
-        {
-            EventHandler("animqueueover", function(inst)
-                inst.sg:GoToState("idle")
-            end),
-        },
     },
 
-    State {
+    State{
         name = "fall",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -694,20 +686,18 @@ local states =
         timeline =
         {
             TimeEvent(10 * FRAMES, function(inst)
-                inst.components.combat:DoAreaAttack(inst, TUNING.SPIDERQUEEN_ATTACKRANGE * 0.8) --GroundPound Is purely visual
+                inst.components.combat:DoAreaAttack(inst, TUNING.SPIDERQUEEN_ATTACKRANGE * .8) --GroundPound Is purely visual
                 inst.components.groundpounder:GroundPound()
             end),
         },
 
         events =
         {
-            EventHandler("animqueueover", function(inst)
-                inst.sg:GoToState("taunt")
-            end),
+            EventHandler("animqueueover", function(inst) inst.sg:GoToState("taunt") end),
         },
     },
 
-    State {
+    State{
         name = "preleapattack",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -732,7 +722,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "leapattack",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -784,7 +774,7 @@ local states =
         end,
     },
 
-    State {
+    State{
         name = "leaptoprey_pre",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -809,7 +799,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "leaptoprey",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -819,11 +809,11 @@ local states =
             inst.physicschanged = true
             inst.components.locomotor:Stop()
 
-            inst.leapspeed = 15
+            local speed = 15
             if inst.prey and inst.prey:IsValid() then
-                inst.leapspeed = inst:GetDistanceSqToInst(inst.prey) ^ .5 / (FRAMES * 20)
-                if inst.leapspeed > 15 then
-                    inst.leapspeed = 15
+                speed = inst:GetDistanceSqToInst(inst.prey) ^ .5 / (FRAMES * 20)
+                if speed > 15 then
+                    speed = 15
                 end
                 inst:ForceFacePoint(inst.prey:GetPosition())
             end
@@ -831,14 +821,24 @@ local states =
                 inst.brain:Stop()
             end
             inst.AnimState:PlayAnimation("leap", true)
-            inst.Physics:SetMotorVelOverride(inst.leapspeed, 0, 0)
+            inst.Physics:SetMotorVelOverride(speed, 0, 0)
+        end,
+
+        onupdate = function(inst)
+            if inst.prey and inst.prey:IsValid() then
+                if inst:GetDistanceSqToInst(inst.prey) < 2 ^ 2 then
+                    inst.Physics:SetMotorVelOverride(0, 0, 0)
+                end
+            else
+                inst.Physics:SetMotorVelOverride(0, 0, 0)
+            end
         end,
 
         timeline =
         {
             TimeEvent(0 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/scream_short") end),
             TimeEvent(8 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/attack_grunt") end),
-            TimeEvent(20 * FRAMES, function(inst) EndLeapFunction(inst) end),
+            TimeEvent(20 * FRAMES, EndLeapFunction),
         },
 
         events =
@@ -857,16 +857,6 @@ local states =
             end),
         },
 
-        onupdate = function(inst)
-            if inst.prey and inst.prey:IsValid() then
-                if inst:GetDistanceSqToInst(inst.prey) < 2 ^ 2 then
-                    inst.Physics:SetMotorVelOverride(0, 0, 0)
-                end
-            else
-                inst.Physics:SetMotorVelOverride(0, 0, 0)
-            end
-        end,    
-
         onexit = function(inst)
             if inst.brain then
                 inst.brain:Start()
@@ -881,7 +871,7 @@ local states =
         end,
     },
     -- [Charge -> Treeleap]
-    State {
+    State{
         name = "leaptotree_attack",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -904,21 +894,6 @@ local states =
             inst.Physics:SetMotorVelOverride(speed, 0, 0)
         end,
 
-        timeline =
-        {
-            TimeEvent(0 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/scream_short") end),
-            TimeEvent(8 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/attack_grunt") end),
-            TimeEvent(20 * FRAMES, function(inst) EndLeapFunction(inst) end),
-        },
-
-        events =
-        {
-            EventHandler("animover", function(inst)
-                inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/scream_short")
-                inst.sg:GoToState("tree_rebound")
-            end),
-        },
-
         onupdate = function(inst)
             if inst.treetarget and inst.treetarget:IsValid() then
                 if inst:GetDistanceSqToInst(inst.treetarget) < 2 ^ 2 then
@@ -928,6 +903,21 @@ local states =
                 inst.Physics:SetMotorVelOverride(0, 0, 0)
             end
         end,
+
+        timeline =
+        {
+            TimeEvent(0 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/scream_short") end),
+            TimeEvent(8 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/attack_grunt") end),
+            TimeEvent(20 * FRAMES, EndLeapFunction),
+        },
+
+        events =
+        {
+            EventHandler("animover", function(inst)
+                inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/scream_short")
+                inst.sg:GoToState("tree_rebound")
+            end),
+        },
 
         onexit = function(inst)
             if inst.brain then
@@ -944,7 +934,7 @@ local states =
     },
 
     --[[
-    State {
+    State{
         name = "leaptotree_shake_pre",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -969,7 +959,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "leaptotree_shake_jump",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -991,11 +981,21 @@ local states =
             inst.Physics:SetMotorVelOverride(speed, 0, 0)
         end,
 
+        onupdate = function(inst)
+            if inst.treetarget and inst.treetarget:IsValid() then
+                if inst:GetDistanceSqToInst(inst.treetarget) < 2 ^ 2 then
+                    inst.Physics:SetMotorVelOverride(0, 0, 0)
+                end
+            else
+                inst.Physics:SetMotorVelOverride(0, 0, 0)
+            end
+        end,
+
         timeline =
         {
             TimeEvent(0 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/scream_short") end),
             TimeEvent(8 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/attack_grunt") end),
-            TimeEvent(20 * FRAMES, function(inst) EndLeapFunction(inst) end),
+            TimeEvent(20 * FRAMES, EndLeapFunction),
         },
 
         events =
@@ -1008,16 +1008,6 @@ local states =
                 inst.sg:GoToState("leaptotree_shake_loop")
             end),
         },
-
-        onupdate = function(inst)
-            if inst.treetarget and inst.treetarget:IsValid() then
-                if inst:GetDistanceSqToInst(inst.treetarget) < 2 ^ 2 then
-                    inst.Physics:SetMotorVelOverride(0, 0, 0)
-                end
-            else
-                inst.Physics:SetMotorVelOverride(0, 0, 0)
-            end
-        end,
 
         onexit = function(inst)
             if inst.brain then
@@ -1034,7 +1024,7 @@ local states =
     },
     ]]
 
-    State {
+    State{
         name = "leaptotree_shake_pre",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -1059,7 +1049,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "leaptotree_shake_jump",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -1083,11 +1073,21 @@ local states =
             inst.Physics:SetMotorVelOverride(speed, 0, 0)
         end,
 
+        onupdate = function(inst)
+            if inst.treetarget and inst.treetarget:IsValid() then
+                if inst:GetDistanceSqToInst(inst.treetarget) < 2 ^ 2 then
+                    inst.Physics:SetMotorVelOverride(0, 0, 0)
+                end
+            else
+                inst.Physics:SetMotorVelOverride(0, 0, 0)
+            end
+        end,
+
         timeline =
         {
             TimeEvent(0 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/scream_short") end),
             TimeEvent(8 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/attack_grunt") end),
-            TimeEvent(20 * FRAMES, function(inst) EndLeapFunction(inst) end),
+            TimeEvent(20 * FRAMES, EndLeapFunction),
         },
 
         events =
@@ -1107,16 +1107,6 @@ local states =
             end),
         },
 
-        onupdate = function(inst)
-            if inst.treetarget and inst.treetarget:IsValid() then
-                if inst:GetDistanceSqToInst(inst.treetarget) < 2 ^ 2 then
-                    inst.Physics:SetMotorVelOverride(0, 0, 0)
-                end
-            else
-                inst.Physics:SetMotorVelOverride(0, 0, 0)
-            end
-        end,
-
         onexit = function(inst)
             if inst.brain then
                 inst.brain:Start()
@@ -1131,7 +1121,7 @@ local states =
         end,
     },
 
-    State {
+    State{
         name = "leaptotree_shake_loop",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -1175,7 +1165,7 @@ local states =
             inst.ShakeTree(inst, inst.treetarget)
             if inst.count < 5 and not inst.sg.statemem.exitcondition then
                 if not inst.searching_for_tree then
-                    inst.FindTreeToShake(inst) -- didn't get to finish ability, retry after done sleeping or being frozen
+                    inst:FindTreeToShake() -- didn't get to finish ability, retry after done sleeping or being frozen
                 end
             elseif inst.exitcondition then
                 inst.count = nil
@@ -1187,7 +1177,7 @@ local states =
         end,
     },
 
-    State {
+    State{
         name = "leaptotree_shake_pst",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
         onenter = function(inst)
@@ -1216,7 +1206,7 @@ local states =
         end,
     },
 
-    State {
+    State{
         name = "tree_rebound",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -1251,7 +1241,7 @@ local states =
         end,
     },
 
-    State {
+    State{
         name = "tree_leapattack",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -1313,9 +1303,8 @@ local states =
         end,
     },
 
-
     -- [Leap Home Related] (Like fleeing combat)
-    State {
+    State{
         name = "jumphome",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -1336,7 +1325,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "precanopy",
         tags = { "busy", "noweb", "ability" },
 
@@ -1357,7 +1346,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "canopyjump", --depricated
         tags = { "busy", "noweb", "ability" },
 
@@ -1378,9 +1367,10 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "canopyland",
         tags = { "busy", "noweb", "ability" },
+
         onenter = function(inst, data)
             if inst:HasTag("notarget") then
                 inst:RemoveTag("notarget")
@@ -1398,7 +1388,7 @@ local states =
         },
     },
     -- [Charge Attack Related]
-    State {
+    State{
         name = "prechargeattack",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -1436,7 +1426,7 @@ local states =
         },
     },
 
-    State {
+    State{
         name = "charge",
         tags = {"busy", "noweb", "ability", "charge", "noelectrocute"},
 
@@ -1476,7 +1466,7 @@ local states =
         end,
     },
 
-    State {
+    State{
         name = "chargeattack",
         tags = {"busy", "noweb", "ability", "charge", "noelectrocute"},
 
@@ -1530,7 +1520,7 @@ local states =
         end,
     },
 
-    State {
+    State{
         name = "chargeturnaround",
         tags = {"busy", "noweb", "ability", "charge", "noelectrocute"},
 
@@ -1574,7 +1564,7 @@ local states =
         end,
     },
 
-    State {
+    State{
         name = "chargeover",
         tags = {"busy", "noweb", "ability", "noelectrocute"},
 
@@ -1599,6 +1589,15 @@ local states =
             TimeEvent(8 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/spiderqueen/givebirth_foley") end),
         },
 
+        ontimeout = function(inst)
+            inst.sg:GoToState("tired")
+        end,
+
+        events =
+        {
+            EventHandler("animover", function(inst) inst.sg:GoToState("tired") end),
+        },
+
         onexit = function(inst)
             inst.AnimState:SetBank("widow")
             if not inst.components.timer:TimerExists("mortar") then --If Widow is still planning on Mortaring, we need to get a new dodge position
@@ -1608,15 +1607,6 @@ local states =
                 inst.brain:Start()
             end
         end,
-
-        ontimeout = function(inst)
-            inst.sg:GoToState("tired")
-        end,
-
-        events =
-        {
-            EventHandler("animover", function(inst) inst.sg:GoToState("tired") end),
-        },
     },
 }
 

@@ -260,7 +260,7 @@ local function FindTreeToShake(inst)
         inst.searching_for_tree:Cancel()
     end
     inst.searching_for_tree = nil
-    ChooseTreeTarget(inst)
+    inst:ChooseTreeTarget()
     if inst.treetarget and not (inst.sg:HasStateTag("busy") or inst.sg:HasStateTag("ability")) then
         inst.sg:GoToState("leaptotree_shake_pre")
     else
