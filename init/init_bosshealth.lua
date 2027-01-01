@@ -30,7 +30,8 @@ local bosses = {
     "WAGBOSS_ROBOT",
     "ALTERGUARDIAN_PHASE1_LUNARRIFT",
     "ALTERGUARDIAN_PHASE4_LUNARRIFT",
-    "STALKER",    
+    "STALKER",
+	"VAULT_PILLAR_GUARD",
 }
 
 for _, v in pairs(bosses) do
@@ -284,20 +285,6 @@ AddPrefabPostInit("minotaurchest", function(inst)
     end)
 end)
 
-local function CopyBundle(bundle_items)
-    local copy = {}
-
-    for _, item in ipairs(bundle_items) do
-        if type(item) == "table" then
-            table.insert(copy, { item[1], item[2] })
-        else
-            table.insert(copy, item)
-        end
-    end
-
-    return copy
-end
-
 AddComponentPostInit("klaussackloot", function(self)
     if self._bosslootmult_klaus_patched then
         return
@@ -319,13 +306,17 @@ AddComponentPostInit("klaussackloot", function(self)
 
         local final = {}
 
-        for _, bundle_items in ipairs(loot) do
+        for presents, bundle_items in ipairs(loot) do
             table.insert(final, bundle_items)
 
             local extra = ExtraRoll(mult)
 
             for i = 1, extra do
-                table.insert(final, CopyBundle(bundle_items))
+                local reroll = _GetLoot(self, ...)
+
+                if reroll[presents] ~= nil then
+                    table.insert(final, reroll[presents])
+                end
             end
         end
 
