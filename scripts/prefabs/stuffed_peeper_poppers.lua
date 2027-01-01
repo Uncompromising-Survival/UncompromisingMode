@@ -5,7 +5,10 @@ local assets =
 	Asset("IMAGE", "images/inventoryimages/stuffed_peeper_poppers.tex"),
 }
 
+-- Unused file? It needs to be removed at some point then.
+
 local easing = require("easing")
+
 local function spawnfriends(inst,eater)
     local x, y, z = inst.Transform:GetWorldPosition()
     local projectile = SpawnPrefab("eyeofterror_mini_projectile_ally")
@@ -27,13 +30,13 @@ local function spawnfriends(inst,eater)
 			inst.count = inst.count + 1
 			inst:DoTaskInTime(0,spawnfriends(inst,eater))
 		end
-	projectile:Remove()
+	    projectile:Remove()
 	end
 end
 
 local function oneatenfn(inst, eater)
 	inst.count = 0
-	if eater.components.debuffable ~= nil and eater.components.debuffable:IsEnabled() and not (eater.components.health ~= nil and eater.components.health:IsDead()) and not eater:HasTag("playerghost") then
+	if not (eater.components.health and eater.components.health:IsDead()) and not eater:HasTag("playerghost") then
 		for k = 1,2 do
 			inst:DoTaskInTime(0,spawnfriends(inst,eater))
 		end

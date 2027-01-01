@@ -25,18 +25,15 @@ local function LimitIcePlusTwigTestFn(tags, ice_plus_twig_limit)
 end
 
 local function UncompromisingFillerCustomTestFn(tags, ice_limit, twig_limit, ice_plus_twig_limit)
-    return LimitIceTestFn(tags, ice_limit) and LimitTwigTestFn(tags, twig_limit) and
-        LimitIcePlusTwigTestFn(tags, ice_plus_twig_limit)
+    return LimitIceTestFn(tags, ice_limit) and LimitTwigTestFn(tags, twig_limit) and LimitIcePlusTwigTestFn(tags, ice_plus_twig_limit)
 end
 
 local function UncompromisingFillers(tags)
-    return (
-        UncompromisingFillerCustomTestFn(tags, RECIPE_ICE_LIMIT, RECIPE_TWIG_LIMIT, RECIPE_ICE_PLUS_TWIG_LIMIT) and
-        UM_CONFIG.GENERALCROCKBLOCKER) or UM_CONFIG.GENERALCROCKBLOCKER == false
+    return not UM_CONFIG.GENERALCROCKBLOCKER or UM_CONFIG.GENERALCROCKBLOCKER and UncompromisingFillerCustomTestFn(tags, RECIPE_ICE_LIMIT, RECIPE_TWIG_LIMIT, RECIPE_ICE_PLUS_TWIG_LIMIT)
 end
 
 local function UnGhost(eater)
-    if not (eater:HasTag("psuedo_ghost") or eater:HasTag("playerghost")) then
+    if not eater:HasAnyTag("psuedo_ghost", "playerghost") then
         if eater.flashingtask then
             eater.flashingtask:Cancel()
             eater.flashghost = nil
@@ -128,122 +125,106 @@ local um_preparedfoods =
 {
     beefalowings =
     {
-        test = function(cooker, names, tags)
-            return tags.veggie and names.horn and
-                (
-                    (names.batwing and names.batwing > 1) or (names.batwing_cooked and names.batwing_cooked > 1) or
-                    (names.batwing and names.batwing_cooked))
-        end,
-        hunger = 62.5,
-        health = 30,
-        sanity = 30,
-        foodtype = FOODTYPE.MEAT,
-        perishtime = 5 * TUNING.PERISH_TWO_DAY,
+        test = function(cooker, names, tags) return tags.veggie and names.horn and ((names.batwing and names.batwing > 1) or (names.batwing_cooked and names.batwing_cooked > 1) or (names.batwing and names.batwing_cooked)) end,
         priority = 20,
+        foodtype = FOODTYPE.MEAT,
         weight = 30,
+        health = 30,
+        hunger = 62.5,
+        sanity = 30,
+        perishtime = 5 * TUNING.PERISH_TWO_DAY,
         cooktime = 2.4,
-        floater = { "med", nil, .6 },
+        floater = {"med", nil, .6},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_BEEFALOWINGS,
         oneatenfn = function(inst, eater)
             eater:AddDebuff("buff_knockbackimmune", "buff_knockbackimmune")
         end,
-        card_def = { ingredients = { { "horn", 1 }, { "batwing", 2 }, { "carrot", 1 } } },
+        card_def = {ingredients = {{ "horn", 1}, {"batwing", 2}, {"carrot", 1}}},
     },
 
     blueberrypancakes =
     {
-        test = function(cooker, names, tags)
-            return names.giant_blueberry and names.giant_blueberry >= 2 and tags.egg and tags.egg >= 2
-        end,
-        hunger = 75,
-        health = 5,
-        sanity = 20,
+        test = function(cooker, names, tags) return names.giant_blueberry and names.giant_blueberry >= 2 and tags.egg and tags.egg >= 2 end,
         priority = 20,
         weight = 30,
-        cooktime = 1.8,
         foodtype = FOODTYPE.VEGGIE,
+        health = 5,
+        hunger = 75,
+        sanity = 20,
         perishtime = TUNING.PERISH_SLOW,
-        floater = { "med", .05, .65 },
-        card_def = { ingredients = { { "giant_blueberry", 2 }, { "bird_egg", 2 } } },
+        cooktime = 1.8,
+        floater = {"med", .05, .65},
+        card_def = {ingredients = {{"giant_blueberry", 2}, {"bird_egg", 2}}},
     },
 
     californiaking =
     {
-        test = function(cooker, names, tags)
-            return (names.barnacle or names.barnacle_cooked) and
-                (names.wobster_sheller_land) and (names.pepper or names.pepper_cooked) and tags.frozen
-        end,
-        hunger = 62.5,
-        health = 3,
-        sanity = -15,
+        test = function(cooker, names, tags) return (names.barnacle or names.barnacle_cooked) and (names.wobster_sheller_land) and (names.pepper or names.pepper_cooked) and tags.frozen end,
         priority = 30,
         weight = 30,
-        cooktime = 2,
         foodtype = FOODTYPE.MEAT,
+        health = 3,
+        hunger = 62.5,
+        sanity = -15,
         perishtime = 5 * TUNING.PERISH_TWO_DAY,
-        floater = { "med", nil, .8 },
+        cooktime = 2,
+        floater = {"med", nil, .8},
+        tags = {"fooddrink"},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_CALIFORNIAKING,
-        tags = { "fooddrink" },
         oneatenfn = function(inst, eater)
             if eater.components.hayfever and eater.components.hayfever.enabled then
                 eater.components.hayfever:SetNextSneezeTime(1920) --Should be four days
             end
             eater:AddDebuff("buff_californiaking", "buff_californiaking")
         end,
-        card_def = { ingredients = { { "barnacle", 1 }, { "wobster_sheller_land", 1 }, { "pepper", 1 }, { "ice", 1 } } },
+        card_def = {ingredients = {{"barnacle", 1}, {"wobster_sheller_land", 1}, {"pepper", 1}, {"ice", 1}}},
     },
 
     --[[carapacecooler =
     {
-        test = function(cooker, names, tags)
-            return not tags.monster and not tags.inedible and UncompromisingFillers(tags)
-                and names.iceboomerang and tags.sweetener
-        end,
-        hunger = 37.5,
-        health = 40,
-        sanity = 15,
+        test = function(cooker, names, tags) return not tags.monster and not tags.inedible and UncompromisingFillers(tags) and names.iceboomerang and tags.sweetener end,
         priority = 30,
         weight = 1,
-        cooktime = .5,
         foodtype = FOODTYPE.VEGGIE,
-        perishtime = 2*TUNING.PERISH_TWO_DAY,
-        tags = { "honeyed" },
+        health = 40,
+        hunger = 37.5,
+        sanity = 15,
+        perishtime = 2 * TUNING.PERISH_TWO_DAY,
+        cooktime = .5,
         floater = {"small", nil, .6},
+        tags = {"honeyed"},
         card_def = {ingredients = {{"iceboomerang", 1}, {"honey", 1}}},
     },]]
 
     devilsfruitcake =
     {
-        test = function(cooker, names, tags)
-            return (names.pomegranate or names.pomegranate_cooked) and not tags.meat and tags.egg and tags.egg >= 2 and UncompromisingFillers(tags)
-        end,
-        hunger = 62.5,
-        health = 60,
-        sanity = -0.6,
-        temperature = TUNING.HOT_FOOD_BONUS_TEMP,
-        temperatureduration = TUNING.FOOD_TEMP_AVERAGE,
+        test = function(cooker, names, tags) return (names.pomegranate or names.pomegranate_cooked) and not tags.meat and tags.egg and tags.egg >= 2 and UncompromisingFillers(tags) end,
         priority = 1,
         weight = 1,
-        cooktime = 2,
         foodtype = FOODTYPE.VEGGIE,
+        health = 60,
+        hunger = 62.5,
+        sanity = -.6,
         perishtime = TUNING.PERISH_SLOW,
-        floater = { "med", .05, .65 },
-        card_def = { ingredients = { { "pomegranate", 1 }, { "bird_egg", 2 } } },
+        temperature = TUNING.HOT_FOOD_BONUS_TEMP,
+        temperatureduration = TUNING.FOOD_TEMP_AVERAGE,
+        cooktime = 2,
+        floater = {"med", .05, .65},
+        card_def = {ingredients = {{"pomegranate", 1}, {"bird_egg", 2}}},
     },
 
     liceloaf =
     {
-        test = function(cooker, names, tags)
-            return (tags.lice and tags.lice >= 2) and UncompromisingFillers(tags) and
-                not (tags.insectoid and tags.insectoid >= 1) and not tags.inedible
-        end,
-        hunger = 62.5,
+        test = function(cooker, names, tags) return (tags.lice and tags.lice >= 2) and UncompromisingFillers(tags) and not (tags.insectoid and tags.insectoid >= 1) and not tags.inedible end,
         priority = 30,
         weight = 1,
-        cooktime = 1.2,
         foodtype = FOODTYPE.VEGGIE,
+        health = 0,
+        hunger = 62.5,
+        sanity = 0,
         perishtime = 15 * TUNING.PERISH_TWO_DAY,
-        floater = { "med", .05, .65 },
+        cooktime = 1.2,
+        floater = {"med", .05, .65},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_LICELOAF,
         oneatenfn = function(inst, eater)
             if eater.components.hayfever and eater.components.hayfever.enabled then
@@ -254,172 +235,153 @@ local um_preparedfoods =
 
     seafoodpaella =
     {
-        test = function(cooker, names, tags)
-            return UncompromisingFillers(tags) and tags.lice and tags.veggie and
-                tags.veggie >= 2 and (names.wobster_sheller_land or tags.fish and tags.fish >= 2)
-        end,
-        hunger = 75,
-        health = 20,
-        sanity = 60,
+        test = function(cooker, names, tags) return UncompromisingFillers(tags) and tags.lice and tags.veggie and tags.veggie >= 2 and (names.wobster_sheller_land or tags.fish and tags.fish >= 2) end,
         priority = 30,
         weight = 1,
-        cooktime = 1,
         foodtype = FOODTYPE.MEAT,
+        health = 20,
+        hunger = 75,
+        sanity = 60,
         perishtime = TUNING.PERISH_FAST,
-        floater = { "med", .05, .65 },
+        cooktime = 1,
+        floater = {"med", .05, .65},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_SEAFOODPAELLA,
         oneatenfn = function(inst, eater)
             if eater.components.hayfever and eater.components.hayfever.enabled then
                 eater.components.hayfever:SetNextSneezeTime(1440)
             end
         end,
-        card_def = { ingredients = { { "wobster_sheller_land", 1 }, { "rice1", 1 }, { "carrot", 1 } } },
+        card_def = {ingredients = {{"wobster_sheller_land", 1}, {"rice1", 1}, {"carrot", 1}}},
     },
 
     simpsalad =
     {
-        test = function(cooker, names, tags)
-            return tags.foliage and tags.foliage > 1 and
-                not (tags.frozen and tags.frozen >= 1 and tags.sweetener and tags.sweetener >= 1)
-        end,
-        hunger = 4.9,
-        health = 1,
-        sanity = 1,
+        test = function(cooker, names, tags) return tags.foliage and tags.foliage > 1 and not (tags.frozen and tags.frozen >= 1 and tags.sweetener and tags.sweetener >= 1) end,
         priority = 53,
         weight = 20,
-        cooktime = .4,
         foodtype = FOODTYPE.VEGGIE,
+        health = 1,
+        hunger = 4.9,
+        sanity = 1,
         perishtime = 2 * TUNING.PERISH_TWO_DAY,
-        floater = { "med", .05, .65 },
+        cooktime = .4,
+        floater = {"med", .05, .65},
     },
 
     snotroast =
     {
-        test = function(cooker, names, tags)
-            return (names.trunk_summer or names.trunk_winter or names.trunk_cooked) and
-                (names.carrot or names.carrot_cooked) and (names.potato or names.potato_cooked) and
-                (names.onion or names.onion_cooked)
-        end,
-        hunger = 150,
-        health = 3,
-        sanity = 5,
+        test = function(cooker, names, tags) return (names.trunk_summer or names.trunk_winter or names.trunk_cooked) and (names.carrot or names.carrot_cooked) and (names.potato or names.potato_cooked) and (names.onion or names.onion_cooked) end,
         priority = 30,
         weight = 1,
-        cooktime = 1.8,
         foodtype = FOODTYPE.MEAT,
+        health = 3,
+        hunger = 150,
+        sanity = 5,
         perishtime = 5 * TUNING.PERISH_TWO_DAY,
-        floater = { "med", nil, .65 },
+        cooktime = 1.8,
+        floater = {"med", nil, .65},
+        idlename = "idle_ground",
         oneat_desc = STRINGS.UI.COOKBOOK.UM_SNOTROAST,
         oneatenfn = function(inst, eater)
             eater:AddDebuff("buff_largehungerslow", "buff_largehungerslow")
         end,
-        idlename = "idle_ground",
-        card_def = { ingredients = { { "onion", 1 }, { "potato", 1 }, { "carrot", 1 }, { "trunk_summer", 1 } } },
+        card_def = {ingredients = {{"onion", 1}, {"potato", 1}, {"carrot", 1}, {"trunk_summer", 1}}},
     },
 
     um_ghost_fajita =
     {
-        test = function(cooker, names, tags)
-            return tags.meat and names.um_ghost_pepper_item and tags.veggie >= 2
-        end,
-        hunger = 37.5,
-        health = 40,
-        sanity = -10,
+        test = function(cooker, names, tags) return tags.meat and names.um_ghost_pepper_item and tags.veggie >= 2 end,
         priority = 10,
         weight = 1,
-        cooktime = 1.8,
         foodtype = FOODTYPE.MEAT,
+        health = 40,
+        hunger = 37.5,
+        sanity = -10,
         perishtime = 4 * TUNING.PERISH_TWO_DAY,
+        cooktime = 1.8,
+        floater = {"med", nil, .65},
         oneatenfn = function(inst, eater)
-            if not (eater.components.health ~= nil and eater.components.health:IsDead()) and not eater:HasTag("playerghost") then
+            if not (eater.components.health and eater.components.health:IsDead()) and not eater:HasTag("playerghost") then
                 Ghost(eater)
                 if eater.components.temperature then
                     eater.components.temperature:DoDelta(-40)
                 end
             end
         end,
-        floater = { "med", nil, .65 },
-        card_def = { ingredients = { { "meat", 1 }, { "carrot", 1 }, { "um_ghost_pepper_item", 1 } } },
+        card_def = {ingredients = {{"meat", 1}, {"carrot", 1}, {"um_ghost_pepper_item", 1}}},
     },
 
     um_boom_tart =
     {
-        test = function(cooker, names, tags)
-            return names.giant_blueberry and names.giant_blueberry >= 2 and tags.sweetener and tags.sweetener >= 2
-        end,
+        test = function(cooker, names, tags) return names.giant_blueberry and names.giant_blueberry >= 2 and tags.sweetener and tags.sweetener >= 2 end,
+        priority = 10,
+        weight = 1,
+        foodtype = FOODTYPE.VEGGIE,
         hunger = 37.5,
         health = 3,
         sanity = 33,
-        priority = 10,
-        weight = 1,
-        cooktime = .9,
-        foodtype = FOODTYPE.VEGGIE,
         perishtime = 4 * TUNING.PERISH_TWO_DAY,
+        cooktime = .9,
+        floater = {"med", nil, .65},
+        tags = {"honeyed"},
+        oneat_desc = STRINGS.UI.COOKBOOK.UM_BOOM_TART,
         oneatenfn = function(inst, eater)
             eater:AddDebuff("buff_boomberryattacks", "buff_boomberryattacks")
         end,
-        tags = { "honeyed" },
-        floater = { "med", nil, .65 },
-        oneat_desc = STRINGS.UI.COOKBOOK.UM_BOOM_TART,
-        card_def = { ingredients = { { "giant_blueberry", 1 }, { "giant_blueberry", 1 }, { "honey", 1 } } },
+        card_def = {ingredients = {{"giant_blueberry", 1}, {"giant_blueberry", 1}, {"honey", 1}}},
         warly_only = true,
     },
 
     um_sponge_cake =
     {
-        test = function(cooker, names, tags)
-            return names.um_spongeplant_item and tags.egg and tags.fruit and tags.fruit >= 1 and not (names.giant_blueberry or names.watermelon or tags.frozen)
-        end,
-        hunger = 37.5,
-        health = 0,
-        sanity = 33,
+        test = function(cooker, names, tags) return names.um_spongeplant_item and tags.egg and tags.fruit and tags.fruit >= 1 and not (names.giant_blueberry or names.watermelon or tags.frozen) end,
         priority = 10,
         weight = 1,
-        cooktime = .75,
         foodtype = FOODTYPE.VEGGIE,
+        health = 0,
+        hunger = 37.5,
+        sanity = 33,
         perishtime = 4 * TUNING.PERISH_TWO_DAY,
+        cooktime = .75,
+        floater = {"med", nil, .65},
         oneatenfn = function(inst, eater)
             if eater.components.moisture then
                 eater.components.moisture:DoDelta(-100)
             end
         end,
-        floater = { "med", nil, .65 },
-        card_def = { ingredients = { { "um_spongeplant_item", 1 }, { "bird_egg", 1 }, { "berries", 2 } } },
+        card_def = {ingredients = {{"um_spongeplant_item", 1}, {"bird_egg", 1}, {"berries", 2}}},
     },
 
     snowcone =
     {
         test = function(cooker, names, tags) return UM_CONFIG.ICECROCKBLOCKER == true and ((tags.frozen and tags.frozen > 1) or (tags.frozen and names.twigs)) end,
-        hunger = 9.375,
-        health = 3,
-        sanity = 5,
         priority = .5,
         weight = .5,
-        cooktime = .5,
         foodtype = FOODTYPE.VEGGIE,
+        health = 3,
+        hunger = 9.375,
+        sanity = 5,
         perishtime = 2 * TUNING.PERISH_TWO_DAY,
         temperature = TUNING.COLD_FOOD_BONUS_TEMP,
         temperatureduration = TUNING.FOOD_TEMP_BRIEF,
-        floater = { nil, .1, .6 },
+        cooktime = .5,
+        floater = {nil, .1, .6},
     },
 
     stuffed_peeper_poppers =
     {
-        test = function(cooker, names, tags)
-            return (names.milkywhites) and (tags.monster and tags.monster >= 2) and tags.meat and
-                (names.durian or names.durian_cooked) and not tags.inedible
-        end,
-        hunger = 37.5,
-        health = -3,
-        sanity = -15,
+        test = function(cooker, names, tags) return names.milkywhites and (tags.monster and tags.monster >= 2) and tags.meat and (names.durian or names.durian_cooked) and not tags.inedible end,
         priority = 54,
         weight = 1,
-        cooktime = 1.8,
         foodtype = FOODTYPE.MEAT,
         secondaryfoodtype = FOODTYPE.MONSTER,
+        health = -3,
+        hunger = 37.5,
+        sanity = -15,
         perishtime = 4 * TUNING.PERISH_TWO_DAY,
-        floater = { "med", nil, .65 },
-        tags = { "monstermeat" },
+        cooktime = 1.8,
+        floater = {"med", nil, .65},
+        tags = {"monstermeat"},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_STUFFED_PEEPER_POPPERS,
         oneatenfn = function(inst, eater)
             local function SpawnEyes(inst, eater)
@@ -451,31 +413,29 @@ local um_preparedfoods =
 
             inst.count = 0
 
-            if eater.components.debuffable ~= nil and eater.components.debuffable:IsEnabled() and not (eater.components.health ~= nil and eater.components.health:IsDead()) and not eater:HasTag("playerghost") then
+            if not (eater.components.health and eater.components.health:IsDead()) and not eater:HasTag("playerghost") then
                 for k = 1, 2 do
                     inst:DoTaskInTime(0, SpawnEyes(inst, eater))
                 end
             end
         end,
-        card_def = { ingredients = { { "milkywhites", 1 }, { "durian", 2 } } },
+        card_def = {ingredients = {{"milkywhites", 1}, {"durian", 2}}},
     },
 
     theatercorn =
     {
-        test = function(cooker, names, tags)
-            return (
-                (names.corn_cooked and names.corn_cooked >= 2) or (names.corn and names.corn >= 2) or
-                (names.corn and names.corn_cooked)) and (names.butter)
-        end,
-        stacksize = 3,
-        hunger = 37.5,
-        health = 20,
+        test = function(cooker, names, tags) return names.butter and ((names.corn_cooked and names.corn_cooked >= 2) or (names.corn and names.corn >= 2) or (names.corn and names.corn_cooked)) end,
         priority = 30,
         weight = 1,
-        cooktime = 1.8,
         foodtype = FOODTYPE.VEGGIE,
+        health = 20,
+        hunger = 37.5,
+        sanity = 0,
         perishtime = 10 * TUNING.PERISH_TWO_DAY,
-        floater = { "med", nil, .65 },
+        cooktime = 1.8,
+        stacksize = 3,
+        floater = {"med", nil, .65},
+        idlename = "ground",
         oneat_desc = STRINGS.UI.COOKBOOK.UM_THEATERCORN,
         oneatenfn = function(inst, eater)
             local x, y, z = eater.Transform:GetWorldPosition()
@@ -513,43 +473,38 @@ local um_preparedfoods =
                 end
             end)
         end,
-        idlename = "ground",
-        card_def = { ingredients = { { "corn", 2 }, { "butter", 1 } } },
+        card_def = {ingredients = {{"corn", 2}, {"butter", 1}}},
     },
 
     um_deviled_eggs =
     {
         --test = function(cooker, names, tags) return tags.monster and tags.monster >= 2 and tags.egg and not tags.meat end,
         test = function(cooker, names, tags) return tags.monster and tags.egg and not tags.meat and tags.monster > tags.egg end,
-
-        hunger = 18.75,
-        health = -15,
-        sanity = -20,
         priority = 52,
         weight = 1,
-        cooktime = .5,
         foodtype = FOODTYPE.MEAT,
         secondaryfoodtype = FOODTYPE.MONSTER,
+        health = -15,
+        hunger = 18.75,
+        sanity = -20,
         perishtime = TUNING.PERISH_FAST,
-        floater = { nil, .1, .6 },
-        tags = { "monstermeat" },
+        cooktime = .5,
+        floater = {nil, .1, .6},
+        tags = {"monstermeat"},
     },
 
     viperjam =
     {
-        test = function(cooker, names, tags)
-            return UncompromisingFillers(tags) and not tags.meat and not (tags.insectoid and tags.insectoid >= 1)
-                and (names.viperfruit or (names.viperfruit_lesser and names.viperfruit_lesser >= 2)) and names.giant_blueberry and tags.magic and tags.magic >= 2
-        end,
-        hunger = 37.5,
-        health = 40,
-        sanity = 15,
+        test = function(cooker, names, tags) return UncompromisingFillers(tags) and not tags.meat and not (tags.insectoid and tags.insectoid >= 1) and (names.viperfruit or (names.viperfruit_lesser and names.viperfruit_lesser >= 2)) and names.giant_blueberry and tags.magic and tags.magic >= 2 end,
         priority = 30,
         weight = 1,
-        cooktime = 1.8,
         foodtype = FOODTYPE.VEGGIE,
+        health = 40,
+        hunger = 37.5,
+        sanity = 15,
         perishtime = 10 * TUNING.PERISH_TWO_DAY,
-        floater = { nil, .1, .6 },
+        cooktime = 1.8,
+        floater = {nil, .1, .6},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_VIPERJAM,
         oneatenfn = function(inst, eater)
             local function RemoveFriend(friend)
@@ -625,52 +580,45 @@ local um_preparedfoods =
                 end
             end
         end,
-        card_def = { ingredients = { { "viperfruit", 1 }, { "giant_blueberry", 1 } } },
+        card_def = {ingredients = {{"viperfruit", 1}, {"giant_blueberry", 1}}},
     },
 
     zaspberryparfait =
     {
-        test = function(cooker, names, tags)
-            return not tags.monster and not tags.inedible and UncompromisingFillers(tags)
-                and (names.zaspberry or (names.zaspberry_lesser and names.zaspberry_lesser >= 2)) and tags.egg and tags.sweetener -- for the lactose intolerant. -CB
-        end,
-        hunger = 37.5,
-        health = 40,
-        sanity = 15,
+        test = function(cooker, names, tags) return not tags.monster and not tags.inedible and UncompromisingFillers(tags) and (names.zaspberry or (names.zaspberry_lesser and names.zaspberry_lesser >= 2)) and tags.egg and tags.sweetener end, -- for the lactose intolerant. -CB
         priority = 30,
         weight = 1,
-        cooktime = 1.8,
         foodtype = FOODTYPE.VEGGIE,
+        health = 40,
+        hunger = 37.5,
+        sanity = 15,
         perishtime = 4 * TUNING.PERISH_TWO_DAY,
-        floater = { nil, .1, .6 },
+        cooktime = 1.8,
+        floater = {nil, .1, .6},
+        tags = {"honeyed"},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_ZASPBERRYPARFAIT,
         oneatenfn = function(inst, eater)
             eater:AddDebuff("buff_electricretaliation", "buff_electricretaliation")
         end,
-        tags = { "honeyed" },
-        card_def = { ingredients = { { "zaspberry", 1 }, { "honey", 1 }, { "bird_egg", 1 } } },
+        card_def = {ingredients = {{"zaspberry", 1}, {"honey", 1}, {"bird_egg", 1}}},
     },
-
-
-
 
     -- [Rimeweed] -----
     um_rimeweed_spagett =
     {
         test = function(cooker, names, tags) return names.um_ice_tail and names.um_rimeweed_itemvine and tags.egg and not tags.fruit end,
+        priority = 200,
+        weight = 1,
+        foodtype = FOODTYPE.MEAT,
         hunger = 50,
         health = 3,
         sanity = 5,
-        priority = 200,
-        weight = 1,
-        cooktime = 1.8,
+        perishtime = 4 * TUNING.PERISH_TWO_DAY,
         temperature = TUNING.COLD_FOOD_BONUS_TEMP,
         temperatureduration = TUNING.FOOD_TEMP_LONG,
-        foodtype = FOODTYPE.MEAT,
-        perishtime = 4 * TUNING.PERISH_TWO_DAY,
-        tags = { "frozen" },
-        floater = { "med", .05, .65 },
-        card_def = { ingredients = { { "um_rimeweed_itemvine", 2 }, { "um_ice_tail", 1 }, { "bird_egg", 1 } } },
+        cooktime = 1.8,
+        floater = {"med", .05, .65},
+        tags = {"frozen"},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_RIMEWEED_SPAGETT,
         oneatenfn = function(inst, eater)
             if eater.components.debuffable ~= nil and eater.components.debuffable:IsEnabled() and
@@ -689,47 +637,47 @@ local um_preparedfoods =
                 end
             end
         end,
+        card_def = {ingredients = {{"um_rimeweed_itemvine", 2}, {"um_ice_tail", 1}, {"bird_egg", 1}}},
     },
 
     um_rimeweed_tequila =
     {
-        test = function(cooker, names, tags) return names.um_rimeweed_itemflower and names.ice and tags.frozen >= 2.5 and not tags.meat and not tags.egg  end,
-        hunger = 12.5,
-        health = 15,
-        sanity = 50,
+        test = function(cooker, names, tags) return names.um_rimeweed_itemflower and names.ice and tags.frozen >= 2.5 and not tags.meat and not tags.egg end,
         priority = 200,
         weight = 5,
-        cooktime = 2,
+        foodtype = FOODTYPE.VEGGIE,
+        health = 15,
+        hunger = 12.5,
+        sanity = 50,
+        perishtime = 5 * TUNING.PERISH_TWO_DAY,
         temperature = TUNING.COLD_FOOD_BONUS_TEMP,
         temperatureduration = TUNING.FOOD_TEMP_LONG,
-        foodtype = FOODTYPE.VEGGIE,
-        perishtime = 5 * TUNING.PERISH_TWO_DAY,
-        tags = { "fooddrink", "frozen" },
-        floater = { "med", .05, .65 },
-        card_def = { ingredients = { { "um_rimeweed_itemflower", 1 }, { "ice", 1 } } },
+        cooktime = 2,
+        floater = {"med", .05, .65},
+        tags = {"fooddrink", "frozen"},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_RIMEWEED_TEQUILA,
         oneatenfn = function(inst, eater)
             local iceShield = SpawnPrefab("um_ice_shield")
             iceShield:Init(eater, "swap_body", .40)
             eater:AddDebuff("um_rimeweed_tequila_buff", "um_rimeweed_tequila_buff")
         end,
+        card_def = {ingredients = {{"um_rimeweed_itemflower", 1}, {"ice", 1}}},
         warly_only = true,
-
     },
+
     um_durian_cream_marshcake =
     {
         test = function(cooker, names, tags) return (names.durian or names.durian_cooked) and tags.dairy and tags.egg and not tags.inedible end,
-        hunger = 75,
-        health = 12,
-        sanity = 15,
         priority = 53,
         weight = 1,
-        cooktime = 2,
         foodtype = FOODTYPE.VEGGIE,
+        health = 12,
+        hunger = 75,
+        sanity = 15,
         perishtime = TUNING.PERISH_PRESERVED, --20 Days
-        floater = { "med", .05, .65 },
+        cooktime = 2,
+        floater = {"med", .05, .65},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_DURIAN_CREAM_MARSHCAKE,
-        card_def = { ingredients = { { "durian", 1 }, { "goatmilk", 1 }, { "bird_egg", 1 } } },
         oneatenfn = function(inst, eater)
             if eater and eater.components.health and eater.components.sanity then
                 if TheWorld then
@@ -751,72 +699,76 @@ local um_preparedfoods =
                 end
             end
         end,
+        card_def = {ingredients = {{"durian", 1}, {"goatmilk", 1}, {"bird_egg", 1}}},
     },
+
     um_chiles_en_nogada =
     {
         test = function(cooker, names, tags) return (names.pepper or names.pepper_cooked) and tags.seed and (names.pomegranate or names.pomegranate_cooked) and tags.meat and tags.meat > .5 end,
-        hunger = 37.5,
-        health = 20,
-        sanity = 50,
         priority = 51,
         weight = 1,
-        cooktime = 3,
+        foodtype = FOODTYPE.MEAT,
+        health = 20,
+        hunger = 37.5,
+        sanity = 50,
+        perishtime = 10 * TUNING.PERISH_TWO_DAY,
         temperature = TUNING.HOT_FOOD_BONUS_TEMP,
         temperatureduration = TUNING.FOOD_TEMP_LONG,
-        foodtype = FOODTYPE.MEAT,
-        perishtime = 10 * TUNING.PERISH_TWO_DAY,
-        floater = { "med", .05, .65 },
-        card_def = { ingredients = { { "pomegranate", 1 }, { "pepper", 1 }, { "acorn", 1 }, { "meat", 1 } } },
+        cooktime = 3,
+        floater = {"med", .05, .65},
+        card_def = {ingredients = {{"pomegranate", 1}, {"pepper", 1}, {"acorn", 1}, {"meat", 1}}},
     },
+
     um_rice_pudding =
     {
-        test = function(cooker, names, tags) return (tags.lice and tags.lice >= 2) and tags.sweetener and not tags.meat and not tags.inedible end,
-        hunger = 37.5,
-        health = 20,
-        sanity = 15,
+        test = function(cooker, names, tags) return tags.lice and tags.lice >= 2 and tags.sweetener and not tags.meat and not tags.inedible end,
         priority = 66,
         weight = 1,
-        cooktime = 1,
         foodtype = FOODTYPE.VEGGIE,
+        health = 20,
+        hunger = 37.5,
+        sanity = 15,
         perishtime = 6 * TUNING.PERISH_TWO_DAY,
-        tags = { "honeyed" },
-        floater = { "med", .05, .65 },
-        card_def = { ingredients = { { "rice1", 2 }, { "honey", 1 } } },
+        cooktime = 1,
+        floater = {"med", .05, .65},
+        tags = {"honeyed"},
+        card_def = {ingredients = {{"rice1", 2}, {"honey", 1}}},
     },
+
     um_boomberrypie =
     {
-        test = function(cooker, names, tags) return (names.giant_blueberry and names.giant_blueberry > 2) end, -- At least 3 giant blueberries
-        hunger = 37.5,
+        test = function(cooker, names, tags) return names.giant_blueberry and names.giant_blueberry > 2 end, -- At least 3 giant blueberries
         priority = 30,
         weight = 1,
-        cooktime = 2,
         foodtype = FOODTYPE.VEGGIE,
+        health = 0,
+        hunger = 37.5,
+        sanity = 0,
         perishtime = 7.5 * TUNING.PERISH_TWO_DAY,
-        floater = { "med", .05, .65 },
+        cooktime = 2,
+        floater = {"med", .05, .65},
         oneat_desc = STRINGS.UI.COOKBOOK.UM_BOOMBERRYPIE,
-        card_def = { ingredients = { { "giant_blueberry", 1 }, { "giant_blueberry", 1 }, { "giant_blueberry", 1 } } },
         oneatenfn = BoomPieGo,
+        card_def = {ingredients = {{"giant_blueberry", 1}, {"giant_blueberry", 1}, {"giant_blueberry", 1}}},
     },
 }
-
 
 if UM_CONFIG.BONESTEW_NERF == "bone_appetit" then
     um_preparedfoods["um_kebab"] =
     {
         test = function(cooker, names, tags) return (tags.meat and tags.meat > 2.5) and not (tags.monster and tags.monster > 2.5) and not names.boneshard end,
-        hunger = 87.5,
-        health = 8,
-        sanity = 20,
         priority = 29,
         weight = 1,
-        cooktime = 1,
         foodtype = FOODTYPE.MEAT,
+        health = 8,
+        hunger = 87.5,
+        sanity = 20,
         perishtime = 7.5 * TUNING.PERISH_TWO_DAY,
-        floater = { "med", .05, .65 },
-        card_def = { ingredients = { { "meat", 3 } } },
+        cooktime = 1,
+        floater = {"med", .05, .65},
+        card_def = {ingredients = {{"meat", 3}}},
     }
 end
-
 
 for k, v in pairs(um_preparedfoods) do
     v.name = k
@@ -831,6 +783,5 @@ for k, v in pairs(um_preparedfoods) do
     v.cookbook_tex = "cookbook_" .. k .. ".tex"
     --v.cookbook_category = "cookpot"
 end
-
 
 return um_preparedfoods
