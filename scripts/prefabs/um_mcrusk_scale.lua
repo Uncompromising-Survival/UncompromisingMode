@@ -469,7 +469,7 @@ local function OnRefuseItem(inst, giver, item)
 end
 
 local function AbleToAcceptTest(inst, item, giver)
-    if inst.current_gem then
+    if inst.current_gem and not inst.bundle then
         return false
     end
 	if not item:HasTag("gemology_gem") then
@@ -510,6 +510,12 @@ end
 
 local function OnGetItemFromPlayer(inst,giver,item)
     
+    if inst.bundle and inst.current_gem then
+        local bundle = inst.bundle
+        PickedUpBundle(inst.bundle)
+        giver.components.inventory:GiveItem(bundle)
+    end
+
     inst.AnimState:PlayAnimation("right_in")
     inst.AnimState:PushAnimation("right_idle",false)
     --inst.components.gemologyscanner:Scan(item, giver)
