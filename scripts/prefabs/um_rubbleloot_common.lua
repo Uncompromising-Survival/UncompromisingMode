@@ -531,10 +531,12 @@ local function PetrifierEffect(inst,worker)
 
         --Things that look like the moonrock pieces from the moonstone event
         if v.prefab == "rabbit" or v.prefab == "spider" or 
-                v.prefab == "flower" or v.prefab == "flower_evil" or v:HasTag("bird") then
+                v.prefab == "flower" or v.prefab == "flower_evil" or 
+                (v:HasTag("bird") and not v.sg:HasStateTag("flight")) then
             v.origin_petrify = inst:GetPosition() -- This prefab will likely be gone by the end of the taskintime
             v:DoTaskInTime(0.1 * math.sqrt(v:GetDistanceSqToPoint(v.origin_petrify)),function(v)
                 if math.sqrt(v:GetDistanceSqToPoint(v.origin_petrify)) < petrify_radius then
+                    if v:HasTag("bird") and v.sg:HasStateTag("flight") then return end
                     OnMoonPetrifyMisc(v)
                 else
                     v.origin_petrify = nil
