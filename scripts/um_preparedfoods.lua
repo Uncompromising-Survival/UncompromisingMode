@@ -751,6 +751,7 @@ local um_preparedfoods =
         oneatenfn = BoomPieGo,
         card_def = {ingredients = {{"giant_blueberry", 1}, {"giant_blueberry", 1}, {"giant_blueberry", 1}}},
     },
+
     um_blt =
     {
         test = function(cooker, names, tags) return names.meat and (names.tomato or names.tomato_cooked) and names.foliage and (tags.veggie and tags.veggie >= 1.5) end, -- 1 Bacon (Raw), 1 Tomato, 1 Fern, and a requirement of 1.5 veg
