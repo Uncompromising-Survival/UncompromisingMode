@@ -1,5 +1,6 @@
 local function OnTick(inst, target)
-    if not (target.components.health and target.components.health:IsDead() or target:HasTag("playerghost")) then
+    if target:IsValid() and target.components.health
+        and not target.components.health:IsDead() and not target:HasTag("playerghost") then
         target.components.health:DoDelta(1, nil, "tillweedsalve")
     else
         inst.components.debuff:Stop()
