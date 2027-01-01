@@ -18,8 +18,8 @@ env.AddPrefabPostInit("world", function(world)
         if _NormalRetargetFn then
             local function NormalRetargetFn(inst, ...)
                 if inst:HasTag("NPC_contestant") or inst.components.minigame_spectator then return _NormalRetargetFn(inst, ...) end
-                return not inst:IsInLimbo() and FindEntity(inst, TUNING.PIG_TARGET_DIST, function(guy)
-                    return guy.userid and table.contains(inst.um_remembered_threats, guy.userid) and guy:IsInLight() and inst.components.combat:CanTarget(guy)
+                return not inst:IsInLimbo() and inst.um_hitlist and FindEntity(inst, TUNING.PIG_TARGET_DIST, function(guy)
+                    return guy.userid and inst.um_hitlist[guy.userid] and guy:IsInLight() and inst.components.combat:CanTarget(guy)
                 end, RETARGET_MUST_TAGS, RETARGET_CANT_TAGS) or _NormalRetargetFn(inst, ...)
             end
             if PK_GUARDS then
@@ -59,8 +59,8 @@ local SHARE_TARGET_DIST = 30
 
 local function OnNewTarget_Remember(inst, data)
     local userid = data and data.target and data.target.isplayer and not (inst.franken or inst:HasTag("werepig")) and data.target.userid
-    if userid then
-        if table.contains(inst.um_remembered_threats, userid) then
+    if userid and inst.um_hitlist then
+        if inst.um_hitlist[userid] then
             local strtbl = STRINGS.PIG_REMEMBER_THREAT
             if strtbl then
                 local strid = math.random(#strtbl)
@@ -68,8 +68,16 @@ local function OnNewTarget_Remember(inst, data)
             end
             if inst.um_pkguard then inst.components.combat:ShareTarget(data.target, SHARE_TARGET_DIST, IsNonWerePig, MAX_TARGET_SHARES) end
         else
-            table.insert(inst.um_remembered_threats, userid)
+            inst.um_hitlist[userid] = true
         end
+    end
+end
+
+local function OnStartFollowing(inst, data)
+    local leader = data and data.leader
+    local userid = leader and leader.userid
+    if userid and inst.um_hitlist and inst.um_hitlist[userid] then
+        inst.um_hitlist[userid] = nil
     end
 end
 
@@ -92,28 +100,26 @@ do
     local _OnNormal
     local function OnNormal(inst, ...)
         local ret = _OnNormal and _OnNormal(inst, ...)
-        inst.um_remembered_threats = {}
+        inst.um_hitlist = {}
         return ret
     end
 
     local _OnSave
     local function OnSave(inst, data, ...)
-        data.um_remembered_threats = inst.um_remembered_threats and next(inst.um_remembered_threats) and inst.um_remembered_threats or nil
+        data.um_hitlist = inst.um_hitlist and next(inst.um_hitlist) and inst.um_hitlist or nil
         return _OnSave and _OnSave(inst, data, ...)
     end
 
     local _OnLoad
     local function OnLoad(inst, data, ...)
-        if data and data.um_remembered_threats then
-            inst.um_remembered_threats = data.um_remembered_threats
-        end
+        if data and data.um_hitlist then inst.um_hitlist = data.um_hitlist end
         return _OnLoad and _OnLoad(inst, data, ...)
     end
 
     env.AddPrefabPostInit("pigman", function(inst)
         if not TheWorld.ismastersim then return end
 
-        inst.um_remembered_threats = {}
+        inst.um_hitlist = {}
 
         SetShouldAggroStuff(inst)
 
@@ -136,6 +142,7 @@ do
         inst.components.eater:SetCanEatVeggieHorrible() -- Can eat UM_HORRIBLE_VEGGIE
 
         inst:ListenForEvent("newcombattarget", OnNewTarget_Remember)
+        inst:ListenForEvent("startfollowing", OnStartFollowing)
 
         if not _OnSave then
             _OnSave = inst.OnSave
@@ -173,14 +180,14 @@ do
     local _OnNormal
     local function OnNormal(inst, ...)
         local ret = _OnNormal and _OnNormal(inst, ...)
-        inst.um_remembered_threats = {}
+        inst.um_hitlist = {}
         inst:UMOnPKGuardNormal()
         return ret
     end
 
     local function SetPKGuard(inst, threats)
         inst.um_pkguard = true
-        inst.um_remembered_threats = threats or {}
+        inst.um_hitlist = threats or {}
         if PK_GUARDS then
             inst:AddTag("um_pkguard")
 
@@ -197,6 +204,7 @@ do
             if not inst:HasTag("werepig") then inst:UMOnPKGuardNormal() end
 
             inst:ListenForEvent("newcombattarget", OnNewTarget_Remember)
+            inst:ListenForEvent("startfollowing", OnStartFollowing)
         end
     end
 
@@ -204,16 +212,14 @@ do
     local function OnSave(inst, data, ...)
         if inst.um_pkguard then
             data.um_pkguard = inst.um_pkguard
-            data.um_remembered_threats = inst.um_remembered_threats and next(inst.um_remembered_threats) and inst.um_remembered_threats or nil
+            data.um_hitlist = inst.um_hitlist and next(inst.um_hitlist) and inst.um_hitlist or nil
         end
         return _OnSave and _OnSave(inst, data, ...)
     end
 
     local _OnLoad
     local function OnLoad(inst, data, ...)
-        if data and data.um_pkguard then
-            inst:UMSetPKGuard(data.um_remembered_threats)
-        end
+        if data and data.um_pkguard then inst:UMSetPKGuard(data.um_hitlist) end
         return _OnLoad and _OnLoad(inst, data, ...)
     end
 
