@@ -3,13 +3,47 @@ GLOBAL.setfenv(1, GLOBAL)
 
 local UMUpvalueHacker = require("tools/um_upvaluehacker")
 
+local function DuskIsNight(fn)
+    return function(...)
+        local state = TheWorld.state
+        local isnight = state.isnight
+        state.isnight = isnight or state.isdusk
+        fn(...)
+        state.isnight = isnight
+    end
+end
+
+local summoning_patched = false
+
 env.AddPrefabPostInit("terrarium", function(inst)
 
-	if not TheWorld.ismastersim then
+    if not TheWorld.ismastersim then
         return
     end
 
     inst:AddTag("terrarium")
+
+    inst.components.activatable.OnActivate = DuskIsNight(inst.components.activatable.OnActivate)
+
+    inst.OnLoadPostPass = DuskIsNight(inst.OnLoadPostPass)
+
+    local on_night = UMUpvalueHacker.TryGetUpvalue(Prefabs.terrarium.fn, "on_night")
+    if on_night then
+        inst:StopWatchingWorldState("isnight", on_night)
+        inst:WatchWorldState("isday", function(inst, isday)
+            local state = TheWorld.state
+            local isnight = state.isnight
+            state.isnight = not isday
+            on_night(inst)
+            state.isnight = isnight
+        end)
+    end
+
+    local StartSummoning = UMUpvalueHacker.TryGetUpvalue(Prefabs.terrarium.fn, "TimerDone", "StartSummoning")
+    if StartSummoning and not summoning_patched then
+        summoning_patched = true
+        UMUpvalueHacker.SetUpvalue(Prefabs.terrarium.fn, DuskIsNight(StartSummoning), "TimerDone", "StartSummoning")
+    end
 
     local _SpawnEyeOfTerror = UMUpvalueHacker.TryGetUpvalue(Prefabs.terrarium.fn, "TimerDone", "SpawnEyeOfTerror")
     if _SpawnEyeOfTerror then
