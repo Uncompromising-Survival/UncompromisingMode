@@ -4,7 +4,7 @@ local function TestIfShouldReHome(inst)
     local x,y,z = inst.Transform:GetWorldPosition()
     local burrows = TheSim:FindEntities(x, y, z, 16)
     if #burrows > 4 then
-        inst.components.knownlocations:RememberLocation("home", Point(self.inst.Transform:GetWorldPosition()))
+        inst.components.knownlocations:RememberLocation("home", Point(inst.Transform:GetWorldPosition()))
     end
 end
 
