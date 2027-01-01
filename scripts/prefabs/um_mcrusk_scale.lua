@@ -334,7 +334,6 @@ local function GetLoot(gem)
 
     -- AXE Loot that is guaranteed first
     local loot_ref = guaranteed_loots[color][tier]
-    print(loot_ref.prefab)
     if loot_ref.prefab and loot_ref.prefab ~= "" then
         local guaranteed_loot = SpawnPrefab(loot_ref.prefab)
 
@@ -360,7 +359,6 @@ local function GetLoot(gem)
     -- Random loot time
     local num_random = #random_loots[color][tier]
     local loot_ref = random_loots[color][tier][math.random(1,num_random)]
-    print(loot_ref.prefab)
     if loot_ref.prefab and loot_ref.prefab ~= "" then
         local random_loot = SpawnPrefab(loot_ref.prefab)
         local num
@@ -469,7 +467,7 @@ local function OnRefuseItem(inst, giver, item)
 end
 
 local function AbleToAcceptTest(inst, item, giver)
-    if inst.current_gem and not inst.bundle then
+    if inst.current_gem and inst.mcrusk.should_place then
         return false
     end
 	if not item:HasTag("gemology_gem") then
@@ -511,9 +509,8 @@ end
 local function OnGetItemFromPlayer(inst,giver,item)
     
     if inst.bundle and inst.current_gem then
-        local bundle = inst.bundle
-        PickedUpBundle(inst.bundle)
-        giver.components.inventory:GiveItem(bundle)
+        giver.components.inventory:GiveItem(inst.bundle)
+        --PickedUpBundle(inst.bundle)   
     end
 
     inst.AnimState:PlayAnimation("right_in")
@@ -727,7 +724,6 @@ local function fn()
     inst.OnLoad = function(inst,data)
         if data and data.should_show then
             inst.should_show = data.should_show
-            print("loaded showing")
         end
         if data and data.prev_show then
             inst.prev_show = data.prev_show
