@@ -32,6 +32,8 @@ local bosses = {
     "ALTERGUARDIAN_PHASE4_LUNARRIFT",
     "STALKER",
 	"VAULT_PILLAR_GUARD",
+	"CHARLIE_BOSS",
+	"SHROUDEN",
 }
 
 for _, v in pairs(bosses) do
@@ -59,6 +61,10 @@ for _, v in pairs(bosses) do
         TUNING.ALTERGUARDIAN_PHASE4_LUNARRIFT_HEALTH = TUNING.ALTERGUARDIAN_PHASE4_LUNARRIFT_HEALTH * GetModConfigData("wagboss_robot_health_")
     elseif v == "STALKER" then
         TUNING.STALKER_HEALTH = TUNING.STALKER_HEALTH * GetModConfigData("stalker_atrium_health_")
+    elseif v == "CHARLIE_BOSS" then
+        TUNING.CHARLIE_BOSS_HEALTH = TUNING.CHARLIE_BOSS_HEALTH * GetModConfigData("charlie_boss_health_")
+    elseif v == "SHROUDEN" then
+        TUNING.SHROUDEN_HEALTH = TUNING.SHROUDEN_HEALTH * GetModConfigData("charlie_boss_health_")
     else
         TUNING[v.."_HEALTH"] = TUNING[v.."_HEALTH"] * GetModConfigData(string.lower(v).."_health_")
     end
@@ -89,6 +95,8 @@ local function BossMultiplier(inst)
             m = GetModConfigData("mutated_deerclops_health_")
         elseif name == "MUTATEDWARG" then
             m = GetModConfigData("mutated_warg_health_")
+		elseif name == "SHROUDEN" then
+			m = GetModConfigData("charlie_boss_health_")			
         end
     end
 

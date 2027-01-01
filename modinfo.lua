@@ -1295,6 +1295,20 @@ configuration_options = {
         default = 1
     },
     {
+        name = "charlie_boss_health_",
+        label = "Shrouded Queen's Health",
+        hover = "Tweak Shrouded Queen's Health and Umbral Abomination's Health to your liking!",
+        options = {
+            { description = "Lowest (/4)",    data = 0.25, hover = "No extra drops." },
+            { description = "Lowered (/2)",   data = 0.5,  hover = "No extra drops." },
+            { description = "Default",        data = 1,    hover = "No extra drops." },
+            { description = "Higher (x1.5)",  data = 1.5,  hover = "25% chance for each drop to be doubled." },
+            { description = "Highest (x2)",   data = 2,    hover = "50% chance for each drop to be doubled." },
+            { description = "Uncomp. (x3)",   data = 3,    hover = "All drops are doubled!" },
+            { description = "Unrelent. (x4)", data = 4,    hover = "All drops are doubled! 50% chance for each drop to be tripled." } },
+        default = 1
+    },		
+    {
         name = "toadstool_health_",
         label = "Toadstool's Health",
         hover = "Tweak Toadstool's Health to your liking!",
