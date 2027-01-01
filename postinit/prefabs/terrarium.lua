@@ -24,7 +24,6 @@ env.AddSimPostInit(function()
         local SPAWN_OFFSET = UMUpvalueHacker.GetUpvalue(_SpawnEyeOfTerror, "SPAWN_OFFSET")
         local spawn_eye_prefab = UMUpvalueHacker.GetUpvalue(_SpawnEyeOfTerror, "spawn_eye_prefab")
         local hookup_eye_listeners = UMUpvalueHacker.GetUpvalue(_SpawnEyeOfTerror, "hookup_eye_listeners")
-
         local function SpawnEyeOfTerror(inst)
             if AllPlayers and #AllPlayers > 0 then
                 local targeted_player = inst:GetNearestPlayer()
