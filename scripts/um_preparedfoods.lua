@@ -763,7 +763,6 @@ local um_preparedfoods =
         perishtime = 4 * TUNING.PERISH_TWO_DAY, -- 8 day spoiltime instead of 6 day, since it's a bit more expensive
         cooktime = 2,
         floater = {"med", .05, .65},
-        oneat_desc = STRINGS.UI.COOKBOOK.UM_BOOMBERRYPIE,
         card_def = {ingredients = {{"meat", 1}, {"tomato", 1}, {"foliage", 1}}},
     },
 }
