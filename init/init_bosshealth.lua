@@ -36,67 +36,67 @@ local bosses = {
 	"SHROUDEN",
 }
 
-for _, v in pairs(bosses) do
+for _, v in ipairs(bosses) do
     if v == "ALTERGUARDIAN_PHASE1" then
-        TUNING.ALTERGUARDIAN_PHASE1_HEALTH = TUNING.ALTERGUARDIAN_PHASE1_HEALTH * GetModConfigData("alterguardian_health_")
+        TUNING.ALTERGUARDIAN_PHASE1_HEALTH = TUNING.ALTERGUARDIAN_PHASE1_HEALTH * UM_CONFIG.ALTERGUARDIAN_HEALTH
     elseif v == "ALTERGUARDIAN_PHASE2" then
-        TUNING.ALTERGUARDIAN_PHASE2_MAXHEALTH = TUNING.ALTERGUARDIAN_PHASE2_MAXHEALTH * GetModConfigData("alterguardian_health_")
-        TUNING.ALTERGUARDIAN_PHASE2_STARTHEALTH = TUNING.ALTERGUARDIAN_PHASE2_STARTHEALTH * GetModConfigData("alterguardian_health_")
+        TUNING.ALTERGUARDIAN_PHASE2_MAXHEALTH = TUNING.ALTERGUARDIAN_PHASE2_MAXHEALTH * UM_CONFIG.ALTERGUARDIAN_HEALTH
+        TUNING.ALTERGUARDIAN_PHASE2_STARTHEALTH = TUNING.ALTERGUARDIAN_PHASE2_STARTHEALTH * UM_CONFIG.ALTERGUARDIAN_HEALTH
     elseif v == "ALTERGUARDIAN_PHASE3" then
-        TUNING.ALTERGUARDIAN_PHASE3_STARTHEALTH = TUNING.ALTERGUARDIAN_PHASE3_STARTHEALTH * GetModConfigData("alterguardian_health_")
-        TUNING.ALTERGUARDIAN_PHASE3_MAXHEALTH = TUNING.ALTERGUARDIAN_PHASE3_MAXHEALTH * GetModConfigData("alterguardian_health_")
+        TUNING.ALTERGUARDIAN_PHASE3_STARTHEALTH = TUNING.ALTERGUARDIAN_PHASE3_STARTHEALTH * UM_CONFIG.ALTERGUARDIAN_HEALTH
+        TUNING.ALTERGUARDIAN_PHASE3_MAXHEALTH = TUNING.ALTERGUARDIAN_PHASE3_MAXHEALTH * UM_CONFIG.ALTERGUARDIAN_HEALTH
     elseif v == "TWINOFTERROR1" then
-        TUNING.TWIN1_HEALTH = TUNING.TWIN1_HEALTH * GetModConfigData("twinofterror_health_")
+        TUNING.TWIN1_HEALTH = TUNING.TWIN1_HEALTH * UM_CONFIG.TWINOFTERROR_HEALTH
     elseif v == "TWINOFTERROR2" then
-        TUNING.TWIN2_HEALTH = TUNING.TWIN2_HEALTH * GetModConfigData("twinofterror_health_")
+        TUNING.TWIN2_HEALTH = TUNING.TWIN2_HEALTH * UM_CONFIG.TWINOFTERROR_HEALTH
     elseif v == "MUTATEDBEARGER" then
-        TUNING.MUTATED_BEARGER_HEALTH = TUNING.MUTATED_BEARGER_HEALTH * GetModConfigData("mutated_bearger_health_")
+        TUNING.MUTATED_BEARGER_HEALTH = TUNING.MUTATED_BEARGER_HEALTH * UM_CONFIG.MUTATED_BEARGER_HEALTH
     elseif v == "MUTATEDDEERCLOPS" then
-        TUNING.MUTATED_DEERCLOPS_HEALTH = TUNING.MUTATED_DEERCLOPS_HEALTH * GetModConfigData("mutated_deerclops_health_")
+        TUNING.MUTATED_DEERCLOPS_HEALTH = TUNING.MUTATED_DEERCLOPS_HEALTH * UM_CONFIG.MUTATED_DEERCLOPS_HEALTH
     elseif v == "MUTATEDWARG" then
-        TUNING.MUTATED_WARG_HEALTH = TUNING.MUTATED_WARG_HEALTH * GetModConfigData("mutated_warg_health_")
+        TUNING.MUTATED_WARG_HEALTH = TUNING.MUTATED_WARG_HEALTH * UM_CONFIG.MUTATED_WARG_HEALTH
     elseif v == "ALTERGUARDIAN_PHASE1_LUNARRIFT" then
-        TUNING.ALTERGUARDIAN_PHASE1_LUNARRIFT_HEALTH = TUNING.ALTERGUARDIAN_PHASE1_LUNARRIFT_HEALTH * GetModConfigData("wagboss_robot_health_")
+        TUNING.ALTERGUARDIAN_PHASE1_LUNARRIFT_HEALTH = TUNING.ALTERGUARDIAN_PHASE1_LUNARRIFT_HEALTH * UM_CONFIG.WAGBOSS_ROBOT_HEALTH
     elseif v == "ALTERGUARDIAN_PHASE4_LUNARRIFT" then
-        TUNING.ALTERGUARDIAN_PHASE4_LUNARRIFT_HEALTH = TUNING.ALTERGUARDIAN_PHASE4_LUNARRIFT_HEALTH * GetModConfigData("wagboss_robot_health_")
+        TUNING.ALTERGUARDIAN_PHASE4_LUNARRIFT_HEALTH = TUNING.ALTERGUARDIAN_PHASE4_LUNARRIFT_HEALTH * UM_CONFIG.WAGBOSS_ROBOT_HEALTH
     elseif v == "STALKER" then
-        TUNING.STALKER_HEALTH = TUNING.STALKER_HEALTH * GetModConfigData("stalker_atrium_health_")
+        TUNING.STALKER_HEALTH = TUNING.STALKER_HEALTH * UM_CONFIG.STALKER_ATRIUM_HEALTH
     elseif v == "CHARLIE_BOSS" then
-        TUNING.CHARLIE_BOSS_HEALTH = TUNING.CHARLIE_BOSS_HEALTH * GetModConfigData("charlie_boss_health_")
+        TUNING.CHARLIE_BOSS_HEALTH = TUNING.CHARLIE_BOSS_HEALTH * UM_CONFIG.CHARLIE_BOSS_HEALTH
     elseif v == "SHROUDEN" then
-        TUNING.SHROUDEN_HEALTH = TUNING.SHROUDEN_HEALTH * GetModConfigData("charlie_boss_health_")
+        TUNING.SHROUDEN_HEALTH = TUNING.SHROUDEN_HEALTH * UM_CONFIG.CHARLIE_BOSS_HEALTH
     else
-        TUNING[v.."_HEALTH"] = TUNING[v.."_HEALTH"] * GetModConfigData(string.lower(v).."_health_")
+        TUNING[v.."_HEALTH"] = TUNING[v.."_HEALTH"] * UM_CONFIG[v.."_HEALTH"]
     end
 end
 
-TUNING.STALKER_ATRIUM_PHASE2_HEALTH = TUNING.STALKER_ATRIUM_PHASE2_HEALTH * GetModConfigData("stalker_atrium_health_")
-TUNING.SHADOW_ROOK.HEALTH = {1000 * GetModConfigData("shadowpieces_health_"), 4000 * GetModConfigData("shadowpieces_health_"), 10000 * GetModConfigData("shadowpieces_health_")}
-TUNING.SHADOW_KNIGHT.HEALTH = {900 * GetModConfigData("shadowpieces_health_"), 2700 * GetModConfigData("shadowpieces_health_"), 8100 * GetModConfigData("shadowpieces_health_")}
-TUNING.SHADOW_BISHOP.HEALTH = {800 * GetModConfigData("shadowpieces_health_"), 2500 * GetModConfigData("shadowpieces_health_"), 7500 * GetModConfigData("shadowpieces_health_")}
+TUNING.STALKER_ATRIUM_PHASE2_HEALTH = TUNING.STALKER_ATRIUM_PHASE2_HEALTH * UM_CONFIG.STALKER_ATRIUM_HEALTH
+local shadowpieces_health = UM_CONFIG.SHADOWPIECES_HEALTH
+TUNING.SHADOW_ROOK.HEALTH = {1000 * shadowpieces_health, 4000 * shadowpieces_health, 10000 * shadowpieces_health}
+TUNING.SHADOW_KNIGHT.HEALTH = {900 * shadowpieces_health, 2700 * shadowpieces_health, 8100 * shadowpieces_health}
+TUNING.SHADOW_BISHOP.HEALTH = {800 * shadowpieces_health, 2500 * shadowpieces_health, 7500 * shadowpieces_health}
 
 local function BossMultiplier(inst)
     local name = inst.prefab:upper()
-    local config = string.lower(name).."_health_"
-    local m = GetModConfigData(config)
+    local m = UM_CONFIG[name.."_HEALTH"]
 
     if not m then
         if name == "ALTERGUARDIAN_PHASE1" or name == "ALTERGUARDIAN_PHASE2" or name == "ALTERGUARDIAN_PHASE3" then
-            m = GetModConfigData("alterguardian_health_")
+            m = UM_CONFIG.ALTERGUARDIAN_HEALTH
         elseif name == "ALTERGUARDIAN_PHASE1_LUNARRIFT" or name == "ALTERGUARDIAN_PHASE4_LUNARRIFT" then
-            m = GetModConfigData("wagboss_robot_health_")
+            m = UM_CONFIG.WAGBOSS_ROBOT_HEALTH
         elseif name == "STALKER" then
-            m = GetModConfigData("stalker_atrium_health_")
+            m = UM_CONFIG.STALKER_ATRIUM_HEALTH
         elseif name == "TWINOFTERROR1" or name == "TWINOFTERROR2" then
-            m = GetModConfigData("twinofterror_health_")
+            m = UM_CONFIG.TWINOFTERROR_HEALTH
         elseif name == "MUTATEDBEARGER" then
-            m = GetModConfigData("mutated_bearger_health_")
+            m = UM_CONFIG.MUTATED_BEARGER_HEALTH
         elseif name == "MUTATEDDEERCLOPS" then
-            m = GetModConfigData("mutated_deerclops_health_")
+            m = UM_CONFIG.MUTATED_DEERCLOPS_HEALTH
         elseif name == "MUTATEDWARG" then
-            m = GetModConfigData("mutated_warg_health_")
+            m = UM_CONFIG.MUTATED_WARG_HEALTH
 		elseif name == "SHROUDEN" then
-			m = GetModConfigData("charlie_boss_health_")			
+			m = UM_CONFIG.CHARLIE_BOSS_HEALTH
         end
     end
 
@@ -161,7 +161,7 @@ local function MultiplyLoot(inst, mult)
 end
 
 local function Duplicator(inst, n)
-    local m = 1 + (n - 1) / 2
+    local m = 1 + ((n or 1) - 1) / 2
     if m <= 1 then return end
     MultiplyLoot(inst, m)
 end
@@ -266,7 +266,7 @@ AddPrefabPostInit("minotaurchest", function(inst)
 
         inst.multiplication_done = true
 
-        local n = GetModConfigData("minotaur_health_") or 1
+        local n = UM_CONFIG.MINOTAUR_HEALTH or 1
         local mult = 1 + (n - 1) / 2
 
         if mult <= 1 then
@@ -297,7 +297,7 @@ AddComponentPostInit("klaussackloot", function(self)
     function self:GetLoot(...)
         local loot = _GetLoot(self, ...)
 
-        local n = GetModConfigData("klaus_health_") or 1
+        local n = UM_CONFIG.KLAUS_HEALTH or 1
         local mult = 1 + (n - 1) / 2
 
         if mult <= 1 then
@@ -377,7 +377,7 @@ local function MultiplyBeargerShedder(inst, config)
         inst.components.shedder.DoSingleShed = function(self, ...)
             old_DoSingleShed(self, ...)
 
-            local n = GetModConfigData(config) or 1
+            local n = UM_CONFIG[config] or 1
             local mult = 1 + (n - 1) / 2
             local extra = ExtraRoll(mult)
 
@@ -405,7 +405,7 @@ local function MultiplyWormBossBodyLoot(inst)
                 return
             end
 
-            local n = GetModConfigData("worm_boss_health_") or 1
+            local n = UM_CONFIG.WORM_BOSS_HEALTH or 1
             local mult = 1 + (n - 1) / 2
             local extra = ExtraRoll(mult)
 
@@ -423,7 +423,7 @@ AddPrefabPostInit("worm_boss_segment", MultiplyWormBossBodyLoot)
 AddPrefabPostInit("worm_boss", MultiplyWormBossBodyLoot)
 
 local function MultiplyExtraShroomSkins(inst, config)
-    local n = GetModConfigData(config) or 1
+    local n = UM_CONFIG[config] or 1
     local mult = 1 + (n - 1) / 2
     local extra = ExtraRoll(mult)
 
@@ -464,91 +464,46 @@ local function PatchThresholds(prefab, config)
     end)
 end
 
-PatchThresholds("toadstool", "toadstool_health_")
-PatchThresholds("toadstool_dark", "toadstool_dark_health_")
+PatchThresholds("toadstool", "TOADSTOOL_HEALTH")
+PatchThresholds("toadstool_dark", "TOADSTOOL_DARK_HEALTH")
 
-local function MultiplyDragonflyScales(inst)
+local DRAGONFLY_HEALTH_MULT = UM_CONFIG.DRAGONFLY_HEALTH or 1
+
+AddPrefabPostInit("dragonfly", function(inst)
     if not TheWorld.ismastersim then return end
 
-    inst:DoTaskInTime(0, function()
-        if inst.components.damagetracker == nil or inst.components.stunnable == nil then
-            return
+    inst:DoTaskInTime(0, function(_inst)
+        local stunnable = _inst.components.stunnable
+        if stunnable then
+            stunnable.stun_threshold = TUNING.DRAGONFLY_STUN * DRAGONFLY_HEALTH_MULT
         end
 
-        if inst.ExtraScales then
-            return
-        end
+        local damagetracker = _inst.components.damagetracker
+        if damagetracker then
+            damagetracker.damage_threshold = TUNING.DRAGONFLY_BREAKOFF_DAMAGE * DRAGONFLY_HEALTH_MULT
+            local _damage_threshold_fn = damagetracker.damage_threshold_fn
+            damagetracker.damage_threshold_fn = function(__inst, ...)
+                if _damage_threshold_fn then _damage_threshold_fn(__inst, ...) end
 
-        inst.ExtraScales = true
+                local extra = ExtraRoll(1 + (DRAGONFLY_HEALTH_MULT - 1) / 2)
 
-        local n = GetModConfigData("dragonfly_health_") or 1
-        local mult = 1 + (n - 1) / 2
+                if extra <= 0 then return end
 
-        inst.components.damagetracker.damage_threshold = TUNING.DRAGONFLY_BREAKOFF_DAMAGE * n
-        inst.components.stunnable.stun_threshold = TUNING.DRAGONFLY_STUN * n
+                local player = __inst:GetNearestPlayer()
 
-        local old_damage_threshold_fn = inst.components.damagetracker.damage_threshold_fn
-
-        inst.components.damagetracker.damage_threshold_fn = function(inst, ...)
-            if old_damage_threshold_fn ~= nil then
-                old_damage_threshold_fn(inst, ...)
-            end
-
-            local extra = ExtraRoll(mult)
-
-            if extra <= 0 then
-                return
-            end
-
-            local player = inst:GetNearestPlayer()
-
-            for i = 1, extra do
-                LaunchAt(SpawnPrefab("dragon_scales"), inst, player, 1, 3, 1.5)
+                for i = 1, extra do
+                    LaunchAt(SpawnPrefab("dragon_scales"), __inst, player, 1, 3, 1.5)
+                end
             end
         end
     end)
-end
-
---[[local DRAGONFLY_HEALTH_MULT = GetModConfigData("dragonfly_health_") or 1 -- Ideally we should do tunings.
-local DRAGONFLY_DIFFICULTY_MULT = 1 + (DRAGONFLY_HEALTH_MULT - 1) / 2
-
-local function MultiplyDragonflyScales(inst)
-    if not TheWorld.ismastersim then
-        return
-    end
-
-    local stunnable = inst.components.stunnable
-    if stunnable then
-        stunnable.stun_threshold = TUNING.DRAGONFLY_STUN * DRAGONFLY_DIFFICULTY_MULT
-    end
-
-    local damagetracker = inst.components.damagetracker
-    if damagetracker then
-        damagetracker.damage_threshold = TUNING.DRAGONFLY_BREAKOFF_DAMAGE * DRAGONFLY_DIFFICULTY_MULT
-        local _damage_threshold_fn = damagetracker.damage_threshold_fn
-        damagetracker.damage_threshold_fn = function(inst, ...)
-            if _damage_threshold_fn then _damage_threshold_fn(inst, ...) end
-
-            local extra = ExtraRoll(DRAGONFLY_DIFFICULTY_MULT)
-
-            if extra <= 0 then return end
-
-            local player = inst:GetNearestPlayer()
-
-            for i = 1, extra do
-                LaunchAt(SpawnPrefab("dragon_scales"), inst, player, 1, 3, 1.5)
-            end
-        end
-    end
-end]]
-
-AddPrefabPostInit("dragonfly", MultiplyDragonflyScales)
+end)
 
 for _, prefab in ipairs(shadowpieces) do
     AddPrefabPostInit(prefab, function(inst)
         if not TheWorld.ismastersim then return end
         inst:DoTaskInTime(0, function()
-            local n = GetModConfigData("shadowpieces_health_")
+            local n = UM_CONFIG.SHADOWPIECES_HEALTH
             local m = 1 + (n - 1) / 2
             if m <= 1 then return end
             MultiplyShadowLoot(inst, m)
@@ -558,20 +513,12 @@ end
 
 AddPrefabPostInit("alterguardian_phase3dead", function(inst)
     if not TheWorld.ismastersim then return end
-
-    inst:DoTaskInTime(0, function()
-        local n = GetModConfigData("alterguardian_health_") or 1
-        Duplicator(inst, n)
-    end)
+    inst:DoTaskInTime(0, Duplicator, UM_CONFIG.ALTERGUARDIAN_HEALTH)
 end)
 
 AddPrefabPostInit("daywalker_pillar", function(inst)
     if not TheWorld.ismastersim then return end
-
-    inst:DoTaskInTime(0, function()
-        local n = GetModConfigData("daywalker_health_") or 1
-        Duplicator(inst, n)
-    end)
+    inst:DoTaskInTime(0, Duplicator, UM_CONFIG.DAYWALKER_HEALTH)
 end)
 
 AddPrefabPostInit("malbatross", function(inst)
@@ -584,7 +531,7 @@ AddPrefabPostInit("malbatross", function(inst)
         inst.spawnfeather = function(inst, time)
             old_spawnfeather(inst, time)
 
-            local n = GetModConfigData("malbatross_health_") or 1
+            local n = UM_CONFIG.MALBATROSS_HEALTH or 1
             local mult = 1 + (n - 1) / 2
             local extra = ExtraRoll(mult)
 
@@ -597,40 +544,40 @@ end)
 
 AddPrefabPostInit("bearger", function(inst)
     if not TheWorld.ismastersim then return end
-    MultiplyBeargerShedder(inst, "bearger_health_")
+    MultiplyBeargerShedder(inst, "BEARGER_HEALTH")
 end)
 
 AddPrefabPostInit("mutatedbearger", function(inst)
     if not TheWorld.ismastersim then return end
-    MultiplyBeargerShedder(inst, "mutated_bearger_health_")
+    MultiplyBeargerShedder(inst, "MUTATED_BEARGER_HEALTH")
 end)
 
 AddPrefabPostInit("leif_sparse", function(inst)
     if not TheWorld.ismastersim then return end
-    inst:DoTaskInTime(0, Duplicator, GetModConfigData("leif_health_"))
+    inst:DoTaskInTime(0, Duplicator, UM_CONFIG.LEIF_HEALTH)
 end)
 
 AddPrefabPostInit("daywalker2", function(inst)
     if not TheWorld.ismastersim then return end
-    inst:DoTaskInTime(0, Duplicator, GetModConfigData("daywalker_health_"))
+    inst:DoTaskInTime(0, Duplicator, UM_CONFIG.DAYWALKER_HEALTH)
 end)
 
 AddPrefabPostInit("stalker_forest", function(inst)
     if not TheWorld.ismastersim then return end
-    inst:DoTaskInTime(0, Duplicator, GetModConfigData("stalker_atrium_health_"))
+    inst:DoTaskInTime(0, Duplicator, UM_CONFIG.STALKER_ATRIUM_HEALTH)
 end)
 
 AddPrefabPostInit("moonmaw_dragonfly", function(inst)
     if not TheWorld.ismastersim then return end
-    inst:DoTaskInTime(0, Duplicator, GetModConfigData("moonmaw_dragonfly_health_"))
+    inst:DoTaskInTime(0, Duplicator, UM_CONFIG.MOONMAW_DRAGONFLY_HEALTH)
 end)
 
 AddPrefabPostInit("mock_dragonfly", function(inst)
     if not TheWorld.ismastersim then return end
-    inst:DoTaskInTime(0, Duplicator, GetModConfigData("mock_dragonfly_health_"))
+    inst:DoTaskInTime(0, Duplicator, UM_CONFIG.MOCK_DRAGONFLY_HEALTH)
 end)
 
 AddPrefabPostInit("hoodedwidow", function(inst)
     if not TheWorld.ismastersim then return end
-    inst:DoTaskInTime(0, Duplicator, GetModConfigData("hoodedwidow_health_"))
+    inst:DoTaskInTime(0, Duplicator, UM_CONFIG.HOODEDWIDOW_HEALTH)
 end)
