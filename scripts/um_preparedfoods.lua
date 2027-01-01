@@ -765,7 +765,6 @@ local um_preparedfoods =
         floater = { "med", .05, .65 },
         oneat_desc = STRINGS.UI.COOKBOOK.UM_BOOMBERRYPIE,
         card_def = { ingredients = { { "meat", 1 }, { "tomato", 1 }, { "foliage", 1 } } },
-        oneatenfn = BoomPieGo,
     },
 }
 
